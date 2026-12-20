@@ -677,30 +677,6 @@ SHA256.prototype._digest = function digest(enc) {
     return args.map(path=>digest(path)+'  '+path+'\n').join('');
   };
 
-  // GnuPG is represented by one immutable training pair, never by real keys.
-  // This cannot encrypt user data and never takes a real password.
-  const plain='Radionica je u petak.\n';
-  const packet='[SIMULACIJA GnuPG · školski primjer 1 · bez kriptografske zaštite]\n';
-  C.gpg = ({s,args,user}) => {
-    const msg='[Simulacija GnuPG-a] Samo školski primjer. Bez stvarnog šifriranja. Ne unosi lozinke.\n';
-    const a=args.slice();
-    if(a[0]==='--version'&&a.length===1)return msg;
-    let target;
-    if(['-o','--output'].includes(a[0])) {a.shift();target=a.shift();if(!target||target.startsWith('-'))fail(msg)}
-    const action=a.shift();
-    const path=a.shift();
-    if(a.length||!path||path.startsWith('-'))fail(msg+'Podržano je gpg -c DATOTEKA i gpg -o POVRAT -d DATOTEKA.gpg');
-    const encrypt=['--symmetric','-c'].includes(action);
-    if(!encrypt&&!['--decrypt','-d'].includes(action))fail(msg+'Upotrijebi -c za šifriranje ili -d za dešifriranje primjera.');
-    if(A.read(s,path,user)!==(encrypt?plain:packet)) fail(msg+'Podržan je samo pripremljeni sadržaj vježbe SIS06.');
-    if(!encrypt&&!target)return msg+plain;
-    target=target||path+'.gpg';
-    if(s.fs[A.path(s,target)])fail('gpg: odredište postoji. Odaberi drugo ime.');
-    A.write(s,target,encrypt?packet:plain,false,user);
-    s.fs[A.path(s,target)].mode=0o600;
-    return msg+'Spremljeno u '+target+'\n';
-  };
-
   // Synthetic, deterministic journal. User messages never cause system events.
   const priorities=['emerg','alert','crit','err','warning','notice','info','debug'];
   A.logEvent=(s,tag,message,priority=6,user='root')=>{

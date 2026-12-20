@@ -125,8 +125,9 @@
   Object.assign(A,{ has, size, base, parent, path, put, create, mode, can, read, write });
 
   // One simple pipeline per line. Quotes and backslashes protect shell metacharacters.
-  function parse(s, line) {
+  function parse(s, line, scope) {
     const words = [];
+    let expanded = 0;
     let word = '', started = false, quote = '', glob = false;
     function flush() {
       if (started) words.push({ word, glob });
@@ -158,13 +159,20 @@
         continue;
       }
       if (quote !== "'" && c === '$') {
-        const match = line.slice(i+1).match(/^(?:\{([A-Za-z_]\w*|\?)\}|([A-Za-z_]\w*|\?))/);
+        const match = line.slice(i+1).match(scope
+          ? /^(?:\{([A-Za-z_]\w*|[?#0-9])\}|([A-Za-z_]\w*|[?#0-9]))/
+          : /^(?:\{([A-Za-z_]\w*|\?)\}|([A-Za-z_]\w*|\?))/);
         if (match) {
           const key = match[1] || match[2];
           const env = { HOME:s.users[s.user].home, USER:s.user, PWD:s.cwd, '?':s.status, SHELL:'/bin/bash' };
-          if (!has(env,key)) fail('Nepodržana varijabla $' + key,2);
-          word += env[key]; i += match[0].length; continue;
+          if (!scope && !has(env,key)) fail('Nepodržana varijabla $' + key,2);
+          const value = scope?.lint ? 'ARG' : has(env,key) ? String(env[key]) : scope.vars[key] ?? '';
+          expanded += value.length;
+          if (scope && expanded > 16384) limit('16 KiB zamjena u retku skripte');
+          word += value; i += match[0].length; continue;
         }
+        if (scope && line[i+1]==='{') fail('Provjeri naziv varijable i zatvori vitičastu zagradu.',2);
+        if (scope && /[@*$!-]/.test(line[i+1])) fail('U ovom modelu navedi argumente zasebno kao "$1", "$2" do "$9".',2);
       }
       if (!quote && (c === '*' || c === '?')) glob = true;
       word += c;
@@ -188,7 +196,7 @@
         stage[field] = target.word;
         if (field==='to') stage.append = token.op === '>>';
       } else {
-        const args = token.glob ? expand(s,token.word) : [token.word];
+        const args = token.glob && !scope?.lint && !scope?.assignment ? expand(s,token.word) : [token.word];
         stage.argv.push(...args);
         if (stage.argv.length>128) limit('128 argumenata');
       }
@@ -219,15 +227,19 @@
     return found.length ? found.map(x=>prefix+x) : [raw];
   }
 
-  function run(s, line) {
+  A.parseScriptLine = parse;
+
+  function run(s, line, scope) {
     line = String(line);
     let cmd='', args=[], user=s.user, backup, result={out:'',code:0};
     const pipeline=[];
     try {
       if (line.length>2048) limit('2048 znakova u naredbi');
       if (/[\x00-\x08\x0a-\x1f\x7f]/.test(line)) fail('Unesi samo jedan redak.',2);
-      const stages = parse(s,line);
-      backup=JSON.stringify(s);
+      const stages = parse(s,line,scope);
+      // A script always runs within its caller's transaction.
+      if (scope) scope.check(stages);
+      else backup=JSON.stringify(s);
       let input = '';
       for (const stage of stages) {
         const caller=s.user;
@@ -243,7 +255,8 @@
           if (!cmd || cmd==='sudo') usage('sudo [-u korisnik] naredba [argumenti]');
           if (['cd','exit','umask'].includes(cmd)) fail('sudo: '+cmd+' je ugrađena naredba ljuske.');
         }
-        if (!has(C,cmd)) fail((cmd || 'bash')+': command not found (upiši help za popis naredbi)',127);
+        const action=has(C,cmd) ? C[cmd] : cmd.includes('/') ? A.runFile : null;
+        if (!action) fail((cmd || 'bash')+': command not found (upiši help za popis naredbi)',127);
         if (stages.length>1 && ['cd','su','exit','nano','clear'].includes(cmd))
           fail('Naredbu '+cmd+' izvedi izvan cjevovoda.');
         if (stage.from) input=read(s,stage.from,caller);
@@ -251,7 +264,7 @@
         // Bash prepares redirection as the calling user before sudo changes identity.
         const redirectedPath=stage.to && path(s,stage.to);
         const redirected=stage.to && write(s,stage.to,'',stage.append,caller);
-        const rv=C[cmd]({s,cmd,args:args.slice(),user,input,line});
+        const rv=action({s,cmd,args:args.slice(),user,input,line,redirect:stage.to});
         result=typeof rv==='string' ? {out:rv,code:0} : {out:'',code:0,...rv};
         if (typeof result.out!=='string') fail('Neispravan izlaz naredbe.');
         if (result.out.length>131072) limit('veličina ispisa');
@@ -268,6 +281,7 @@
       if (Object.keys(s.fs).length>512 || Object.values(s.fs).reduce((sum,n)=>sum+size(n.text),0)>512000)
         limit('512 stavki ili 500 KiB podataka');
     } catch (e) {
+      if (scope) throw e;
       // Atomic recovery is intentional: a failed simulator command never erases a student's work.
       if (backup) {
         for (const key of Object.keys(s)) delete s[key];

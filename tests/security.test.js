@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
-for(const part of ['shell','access','system','security','sis']) require('../src/'+part+'.js');
+for(const part of ['shell','access','system','security','envelope','sis']) require('../src/'+part+'.js');
 const A=globalThis.LA;
 function lab(n){
   const lesson=A.lessons[n-1],s=A.create();
@@ -52,9 +52,9 @@ test('SIS · račun bez prava čitanja ne može računati sažetak zaštićene d
   assert.equal(run('sudo -u marko sha256sum /srv/nacrt.txt').code,0);
   assert.notEqual(run('sudo -u ana sha256sum /srv/nacrt.txt').code,0);
 });
-test('SIS · simulacija GnuPG-a ograničena je na zadani primjer i nema prepisivanja',()=>{
+test('SIS · simulacija GnuPG-a podržava druge tekstove bez prepisivanja',()=>{
   const {run}=lab(6);
-  assert.notEqual(run('gpg -c pozdrav.txt').code,0);
+  assert.equal(run('gpg -c pozdrav.txt').code,0);
   assert.notEqual(run('gpg -c poruka.txt --passphrase').code,0);
   assert.match(run('gpg -c poruka.txt').out,/Simulacija/);
   assert.notEqual(run('gpg -o poruka.txt -d poruka.txt.gpg').code,0);

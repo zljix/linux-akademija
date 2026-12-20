@@ -285,3 +285,57 @@ dialog.wide{width:min(800px,95%)}
  #status{font-size:.72rem;margin-left:0}.terminaltop .row{gap:4px}.terminaltop b{margin-left:3px}
 }
 @media(max-width:370px){.terminaltop i{display:none}.actions .avatar{width:28px;height:28px}.nav .wordmark{font-size:.96rem;gap:4px}}
+
+/* Dvosati, dokazi iz terminala i mreža */
+.nav nav{gap:clamp(12px,1.35vw,23px);margin-left:0}
+.nav nav button{white-space:nowrap}
+.nav nav button[data-a=free]>span:first-letter{text-transform:uppercase}
+.practical .between,.practical .small{width:100%}
+.practical .kicker{margin:0;border-radius:6px;background:var(--soft);padding:4px 8px;letter-spacing:.04em}
+.practical h3{line-height:1.35;font-size:1.23rem}
+.practical p{font-size:.96rem;margin:0 0 7px}
+.practical .meter{margin:0 0 6px}
+.bar .track-art{width:44px;height:44px;border-radius:10px}
+.labtop .row>.secondary{font-size:.88rem;padding:8px 11px;min-height:39px}
+.labtop .row>.secondary .ico{width:17px}
+.points,.phase{color:var(--deep);font-size:.89rem}
+.points{background:var(--soft);border-radius:8px;padding:4px 9px;white-space:nowrap}
+.phase{font-weight:680;line-height:1.43}
+.guide .phase+h2{margin-top:11px}
+.proof h2{margin-top:16px}
+.proof h4{margin-top:20px;font-size:.98rem}
+.proof section{border-top:1px solid var(--line);margin-top:22px}
+.proof section p{margin:6px 0;font-size:.89rem}
+#notes{width:100%;margin-top:10px;border-radius:8px;border:1px solid #abaec6;padding:10px;display:block;resize:vertical}
+.explorer .tabs{gap:4px;flex-wrap:wrap}
+.explorer .tabs button{font-size:clamp(.76rem,1vw,.86rem);padding:7px 0}
+.lan,.lan span{display:flex;align-items:center;text-align:center}
+.lan{margin:18px 0 20px;gap:4px}
+.lan span{font-size:.79rem;flex-direction:column;gap:2px;color:var(--deep);font-weight:650}
+.lan .ico{width:32px;height:32px;padding:6px;border-radius:9px;background:var(--soft);margin-bottom:3px}
+.lan .shield{color:var(--green);background:#dff8ef}
+.lan small{font-size:.7rem;font-weight:500;letter-spacing:-.02em}
+.lan i{flex:1;border-top:2px dashed #c5bee7;margin-top:-30px}
+.port{padding:10px 0;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+.port .between{margin-bottom:4px;font-weight:620;color:var(--ink);gap:4px}
+@media(min-width:941px) and (max-width:1130px){
+ .nav{gap:12px}.nav nav{gap:12px}.nav nav button{font-size:.87rem;gap:6px}.nav .actions{gap:9px}
+ .nav nav .longname{display:none}.nav .wordmark{font-size:1.16rem}
+ .nav nav .ico{width:17px}
+ .labtop .row{gap:7px}
+}
+@media(max-width:980px){
+ .nav nav{gap:9px}.nav nav .longname{display:none}
+ .labtop{flex-wrap:wrap}.labtop .row:nth-child(2){margin-left:auto}
+}
+@media(max-width:910px){
+ .nav nav button{gap:4px}.nav nav .ico{display:none}
+}
+@media(min-width:411px) and (max-width:790px){.nav nav .ico{display:block;width:17px}}
+@media(max-width:580px){
+ .bar h2{font-size:1.18rem}.labtop .row>.secondary{padding:7px 9px;font-size:.84rem}
+ .labtop .row:nth-child(2){width:100%;justify-content:flex-end}
+ .labtop .row>.secondary{flex:1}.labtop .row>.secondary .ico{width:15px}
+ .nav nav{gap:4px}
+}
+@media(max-width:375px){.nav nav button{font-size:.78rem}}

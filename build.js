@@ -1,6 +1,6 @@
 /* node build.js creates the exact file served by GitHub Pages and used offline. */
 const fs = require('node:fs');
-const modules = ['art','shell','access','system','security','basics','os','sis','practice','experiments','app'];
+const modules = ['art','shell','access','system','security','scripts','network','envelope','basics','os','sis','practice','experiments','workshops','labOS','labSIS','labFiles','workView','app'];
 const scripts = modules.map(m => {
   const js = fs.readFileSync(__dirname+'/src/'+m+'.js','utf8');
   if (/<\/script/i.test(js)) throw Error(m+' contains embedded script terminator');

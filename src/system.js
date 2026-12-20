@@ -202,25 +202,6 @@
     for(const p of Object.keys(s.fs))if(p===m||p.startsWith(m+'/')){d.saved[p.slice(m.length)]=s.fs[p];delete s.fs[p];}
     s.fs[m]=d.original;delete d.original;d.mount=null;return '';
   };
-  // Only short, single, read-only commands are interpreted. No shell of the device is used.
-  c.bash=({s,user,args})=>{
-    const a=args.slice(),lint=a[0]==='-n';
-    if(lint)a.shift();
-    expect(a.length===1,'bash [-n] pregled.sh');
-    const script=A.read(s,a[0],user).split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
-    if(script.length>20)fail('Skripta smije imati do 20 naredbi.');
-    const safe=/^(pwd|ls|cat|echo|whoami|id|hostname|uname|free|ps|lscpu|df|lsblk)(\s|$)/;
-    if(script.some(l=>!safe.test(l)||/[|;&<>$`\\"'()]/.test(l)))fail('Skripte podržavaju samo jednostavne retke bez posebnih znakova: pwd, ls, cat, echo, whoami, id, hostname, uname, free, ps, lscpu, df, lsblk.');
-    if(lint)return '';
-    const copy=JSON.parse(JSON.stringify(s));copy.user=user;
-    let out='',code=0;
-    for(const l of script){
-      const r=A.run(copy,l);
-      out+=r.out;code=r.code;
-      if(out.length>65536)fail('Predug izlaz skripte.');
-    }
-    return {out,code};
-  };
 
   // Archives are a readable local data model, never a system tar stream.
   const signature='Linux Akademija • model tar 1\n';

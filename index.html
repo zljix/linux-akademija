@@ -297,6 +297,60 @@ dialog.wide{width:min(800px,95%)}
 }
 @media(max-width:370px){.terminaltop i{display:none}.actions .avatar{width:28px;height:28px}.nav .wordmark{font-size:.96rem;gap:4px}}
 
+/* Dvosati, dokazi iz terminala i mreža */
+.nav nav{gap:clamp(12px,1.35vw,23px);margin-left:0}
+.nav nav button{white-space:nowrap}
+.nav nav button[data-a=free]>span:first-letter{text-transform:uppercase}
+.practical .between,.practical .small{width:100%}
+.practical .kicker{margin:0;border-radius:6px;background:var(--soft);padding:4px 8px;letter-spacing:.04em}
+.practical h3{line-height:1.35;font-size:1.23rem}
+.practical p{font-size:.96rem;margin:0 0 7px}
+.practical .meter{margin:0 0 6px}
+.bar .track-art{width:44px;height:44px;border-radius:10px}
+.labtop .row>.secondary{font-size:.88rem;padding:8px 11px;min-height:39px}
+.labtop .row>.secondary .ico{width:17px}
+.points,.phase{color:var(--deep);font-size:.89rem}
+.points{background:var(--soft);border-radius:8px;padding:4px 9px;white-space:nowrap}
+.phase{font-weight:680;line-height:1.43}
+.guide .phase+h2{margin-top:11px}
+.proof h2{margin-top:16px}
+.proof h4{margin-top:20px;font-size:.98rem}
+.proof section{border-top:1px solid var(--line);margin-top:22px}
+.proof section p{margin:6px 0;font-size:.89rem}
+#notes{width:100%;margin-top:10px;border-radius:8px;border:1px solid #abaec6;padding:10px;display:block;resize:vertical}
+.explorer .tabs{gap:4px;flex-wrap:wrap}
+.explorer .tabs button{font-size:clamp(.76rem,1vw,.86rem);padding:7px 0}
+.lan,.lan span{display:flex;align-items:center;text-align:center}
+.lan{margin:18px 0 20px;gap:4px}
+.lan span{font-size:.79rem;flex-direction:column;gap:2px;color:var(--deep);font-weight:650}
+.lan .ico{width:32px;height:32px;padding:6px;border-radius:9px;background:var(--soft);margin-bottom:3px}
+.lan .shield{color:var(--green);background:#dff8ef}
+.lan small{font-size:.7rem;font-weight:500;letter-spacing:-.02em}
+.lan i{flex:1;border-top:2px dashed #c5bee7;margin-top:-30px}
+.port{padding:10px 0;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+.port .between{margin-bottom:4px;font-weight:620;color:var(--ink);gap:4px}
+@media(min-width:941px) and (max-width:1130px){
+ .nav{gap:12px}.nav nav{gap:12px}.nav nav button{font-size:.87rem;gap:6px}.nav .actions{gap:9px}
+ .nav nav .longname{display:none}.nav .wordmark{font-size:1.16rem}
+ .nav nav .ico{width:17px}
+ .labtop .row{gap:7px}
+}
+@media(max-width:980px){
+ .nav nav{gap:9px}.nav nav .longname{display:none}
+ .labtop{flex-wrap:wrap}.labtop .row:nth-child(2){margin-left:auto}
+}
+@media(max-width:910px){
+ .nav nav button{gap:4px}.nav nav .ico{display:none}
+}
+@media(min-width:411px) and (max-width:790px){.nav nav .ico{display:block;width:17px}}
+@media(max-width:580px){
+ .bar h2{font-size:1.18rem}.labtop .row>.secondary{padding:7px 9px;font-size:.84rem}
+ .labtop .row:nth-child(2){width:100%;justify-content:flex-end}
+ .labtop .row>.secondary{flex:1}.labtop .row>.secondary .ico{width:15px}
+ .nav nav{gap:4px}
+}
+@media(max-width:375px){.nav nav button{font-size:.78rem}}
+
 </style>
 </head>
 <body>
@@ -519,8 +573,9 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
   Object.assign(A,{ has, size, base, parent, path, put, create, mode, can, read, write });
 
   // One simple pipeline per line. Quotes and backslashes protect shell metacharacters.
-  function parse(s, line) {
+  function parse(s, line, scope) {
     const words = [];
+    let expanded = 0;
     let word = '', started = false, quote = '', glob = false;
     function flush() {
       if (started) words.push({ word, glob });
@@ -552,13 +607,20 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
         continue;
       }
       if (quote !== "'" && c === '$') {
-        const match = line.slice(i+1).match(/^(?:\{([A-Za-z_]\w*|\?)\}|([A-Za-z_]\w*|\?))/);
+        const match = line.slice(i+1).match(scope
+          ? /^(?:\{([A-Za-z_]\w*|[?#0-9])\}|([A-Za-z_]\w*|[?#0-9]))/
+          : /^(?:\{([A-Za-z_]\w*|\?)\}|([A-Za-z_]\w*|\?))/);
         if (match) {
           const key = match[1] || match[2];
           const env = { HOME:s.users[s.user].home, USER:s.user, PWD:s.cwd, '?':s.status, SHELL:'/bin/bash' };
-          if (!has(env,key)) fail('Nepodržana varijabla $' + key,2);
-          word += env[key]; i += match[0].length; continue;
+          if (!scope && !has(env,key)) fail('Nepodržana varijabla $' + key,2);
+          const value = scope?.lint ? 'ARG' : has(env,key) ? String(env[key]) : scope.vars[key] ?? '';
+          expanded += value.length;
+          if (scope && expanded > 16384) limit('16 KiB zamjena u retku skripte');
+          word += value; i += match[0].length; continue;
         }
+        if (scope && line[i+1]==='{') fail('Provjeri naziv varijable i zatvori vitičastu zagradu.',2);
+        if (scope && /[@*$!-]/.test(line[i+1])) fail('U ovom modelu navedi argumente zasebno kao "$1", "$2" do "$9".',2);
       }
       if (!quote && (c === '*' || c === '?')) glob = true;
       word += c;
@@ -582,7 +644,7 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
         stage[field] = target.word;
         if (field==='to') stage.append = token.op === '>>';
       } else {
-        const args = token.glob ? expand(s,token.word) : [token.word];
+        const args = token.glob && !scope?.lint && !scope?.assignment ? expand(s,token.word) : [token.word];
         stage.argv.push(...args);
         if (stage.argv.length>128) limit('128 argumenata');
       }
@@ -613,15 +675,19 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
     return found.length ? found.map(x=>prefix+x) : [raw];
   }
 
-  function run(s, line) {
+  A.parseScriptLine = parse;
+
+  function run(s, line, scope) {
     line = String(line);
     let cmd='', args=[], user=s.user, backup, result={out:'',code:0};
     const pipeline=[];
     try {
       if (line.length>2048) limit('2048 znakova u naredbi');
       if (/[\x00-\x08\x0a-\x1f\x7f]/.test(line)) fail('Unesi samo jedan redak.',2);
-      const stages = parse(s,line);
-      backup=JSON.stringify(s);
+      const stages = parse(s,line,scope);
+      // A script always runs within its caller's transaction.
+      if (scope) scope.check(stages);
+      else backup=JSON.stringify(s);
       let input = '';
       for (const stage of stages) {
         const caller=s.user;
@@ -637,7 +703,8 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
           if (!cmd || cmd==='sudo') usage('sudo [-u korisnik] naredba [argumenti]');
           if (['cd','exit','umask'].includes(cmd)) fail('sudo: '+cmd+' je ugrađena naredba ljuske.');
         }
-        if (!has(C,cmd)) fail((cmd || 'bash')+': command not found (upiši help za popis naredbi)',127);
+        const action=has(C,cmd) ? C[cmd] : cmd.includes('/') ? A.runFile : null;
+        if (!action) fail((cmd || 'bash')+': command not found (upiši help za popis naredbi)',127);
         if (stages.length>1 && ['cd','su','exit','nano','clear'].includes(cmd))
           fail('Naredbu '+cmd+' izvedi izvan cjevovoda.');
         if (stage.from) input=read(s,stage.from,caller);
@@ -645,7 +712,7 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
         // Bash prepares redirection as the calling user before sudo changes identity.
         const redirectedPath=stage.to && path(s,stage.to);
         const redirected=stage.to && write(s,stage.to,'',stage.append,caller);
-        const rv=C[cmd]({s,cmd,args:args.slice(),user,input,line});
+        const rv=action({s,cmd,args:args.slice(),user,input,line,redirect:stage.to});
         result=typeof rv==='string' ? {out:rv,code:0} : {out:'',code:0,...rv};
         if (typeof result.out!=='string') fail('Neispravan izlaz naredbe.');
         if (result.out.length>131072) limit('veličina ispisa');
@@ -662,6 +729,7 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
       if (Object.keys(s.fs).length>512 || Object.values(s.fs).reduce((sum,n)=>sum+size(n.text),0)>512000)
         limit('512 stavki ili 500 KiB podataka');
     } catch (e) {
+      if (scope) throw e;
       // Atomic recovery is intentional: a failed simulator command never erases a student's work.
       if (backup) {
         for (const key of Object.keys(s)) delete s[key];
@@ -1190,6 +1258,7 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
   c.test = ({s,user,args}) => {
     const [flag,name] = args;
     if (args.length !== 2 || !/^-[rwxfde]$/.test(flag)) usage('test -r|-w|-x|-e|-f|-d putanja');
+    if (!name) return {out:'',code:1};
     const path = LA.path(s,name), n = s.fs[path];
     const need = {'-r':4,'-w':2,'-x':1}[flag] || 0;
     const ok = n && LA.can(s,path,need,user) && (flag !== '-f' || n.type === 'file') && (flag !== '-d' || n.type === 'dir');
@@ -1570,25 +1639,6 @@ globalThis.Art={logo:svg(32,34,bird),banner:scene(),tracks:[pc,racks,shield].map
     if(s.cwd===m||s.cwd.startsWith(m+'/'))fail('Target is busy. Najprije napusti montirani direktorij.');
     for(const p of Object.keys(s.fs))if(p===m||p.startsWith(m+'/')){d.saved[p.slice(m.length)]=s.fs[p];delete s.fs[p];}
     s.fs[m]=d.original;delete d.original;d.mount=null;return '';
-  };
-  // Only short, single, read-only commands are interpreted. No shell of the device is used.
-  c.bash=({s,user,args})=>{
-    const a=args.slice(),lint=a[0]==='-n';
-    if(lint)a.shift();
-    expect(a.length===1,'bash [-n] pregled.sh');
-    const script=A.read(s,a[0],user).split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
-    if(script.length>20)fail('Skripta smije imati do 20 naredbi.');
-    const safe=/^(pwd|ls|cat|echo|whoami|id|hostname|uname|free|ps|lscpu|df|lsblk)(\s|$)/;
-    if(script.some(l=>!safe.test(l)||/[|;&<>$`\\"'()]/.test(l)))fail('Skripte podržavaju samo jednostavne retke bez posebnih znakova: pwd, ls, cat, echo, whoami, id, hostname, uname, free, ps, lscpu, df, lsblk.');
-    if(lint)return '';
-    const copy=JSON.parse(JSON.stringify(s));copy.user=user;
-    let out='',code=0;
-    for(const l of script){
-      const r=A.run(copy,l);
-      out+=r.out;code=r.code;
-      if(out.length>65536)fail('Predug izlaz skripte.');
-    }
-    return {out,code};
   };
 
   // Archives are a readable local data model, never a system tar stream.
@@ -2367,30 +2417,6 @@ SHA256.prototype._digest = function digest(enc) {
     return args.map(path=>digest(path)+'  '+path+'\n').join('');
   };
 
-  // GnuPG is represented by one immutable training pair, never by real keys.
-  // This cannot encrypt user data and never takes a real password.
-  const plain='Radionica je u petak.\n';
-  const packet='[SIMULACIJA GnuPG · školski primjer 1 · bez kriptografske zaštite]\n';
-  C.gpg = ({s,args,user}) => {
-    const msg='[Simulacija GnuPG-a] Samo školski primjer. Bez stvarnog šifriranja. Ne unosi lozinke.\n';
-    const a=args.slice();
-    if(a[0]==='--version'&&a.length===1)return msg;
-    let target;
-    if(['-o','--output'].includes(a[0])) {a.shift();target=a.shift();if(!target||target.startsWith('-'))fail(msg)}
-    const action=a.shift();
-    const path=a.shift();
-    if(a.length||!path||path.startsWith('-'))fail(msg+'Podržano je gpg -c DATOTEKA i gpg -o POVRAT -d DATOTEKA.gpg');
-    const encrypt=['--symmetric','-c'].includes(action);
-    if(!encrypt&&!['--decrypt','-d'].includes(action))fail(msg+'Upotrijebi -c za šifriranje ili -d za dešifriranje primjera.');
-    if(A.read(s,path,user)!==(encrypt?plain:packet)) fail(msg+'Podržan je samo pripremljeni sadržaj vježbe SIS06.');
-    if(!encrypt&&!target)return msg+plain;
-    target=target||path+'.gpg';
-    if(s.fs[A.path(s,target)])fail('gpg: odredište postoji. Odaberi drugo ime.');
-    A.write(s,target,encrypt?packet:plain,false,user);
-    s.fs[A.path(s,target)].mode=0o600;
-    return msg+'Spremljeno u '+target+'\n';
-  };
-
   // Synthetic, deterministic journal. User messages never cause system events.
   const priorities=['emerg','alert','crit','err','warning','notice','info','debug'];
   A.logEvent=(s,tag,message,priority=6,user='root')=>{
@@ -2490,6 +2516,310 @@ SHA256.prototype._digest = function digest(enc) {
     }
     A.logEvent(s,'ufw',args.join(' '));
     return result+'\n';
+  };
+})();
+
+</script>
+<script>
+/*
+ * A deliberately small Bash teaching language, interpreted by the virtual
+ * shell only. Parse and validate both branches before the first write.
+ * Expanded values stay in argv. They are never evaluated as source text.
+ */
+(() => {
+  'use strict';
+  const A = globalThis.LA;
+  const allowed = new Set(('pwd cd ls stat cat echo whoami id groups hostname uname free ps lscpu df lsblk ' +
+    'grep head tail sort uniq wc find umask getfacl test mkdir touch cp tar sha256sum').split(' '));
+  const fail = (message,code=2) => { throw Object.assign(new Error(message), {code}); };
+  const supported = tag => {
+    if (!allowed.has(tag)) fail('U skripti nije podržana naredba ' + tag + '. Za popis upiši bash --help.');
+  };
+  function check(stages) {
+    for (const stage of stages) {
+      supported(stage.argv[0]);
+      if (stages.length>1 && ['cd','umask'].includes(stage.argv[0]))
+        fail('Za cd ili umask koristi zaseban redak bez cjevovoda.');
+    }
+  }
+  const help = () => [
+    'Bash u simulatoru · do 40 redaka s naredbama, bez petlji i poziva drugih skripti',
+    'bash -n ime.sh     provjera podržane sintakse bez izvođenja',
+    'bash ime.sh ulaz   izvođenje uz argument $1 (do devet argumenata)',
+    './ime.sh ulaz      izravno pokretanje uz pravo čitanja i izvršavanja',
+    'Svaku naredbu piši u svoj redak. Uvjeti se ne mogu ugnijezditi.',
+    'Primjer sadržaja skripte:',
+    'datoteka="$1"',
+    'if test -f "$datoteka"; then',
+    '  grep -F OK "$datoteka" | wc -l > broj.txt',
+    'else',
+    '  echo "Provjeri ime datoteke."',
+    'fi',
+    'Vrijednosti varijabli tretiraju se kao jedan argument. Koristi dvostruke navodnike.',
+    'Podržane naredbe: ' + [...allowed].sort().join('  '),
+    ''
+  ].join('\n');
+
+  // Use one additional, non-executing parse for assignment values. This
+  // preserves spaces, quoting and escapes without wildcard expansion.
+  function assigned(s,line,scope) {
+    const stages = A.parseScriptLine(s,line,{...scope,assignment:true});
+    const first = stages[0];
+    if (stages.length!==1 || first.argv.length!==1 || first.to || first.from)
+      fail('Piši jednu dodjelu po retku, primjerice naziv="Moji podaci".');
+    const value = first.argv[0].slice(first.argv[0].indexOf('=')+1);
+    if (A.size(value)>4096) fail('Vrijednost varijable prelazi 4 KiB.');
+    return value;
+  }
+  function at(i,fn) {
+    try { return fn(); }
+    catch (err) { fail('bash: redak '+i+': '+err.message,Number.isInteger(err.code)?err.code:2); }
+  }
+  function plan(s,source) {
+    const code = [], scan={lint:true};
+    let branch=null, count=0;
+    for (const [i,raw] of source.split('\n').entries()) {
+      const row=i+1, line=raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      at(row,()=>{
+        if (++count>40) fail('Skripta može imati do 40 redaka s naredbama.');
+        if (line.length>2048 || /[\x00-\x08\x0a-\x1f\x7f]/.test(line)) fail('Provjeri znakove i duljinu retka (do 2048 znakova).');
+        if (branch?.needsThen) {
+          if (!/^then(?:\s+#.*)?$/.test(line)) fail('Nakon uvjeta u sljedeći redak upiši then.');
+          branch.needsThen=false;
+          return;
+        }
+        if (/^if(?:\s|$)/.test(line)) {
+          if (branch) fail('Prvo zatvori prethodni uvjet s fi. Ugniježđeni uvjeti nisu podržani.');
+          const inline=/\s*;\s*then(?:\s+#.*)?$/;
+          let condition=line.slice(2).trim().replace(inline,'');
+          if (condition.startsWith('[ ')) {
+            if (!/\s\]$/.test(condition)) fail('Provjeri razmake i zatvori uvjet znakom ].');
+            condition='test '+condition.slice(1,-1).trim();
+          }
+          const stages=A.parseScriptLine(s,condition,scan), first=stages[0];
+          if (stages.length!==1 || first.from || first.to || first.argv[0]!=='test' ||
+            first.argv.length!==3 || !/^-[fedrwx]$/.test(first.argv[1]))
+            fail('Primjer uvjeta: if test -f "$1"; then');
+          branch={row,needsThen:!inline.test(line),step:'then',body:false};
+          code.push({op:'if',row,line:condition});
+          return;
+        }
+        if (/^(else|fi)(?:\s+#.*)?$/.test(line)) {
+          const op=line.split(/\s/)[0];
+          if (!branch || op==='else' && branch.step==='else') fail('Neočekivan '+op+'. Provjeri redoslijed if, then, else i fi.');
+          if (!branch.body) fail('Nedostaje naredba između '+branch.step+' i '+op+'.');
+          branch=op==='fi'?null:{...branch,step:'else',body:false};
+          code.push({op,row});
+          return;
+        }
+        if (branch) branch.body=true;
+        const key=line.match(/^([A-Za-z_]\w*)=/)?.[1];
+        if (key) {
+          if (['HOME','USER','PWD','SHELL'].includes(key)) fail('Za svoju varijablu odaberi drugo ime. '+key+' je u modelu rezervirano.');
+          assigned(s,line,scan);
+          code.push({op:'set',row,line,key});
+        } else {
+          check(A.parseScriptLine(s,line,scan));
+          code.push({op:'exec',row,line});
+        }
+      });
+    }
+    if (branch) fail('bash: redak '+branch.row+': nedovršen uvjet. Provjeri then i završni fi.');
+    return code;
+  }
+
+  function runScript(s,user,name,args,lint,direct) {
+    if (!name || name.startsWith('-') || args.length>9)
+      fail('Uporaba: bash [-n] ime.sh [argumenti]. Za primjere upiši bash --help.');
+    const path=A.path(s,name);
+    if (direct && !s.fs[path]) fail(name+': No such file or directory (putanja ne postoji)',127);
+    if (direct && !A.can(s,path,1,user)) fail(name+': Permission denied (provjeri dozvolu x)',126);
+    if (direct && !A.can(s,path,4,user)) fail(name+': Permission denied (provjeri dozvolu r)',126);
+    if (direct && s.fs[path].type==='dir') fail(name+': Is a directory (to je direktorij)',126);
+    const source=A.read(s,name,user);
+    if (direct && source.startsWith('#!') && !/^#!\s*(?:\/bin\/bash|\/usr\/bin\/(?:bash|env\s+bash))\s*$/.test(source.split('\n',1)[0]))
+      fail('Za izravno pokretanje u ovom modelu koristi #!/bin/bash na vrhu skripte.',126);
+    const script={path,args,lint,steps:[]};
+    const code=plan(s,source);
+    if (lint) return {out:'',code:0,script};
+    const vars=Object.create(null), scope={vars,check};
+    vars[0]=name;
+    vars['#']=String(args.length);
+    args.forEach((v,i)=>{vars[i+1]=v;});
+    // A script shares its files with the caller but has a private working
+    // directory, process identity, status, mask and variables.
+    const caller={user:s.user,cwd:s.cwd,umask:s.umask,status:s.status};
+    if (A.has(s,'oldpwd')) caller.oldpwd=s.oldpwd;
+    let active=true, taken=false, out='';
+    try {
+      s.user=user;
+      s.status=0;
+      for (const stmt of code) {
+        const {op,line,row,key}=stmt;
+        if (op==='else') {active=!taken;continue;}
+        if (op==='fi') {if (!active && !taken) s.status=0;active=true;continue;}
+        if (!active) continue;
+        at(row,()=>{
+          if (op==='set') {
+            vars[key]=assigned(s,line,scope);
+            s.status=0;
+            return;
+          }
+          const result=A.run(s,line,scope);
+          for (const stage of result.pipeline) script.steps.push({line:row,...stage});
+          if (op==='if') {
+            taken=result.code===0;
+            active=taken;
+          }
+          out+=result.out;
+          if (A.size(out)>65536) fail('Ispis skripte prelazi 64 KiB.');
+        });
+      }
+      return {out,code:s.status,script};
+    } finally {
+      if (!A.has(caller,'oldpwd')) delete s.oldpwd;
+      Object.assign(s,caller);
+    }
+  }
+  A.commands.bash=({s,user,args})=>{
+    if (args.length===1 && args[0]==='--help') return help();
+    const lint=args[0]==='-n';
+    const [name,...params]=lint ? args.slice(1) : args;
+    return runScript(s,user,name,params,lint,false);
+  };
+  A.runFile=({s,user,cmd,args})=>runScript(s,user,cmd,args,false,true);
+})();
+
+</script>
+<script>
+/* A second, entirely simulated classroom computer. Never contacts a network. */
+(() => {
+  'use strict';
+  const A = globalThis.LA;
+  const ports = {apache2:80, ssh:22, smbd:445};
+
+  // One incoming TCP request on the classroom LAN. Loopback commands stay
+  // separate. Evaluate filtering before listening so two faults can coexist.
+  A.networkCheck = (s, service) => {
+    if (!Object.hasOwn(ports,service)) throw new Error('Nepoznat servis u školskoj mreži.');
+    const port = ports[service], active = Boolean(s.services[service]?.active);
+    const {rules, policy, active:filter} = s.ufw;
+    const i = rules.findIndex(rule => rule.port === port);
+    const allowed = !filter || (i < 0 ? policy : rules[i].action) === 'allow';
+    const reason = !filter ? 'UFW je isključen.'
+      : (i < 0 ? 'Zadana politika' : 'Pravilo ' + (i+1)) +
+        (allowed ? ' dopušta vezu.' : ' blokira vezu.');
+    return {port,active,allowed,reachable:allowed && active,reason};
+  };
+
+  const help = [
+    'klijent je oznaka simulatora za drugo računalo u učionici.',
+    'Klijent 192.168.56.10 provjerava samo pripremljeni Ubuntu 192.168.56.20.',
+    'klijent curl http://ubuntu',
+    'klijent ssh ucenik@ubuntu hostname',
+    'klijent smbclient -L ubuntu',
+    'Usporedi s lokalnom provjerom curl http://localhost na poslužitelju.',
+    'Sve se odvija u pregledniku bez stvarne mrežne veze.'
+  ].join('\n') + '\n';
+  const server = name => name === 'ubuntu' || name === '192.168.56.20';
+  A.commands.klijent = ({s,args}) => {
+    if (!args.length || (args.length===1 && args[0]==='--help')) return help;
+    const [tool, target, param] = args;
+    let service;
+    if (args.length===2 && tool==='curl' &&
+        /^http:\/\/(?:ubuntu|192\.168\.56\.20)(?::80)?\/?$/.test(target)) service='apache2';
+    else if (args.length===3 && tool==='ssh' && target.startsWith('ucenik@') &&
+             server(target.slice(7)) && ['hostname','whoami','pwd'].includes(param)) service='ssh';
+    else if (args.length===3 && tool==='smbclient' && target==='-L' && server(param)) service='smbd';
+    else return {code:2,out:'Nepodržan oblik naredbe.\n'+help};
+
+    const network = {service,...A.networkCheck(s,service)};
+    const {port,allowed,reachable} = network;
+    const banner = '[Simulacija · klijent 192.168.56.10 · ubuntu '+port+'/tcp]\n';
+    const result = (code, text) => ({code,out:banner+text,network});
+    if (!reachable) {
+      // Only show what the simulated client can observe. The learner can check
+      // the server's status and rules independently before drawing conclusions.
+      const error = allowed ? 'Connection refused (veza je odbijena)'
+        : 'Connection timed out (isteklo je vrijeme čekanja)';
+      const code = service==='apache2' ? (allowed ? 7 : 28) : service==='ssh' ? 255 : 1;
+      return result(code, tool+' · '+error+'\n');
+    }
+    // A prepared classroom account is used only for the two fixed client
+    // queries. No user-provided text is evaluated as a remote command.
+    if (service==='apache2') return result(0, A.commands.curl({s,args:['http://localhost']}));
+    if (service==='ssh') return result(0, A.commands.ssh({s,user:'ucenik',args:['ucenik@localhost',param]}));
+    return result(0, A.commands.smbclient({s,user:'ucenik',args:['-L','localhost']}));
+  };
+})();
+
+</script>
+<script>
+/* GnuPG classroom simulation. Each packet names a snapshot of ordinary text.
+   This is a lookup table in virtual memory. It provides NO encryption. */
+(() => {
+  'use strict';
+  const A = globalThis.LA;
+  const notice = '[Simulacija GnuPG-a] Nema stvarnog šifriranja. Ne unosi lozinke ni osobne podatke.\n';
+  const usage = 'Podržano je gpg -c DATOTEKA ili gpg -o POVRAT -d DATOTEKA.gpg.';
+  const fail = text => { throw new Error(notice + 'gpg: ' + text); };
+  // This public example is also present in the original SIS06 model.
+  const legacy = '[SIMULACIJA GnuPG · školski primjer 1 · bez kriptografske zaštite]\n';
+  const lessonText = 'Radionica je u petak.\n';
+  A.init.push(s => { s.envelopes = []; });
+
+  function lookup(s, token) {
+    if (token === legacy) return lessonText;
+    return s.envelopes?.find(record => record.token === token)?.text;
+  }
+  A.envelopeMatches = (s, path, text) => {
+    const packet = s.fs[A.path(s, path)];
+    return typeof text === 'string' && packet?.type === 'file' && lookup(s, packet.text) === text;
+  };
+
+  function snapshot(s, text) {
+    const entries = s.envelopes ??= [];
+    if (entries.length >= 100 || entries.reduce((n, item) => n + A.size(item.text), A.size(text)) > 512000)
+      fail('Dosegnuta je granica od 100 školskih paketa ili 500 KiB njihovih tekstova. Pokreni novi pokušaj.');
+    // The existing checksum library provides a reproducible label for replay.
+    // No password or key is involved. Packet contents are not real GPG bytes.
+    const label = A.sha256(JSON.stringify([entries.length, text])).slice(0, 24);
+    const token = '[SIMULACIJA GnuPG · paket ' + label + ' · bez kriptografske zaštite]\n';
+    entries.push({token, text});
+    return token;
+  }
+
+  A.commands.gpg = ({s, user, args, redirect}) => {
+    if (redirect) fail('Za zasebnu izlaznu datoteku koristi opciju -o umjesto preusmjeravanja.');
+    if (args.length === 1 && args[0] === '--version') return notice;
+    let action, input, output;
+    for (let i = 0; i < args.length; i++) {
+      const arg = args[i];
+      if (arg === '--output' || arg === '-o') {
+        if (output || !args[i+1] || args[i+1].startsWith('-')) fail(usage);
+        output = args[++i];
+      } else if (['--symmetric', '-c', '--decrypt', '-d'].includes(arg)) {
+        if (action) fail(usage);
+        action = arg === '--symmetric' || arg === '-c' ? 'encrypt' : 'decrypt';
+      } else {
+        if (input || !arg || arg.startsWith('-')) fail(usage);
+        input = arg;
+      }
+    }
+    if (!action || !input) fail(usage);
+    const source = A.path(s, input);
+    const read = A.read(s, input, user);
+    if (!output && action === 'encrypt') output = input + '.gpg';
+    const target = output ? A.path(s, output) : null;
+    const envelope = {action, source, target};
+    if (target && s.fs[target]) fail('Odredište već postoji. Odaberi drugo ime.');
+    const text = action === 'encrypt' ? snapshot(s, read) : lookup(s, read);
+    if (text === undefined) fail('Paket je izmijenjen ili ne pripada ovoj vježbi. Provjeri izvornu kopiju.');
+    if (!target) return {out:notice + text, envelope};
+    const node = A.write(s, output, text, false, user);
+    node.mode = 0o600;
+    return {out:notice + 'Spremljeno u ' + output + '\n', envelope, path:target};
   };
 })();
 
@@ -2967,7 +3297,7 @@ SHA256.prototype._digest = function digest(enc) {
   const runsScript=(s,r)=>ok(r,'bash')&&r.args.length===1&&!!r.args[0]&&A.path(s,r.args[0])===home+'pregled.sh';
   lesson(11,'Prva Bash skripta',
     'Sastavi kratku skriptu za dnevni pregled računala. Usporedi njezin izvorni tekst i rezultat izvođenja.',
-    'Skripta je tekstualna datoteka s naredbama po redcima. `echo "pwd" > ime.sh` stvara prvi redak, a `>>` dodaje sljedeći. Tekst možeš urediti i u nano. `bash ime.sh` čita skriptu kao ulaz u ljusku Bash. Za takav je poziv dovoljno pravo čitanja.\nModel izvodi do 20 jednostavnih redaka za pregled stanja, bez petlji i posebnih znakova. `bash -n` ovdje provjerava pripadaju li redci podržanom skupu. U stvarnom Bashu provjerava sintaksu bez izvođenja.',
+    'Skripta je tekstualna datoteka s naredbama po redcima. `echo "pwd" > ime.sh` stvara prvi redak, a `>>` dodaje sljedeći. Tekst možeš urediti i u nano. `bash ime.sh` čita skriptu kao ulaz u ljusku Bash. Za takav je poziv dovoljno pravo čitanja.\nModel podržava do 40 redaka s naredbama, varijable i jednostavan uvjet. Upiši `bash --help` za primjer. Petlje nisu podržane. `bash -n` ovdje provjerava pripadaju li redci podržanom skupu. U stvarnom Bashu provjerava sintaksu bez izvođenja.',
     'echo "hostname"','Naredba echo ispisuje riječ hostname. Kada je spremiš u skriptu i pozoveš Bash, dobit ćeš ime računala.',
     [
       task('U `~/pregled.sh` spremi jednu naredbu za ispis trenutačnog korisnika.','Spremi tekst whoami. Izvođenje slijedi u drugom koraku.','echo "whoami" > ~/pregled.sh',(s,r)=>r.code===0&&script(s).join(',')==='whoami'),
@@ -3131,12 +3461,12 @@ SHA256.prototype._digest = function digest(enc) {
   const secret=h+'poruka.txt', restored=h+'povrat.txt', message='Radionica je u petak.\n';
   lesson(6,'Šifriranje i povrat poruke',
     'Prati gdje ostaje otvoreni tekst nakon simuliranog šifriranja. Koristi samo pripremljenu poruku.',
-    'Kod simetričnog šifriranja ista tajna omogućuje zaštitu i povrat. U stvarnom GnuPG-u `gpg -c DATOTEKA` traži zaporku i stvara .gpg. Opcija -d dešifrira, a -o određuje odredište. Ovdje postoji samo jedan unaprijed pripremljeni par za prikaz postupka. Nema stvarne kriptografske zaštite. Nikada ne upisuj lozinke ni osobne podatke.',
+    'Kod simetričnog šifriranja ista tajna omogućuje zaštitu i povrat. U stvarnom GnuPG-u `gpg -c DATOTEKA` traži zaporku i stvara .gpg. Opcija -d dešifrira, a -o određuje odredište. U simulatoru paket .gpg sadrži oznaku koja upućuje na spremljeni tekst unutar iste vježbe. Izvornik ostaje na mjestu. Za povrat odaberi novo ime. Nema stvarne kriptografske zaštite. Nikada ne upisuj lozinke ni osobne podatke.',
     'gpg --version','Terminal potvrđuje da je riječ o simulaciji.',s=>A.put(s,secret,message),[
       task('Pročitaj školsku poruku u `poruka.txt`.','Za čitanje sadržaja koristi cat.','cat poruka.txt',show('cat',secret)),
-      task('Simuliraj simetrično šifriranje u zadanu datoteku `poruka.txt.gpg`.','Naredba treba opciju -c i ime izvornika.','gpg -c poruka.txt',(s,r)=>ok(r,'gpg')&&content(s,secret)===message&&content(s,secret+'.gpg')?.startsWith('[SIMULACIJA')),
+      task('Simuliraj simetrično šifriranje u zadanu datoteku `poruka.txt.gpg`.','Naredba treba opciju -c i ime izvornika.','gpg -c poruka.txt',(s,r)=>ok(r,'gpg')&&r.envelope?.action==='encrypt'&&r.envelope.source===secret&&r.envelope.target===secret+'.gpg'&&content(s,secret)===message&&A.envelopeMatches(s,secret+'.gpg',message)),
       task('Dokaži ponovnim čitanjem da izvorna poruka još postoji.','Pročitaj izvornik bez nastavka .gpg.','cat poruka.txt',(s,r)=>show('cat',secret)(s,r)&&r.out===message&&!!s.fs[secret+'.gpg']),
-      task('Simuliraj dešifriranje .gpg u novu datoteku `povrat.txt`.','Odredi izlaz s -o, zatim navedi -d i .gpg.','gpg -o povrat.txt -d poruka.txt.gpg',(s,r)=>ok(r,'gpg')&&content(s,restored)===message&&arg(s,r,secret+'.gpg')),
+      task('Simuliraj dešifriranje .gpg u novu datoteku `povrat.txt`.','Odredi izlaz s -o, zatim navedi -d i .gpg.','gpg -o povrat.txt -d poruka.txt.gpg',(s,r)=>ok(r,'gpg')&&r.envelope?.action==='decrypt'&&r.envelope.source===secret+'.gpg'&&r.envelope.target===restored&&content(s,restored)===message&&A.envelopeMatches(s,secret+'.gpg',message)),
       task('Ograniči oba otvorena primjerka na 600 pa jednom naredbom prikaži oba sažetka.','Koristi chmod za oba imena, zatim sha256sum za oba imena.',['chmod 600 poruka.txt povrat.txt','sha256sum poruka.txt povrat.txt'],(s,r)=>[secret,restored].every(f=>locked(s,f)&&content(s,f)===message&&show('sha256sum',f)(s,r))&&r.out.split(A.sha256(message)).length===3)
     ],quiz('Na javnom dijeljenju ostaju i otvoreni izvornik i šifrirana kopija. Što je ugroženo?',['Povjerljivost izvornika','Isključivo dostupnost kopije','Ništa ako je zaporka duga'],0,'Čitatelj ne mora dešifrirati kopiju ako mu je već dostupan izvorni tekst.'));
   const note=h+'plan.txt', old='Termin 10:00\n', newer='Termin 11:00\n';
@@ -3482,18 +3812,1038 @@ SHA256.prototype._digest = function digest(enc) {
 
 </script>
 <script>
+/* Dvosati. Napredak i dokazi izračunavaju se ponovnim izvođenjem zapisa. */
+(() => {
+ 'use strict';
+ const A=globalThis.LA;
+ A.workshops=[];
+ const record=()=>({log:[],helps:[],note:'',resets:0,backtracks:0});
+ const problem=(l,i)=>l.phases.flatMap(p=>p.tasks)[i];
+ const phase=i=>i<2?0:i<4?1:i<6?2:i<10?3:4;
+ const start=(l,s)=>({
+  lesson:l,i:0,trail:[],checkpoint:0,snapshots:[structuredClone(s)],
+  pred:null,compare:[],finish:[],attempts:Array(12).fill(0),final:[false,false]
+ });
+ const valid=(fn,...args)=>{try{return fn(...args)===true}catch{return false}};
+ function gate(z){
+  if(z.i===2&&z.pred===null)return 'prediction';
+  if(z.i===6&&z.compare.at(-1)!==z.lesson.predict.answer)return 'compare';
+  if(z.i===12){
+   if(!z.final.every(Boolean))return 'repair';
+   return z.finish.at(-1)===z.lesson.finish.answer?'complete':'finish';
+  }
+  return 'task';
+ }
+ function score(z){
+  return z.i*5+10*Number(z.compare.at(-1)===z.lesson.predict.answer)
+   +z.final.filter(Boolean).length*10+10*Number(gate(z)==='complete');
+ }
+ function quiz(z,event,place){
+  const step=gate(z);
+  if(!['prediction','compare','finish'].includes(step)||step!==event.step)throw Error('Redoslijed odgovora ne odgovara radnjama.');
+  const q=step==='finish'?z.lesson.finish:z.lesson.predict;
+  if(!Number.isInteger(event.choice)||!q.options[event.choice])throw Error('Odgovor nije prepoznat.');
+  if(step==='prediction')z.pred=event.choice;
+  else z[step].push(event.choice);
+  z.checkpoint=place;
+  return step==='prediction'||q.answer===event.choice;
+ }
+ function step(z,s,r,place){
+  const mode=gate(z);
+  if(!['task','repair','finish'].includes(mode))throw Error('Najprije odgovori na pitanje.');
+  if(r.editor)return false;
+  const i=z.i;
+  if(i<12){
+   z.attempts[i]++;
+   if(valid(problem(z.lesson,i).check,s,r)){
+    z.trail.push({line:r.line,code:r.code,user:r.user,out:r.out.slice(0,1400)+(r.out.length>1400?'…':''),place});
+    z.i++;z.checkpoint=place;
+    if(phase(i)!==phase(z.i))z.snapshots[phase(z.i)]=structuredClone(s);
+   }
+  }
+  if(z.i===12)z.final=z.lesson.verify.map(v=>valid(v.check,s));
+  return z.i!==i;
+ }
+ function replay(l,rec,simulate,visit){
+  const s=A.create();l.setup?.(s);
+  const z=start(l,s);
+  for(const [j,e] of rec.log.entries()){
+   if(!Array.isArray(e)){quiz(z,e,j+1);continue}
+   const post=visit?.(s,e), r=simulate(s,e);
+   post?.(r);
+   step(z,s,r,j+1);
+  }
+  return {z,s};
+ }
+ function validate(rec,assert){
+  const list=a=>Array.isArray(a)&&a.length<=12&&a.every(k=>k===null||Number.isInteger(k)&&k>=0&&k<=3);
+  assert(rec&&list(rec.helps)&&typeof rec.note==='string'&&rec.note.length<=1200);
+  assert([rec.resets,rec.backtracks].every(v=>Number.isSafeInteger(v)&&v>=0));
+  assert(Array.isArray(rec.log)&&rec.log.length<=550);
+  for(const e of rec.log){
+   if(Array.isArray(e)){
+    assert(typeof e[0]==='string'&&e[0].length<=2048&&e[1]===12);
+    assert(e.length===2||e.length===5&&e.slice(2).every(t=>typeof t==='string'&&t.length<=65536)&&e[0]==='nano '+e[2]);
+   }else assert(e&&['prediction','compare','finish'].includes(e.step)&&Number.isInteger(e.choice)&&e.choice>=0&&e.choice<3);
+  }
+ }
+ A.Work={record,problem,phase,start,gate,score,quiz,step,replay,validate};
+})();
+
+
+</script>
+<script>
+/* Operacijski sustavi • blok-vježbe za dva školska sata. */
+(() => {
+  'use strict';
+  const A = globalThis.LA;
+  const task = (goal,hint,solution,check) => ({goal,hint,solution:[].concat(solution),check});
+  const ok = (r,cmd) => r.code === 0 && r.cmd === cmd;
+  const pathIs = (s,arg,path) => {
+    try { return !!arg && A.path(s,arg) === path; } catch { return false; }
+  };
+  const names = (s,r,path) => r.args.some(a => pathIs(s,a,path));
+  const file = (s,path) => s.fs[path]?.type === 'file' ? s.fs[path].text : undefined;
+
+  const lab = '/srv/mjerenja', wed = lab+'/srijeda.txt', thu = lab+'/cetvrtak.txt';
+  const team = ['ana','marko'];
+  const members = s => s.groups.includes('mjerenja') &&
+    team.every(user => s.users[user].groups.includes('projekt') && s.users[user].groups.includes('mjerenja')) &&
+    Object.keys(s.users).every(user => team.includes(user) || !s.users[user].groups.includes('mjerenja'));
+  const owned = (s,path,mode) => s.fs[path]?.owner === 'ucenik' && s.fs[path].group === 'mjerenja' && s.fs[path].mode === mode;
+  const reading = (s,path,mode) => owned(s,path,mode) && file(s,path) === '21 C\n';
+  const noAcl = (s,path) => Object.keys(s.fs[path]?.acl || {}).length === 0;
+  const shared = s => members(s) && owned(s,lab,0o2750) && s.fs[lab].type === 'dir';
+  const privateLab = s => shared(s) && noAcl(s,lab);
+  const passage = s => shared(s) && s.fs[lab].acl?.['u:iva'] === 1 && A.perm(s,lab,'iva') === 1 &&
+    team.every(user => A.perm(s,lab,user) === 5);
+  const first = s => reading(s,wed,0o640) && noAcl(s,wed);
+  const second = s => reading(s,thu,0o660) && noAcl(s,thu);
+  const exception = (s,mask) => reading(s,wed,mask === 6 ? 0o660 : 0o640) &&
+    s.fs[wed].acl?.['g:'] === 4 && s.fs[wed].acl['u:iva'] === 6 && s.fs[wed].acl['m:'] === mask &&
+    team.every(user => A.perm(s,wed,user) === 4);
+  const listing = (s,r,path) => {
+    if (!ok(r,'ls')) return false;
+    const prefix = A.mode(s.fs[path])+' 1 ucenik mjerenja ';
+    const parentListed = names(s,r,lab) || (s.cwd === lab && r.args.every(arg => arg.startsWith('-')));
+    return r.out.split('\n').some(line => line.startsWith(prefix) && (
+      pathIs(s,line.split(' ').at(-1),path) ||
+      (parentListed && path !== lab && line.endsWith(' '+path.slice(lab.length+1)))
+    ));
+  };
+  const writeTest = (s,r,user,path,allowed) => r.cmd === 'test' && r.user === user && r.args[0] === '-w' &&
+    r.args.length === 2 && pathIs(s,r.args[1],path) && r.code === (allowed ? 0 : 1) &&
+    r.out === '' && A.can(s,path,2,user) === allowed;
+  const denied = (s,r,path) => r.cmd === 'cat' && r.user === 'iva' && r.args.length === 1 &&
+    names(s,r,path) && r.code === 1 && r.out.includes('Permission denied') && !A.can(s,path,4,'iva');
+
+  A.workshops.push({
+    id:'W1', subject:'OS', ref:'LV15', title:'Tko smije ispraviti mjerenje?',
+    intro:'Ana i Marko vode dnevnik temperature. Smiju čitati rezultate za srijedu i uređivati rezultate za četvrtak. Iva treba ispraviti samo srijedu. Pripremi pristup za svakoga i provjeri ga iz njihove perspektive.',
+    prerequisites:['OS08','OS09','OS10'], view:'users',
+    setup(s){ A.put(s,lab,null,0o700); },
+    phases:[
+      {
+        title:'Priprema · grupa mjeritelja', minutes:15,
+        theory:'`groupadd` stvara grupu. `usermod -aG GRUPA IME` dodaje korisnika uz zadržavanje postojećih grupa. Članove provjeri s `getent group GRUPA`. Za administrativne promjene rabi `sudo`.\n`chgrp` postavlja grupu direktorija. U `chmod 2750` prva znamenka uključuje setgid pa nove datoteke nasljeđuju tu grupu. Vlasnik ima sva prava (7), grupa popis i prolazak (5), ostali nijedno (0). Popis prava direktorija daje `ls -ld`.',
+        example:['getent group projekt','ls -ld /srv/mjerenja'],
+        explain:'Ana i Marko već pripadaju grupi projekt. Direktorij trenutačno pripada računu i grupi ucenik. Usporedi ispis prije i poslije promjene.',
+        tasks:[
+          task('Stvori grupu `mjerenja`. Dodaj samo račune `ana` i `marko`, sačuvaj im članstvo u grupi `projekt` pa prikaži novi zapis naredbom `getent`.',
+            'Pozovi usermod zasebno za svaku osobu. Bez -a zamijenio bi popis dodatnih grupa.',
+            ['sudo groupadd mjerenja','sudo usermod -aG mjerenja ana','sudo usermod -aG mjerenja marko','getent group mjerenja'],
+            (s,r) => members(s) && ok(r,'getent') && r.out.includes('mjerenja:')),
+          task('Direktoriju `/srv/mjerenja` dodijeli grupu `mjerenja` i prava `2750`. Prikaži detalje samog direktorija. Pronađi znak `s` u pravima grupe.',
+            'Prvo promijeni grupu. Za oba zahvata koristi sudo jer račun ucenik nije član nove grupe.',
+            ['sudo chgrp mjerenja /srv/mjerenja','sudo chmod 2750 /srv/mjerenja','ls -ld /srv/mjerenja'],
+            (s,r) => privateLab(s) && listing(s,r,lab))
+        ]
+      },
+      {
+        title:'Pokus A · maska 027', minutes:15,
+        theory:'Kad `>` stvara običnu datoteku, polazi od prava `666`. Maska ljuske `umask` uklanja označena prava. U `027` znamenka 2 uklanja pisanje grupi, a 7 uklanja sva prava ostalima. Već postojeće datoteke zadržavaju prava.\n`sudo -u ana` pokreće jednu naredbu kao Ana. `test -w PUTANJA` provjerava može li taj račun pisati. Nema teksta na izlazu. Pročitaj status naredbe, 0 znači da, 1 znači ne.',
+        example:['umask','umask 027','echo uzorak > proba.txt','ls -l proba.txt'],
+        explain:'U osobnoj mapi vidiš `-rw-r-----`. Predvidi koji će se stupac u ispisu razlikovati u direktoriju sa setgid bitom.',
+        tasks:[
+          task('Postavi `umask 027`. Kao `ucenik` stvori `/srv/mjerenja/srijeda.txt` s retkom `21 C` i prikaži detalje datoteke.',
+            'Koristi echo i > za novu datoteku. Ako već postoji s pogrešnim pravima, nakon postavljanja maske ponovno je stvori pod istim imenom.',
+            ['umask 027','echo "21 C" > /srv/mjerenja/srijeda.txt','ls -l /srv/mjerenja/srijeda.txt'],
+            (s,r) => privateLab(s) && s.umask === 0o027 && first(s) && listing(s,r,wed)),
+          task('Kao `ana` provjeri pravo pisanja u `srijeda.txt` naredbom `test`. Očekuj status 1. Datoteku ostavi netaknutom.',
+            'Nakon sudo -u ana slijedi test -w s punom putanjom.',
+            'sudo -u ana test -w /srv/mjerenja/srijeda.txt',
+            (s,r) => privateLab(s) && first(s) && A.can(s,wed,4,'ana') && writeTest(s,r,'ana',wed,false))
+        ]
+      },
+      {
+        title:'Pokus B · maska 007', minutes:15,
+        theory:'Promijeni samo masku pri stvaranju. Zadrži istu grupu, direktorij, sadržaj i korisnika. U `007` nula na mjestu grupe ostavlja sva prava koja je program zatražio za grupu. Nova obična datoteka ni tada ne dobiva pravo izvršavanja.',
+        example:['ls -l /srv/mjerenja/srijeda.txt'],
+        explain:'Zabilježi prava za srijedu. U drugom uzorku usporedi ista tri znaka za grupu.',
+        tasks:[
+          task('Postavi `umask 007`. Stvori `/srv/mjerenja/cetvrtak.txt` s retkom `21 C`. Prikaži detalje obiju datoteka jednom naredbom.',
+            'Nakon ls -l navedi obje putanje. Provjeri da se prava za srijedu nisu promijenila.',
+            ['umask 007','echo "21 C" > /srv/mjerenja/cetvrtak.txt','ls -l /srv/mjerenja/srijeda.txt /srv/mjerenja/cetvrtak.txt'],
+            (s,r) => privateLab(s) && s.umask === 0o007 && first(s) && second(s) && listing(s,r,wed) && listing(s,r,thu)),
+          task('Kao `ana` ponovi provjeru pisanja za `cetvrtak.txt`. Usporedi status sa srijedom.',
+            'Ponovi test -w na novoj putanji. Za pisanje u postojeću datoteku dostatan je prolazak kroz direktorij i pisanje u samu datoteku.',
+            'sudo -u ana test -w /srv/mjerenja/cetvrtak.txt',
+            (s,r) => privateLab(s) && first(s) && second(s) && writeTest(s,r,'ana',thu,true))
+        ]
+      },
+      {
+        title:'Samostalna primjena · iznimka za Ivu', minutes:25,
+        theory:'Popis kontrole pristupa (ACL) daje posebno pravo pojedinom računu. `setfacl -m u:IME:rw- PUTANJA` dopušta čitanje i pisanje, a `getfacl` prikazuje zapise. Čitanje poznate datoteke zahtijeva i prolazak (`x`) kroz svaki direktorij na putu. Pravo `r` na direktoriju dopušta čitanje popisa imena.\nZa svaki odbijeni pristup odredi je li zapreka na putu ili na datoteci.',
+        example:['getfacl /srv/mjerenja/srijeda.txt','getfacl /srv/mjerenja'],
+        explain:'Prvi ispis opisuje datoteku, drugi direktorij. Iva nije član grupe mjerenja pa zasad za nju vrijedi redak `other`.',
+        tasks:[
+          task('Daj računu `iva` čitanje i pisanje putem ACL-a samo na `srijeda.txt`. Prikaži ACL te datoteke. Zasad ostavi direktorij kakav jest.',
+            'Zapis za Ivu glasi u:iva:rw-. Potraži i redak group::r--.',
+            ['setfacl -m u:iva:rw- /srv/mjerenja/srijeda.txt','getfacl /srv/mjerenja/srijeda.txt'],
+            (s,r) => privateLab(s) && exception(s,6) && ok(r,'getfacl') && names(s,r,wed) && r.out.includes('user:iva:rw-')),
+          task('Kao `iva` pokušaj pročitati `srijeda.txt` naredbom `cat`. Očekuj odbijen pristup unatoč zapisu za Ivu.',
+            'Upotrijebi sudo -u iva cat. Prije same datoteke sustav provjerava prolazak kroz direktorij.',
+            'sudo -u iva cat /srv/mjerenja/srijeda.txt',
+            (s,r) => privateLab(s) && exception(s,6) && denied(s,r,wed)),
+          task('Daj Ivi samo prolazak kroz `/srv/mjerenja` putem ACL-a. Kao `iva` s `test -w` potvrdi da sada smije ispraviti srijedu.',
+            'Zapis u:iva:--x ide na direktorij. Provjeru pisanja usmjeri na datoteku.',
+            ['setfacl -m u:iva:--x /srv/mjerenja','sudo -u iva test -w /srv/mjerenja/srijeda.txt'],
+            (s,r) => passage(s) && exception(s,6) && writeTest(s,r,'iva',wed,true)),
+          task('Kao `iva` pokušaj s `cat` pročitati `cetvrtak.txt`. Utvrdi zašto je ovaj pristup opet odbijen iako je prolazak dopušten.',
+            'Zadrži prava direktorija. Iva nema zapis na drugoj datoteci niti pripada grupi mjerenja.',
+            'sudo -u iva cat /srv/mjerenja/cetvrtak.txt',
+            (s,r) => passage(s) && second(s) && denied(s,r,thu))
+        ]
+      },
+      {
+        title:'Dijagnostika · zapis postoji, pravo nedostaje', minutes:20,
+        theory:'ACL maska ograničava prava imenovanih korisnika i grupa na postojećoj datoteci. Stvarna prava su presjek zapisa i maske. `setfacl -m m::r-- PUTANJA` postavlja tu granicu na čitanje. Kad je zapis širi, `getfacl` uz njega ispisuje `#effective`.\nUz prošireni ACL znak `+` u ispisu `ls -l` upozorava da položaj grupnih prava prikazuje masku. Za prava same grupe provjeri `group::`.',
+        example:['ls -l /srv/mjerenja/srijeda.txt','getfacl /srv/mjerenja/srijeda.txt'],
+        explain:'Usporedi `rw-` na položaju grupe s retkom `group::r--`. Ana i Marko još mogu samo čitati srijedu.',
+        tasks:[
+          task('Simuliraj kvar. Na `srijeda.txt` ograniči ACL masku na čitanje i prikaži ACL. Pronađi razliku između upisanih i stvarnih prava Ive.',
+            'Promijeni m::, sačuvaj zapis u:iva:rw-. U ispisu potraži #effective:r--.',
+            ['setfacl -m m::r-- /srv/mjerenja/srijeda.txt','getfacl /srv/mjerenja/srijeda.txt'],
+            (s,r) => passage(s) && exception(s,4) && ok(r,'getfacl') && names(s,r,wed) &&
+              r.out.includes('user:iva:rw-\t#effective:r--') && !A.can(s,wed,2,'iva')),
+          task('Vrati Ivi mogućnost ispravka promjenom ACL maske. Kao `iva` potvrdi pravo pisanja u `srijeda.txt`. Ana i Marko moraju zadržati samo čitanje te datoteke.',
+            'Vrati masku m::rw- na datoteci pa provjeri test -w kao Iva. Promjena umask ovdje ne djeluje.',
+            ['setfacl -m m::rw- /srv/mjerenja/srijeda.txt','sudo -u iva test -w /srv/mjerenja/srijeda.txt'],
+            (s,r) => passage(s) && exception(s,6) && writeTest(s,r,'iva',wed,true))
+        ]
+      }
+    ],
+    predict:{
+      q:'Obje datoteke nastaju u istom direktoriju sa setgid bitom i početnim pravima 666. Kada će Ana smjeti pisati kao članica grupe?',
+      options:['U oba slučaja zbog setgid bita.','Samo uz masku 007.','Samo uz masku 027.'], answer:1,
+      why:'Obje datoteke dobivaju grupu mjerenja. Maska 027 uklanja grupno pisanje pa ostaje 640. Uz 007 ostaje 660.'
+    },
+    finish:{
+      q:'Petar prolazi kroz sve direktorije. Na datoteci druge vlasnice ima zapis `user:petar:rw-` i masku `mask::r--`. Što može?',
+      options:['Čitati i pisati.','Samo pisati.','Samo čitati.'], answer:2,
+      why:'U zapisu i maski zajedničko je samo pravo čitanja. Maska ograničava i imenovane korisnike.'
+    },
+    verify:[
+      {label:'Grupa mjerenja ima Anu i Marka. Direktorij ima 2750, a Iva samo prolazak.', check:passage},
+      {label:'Oba mjerenja glase 21 C. Iva smije uređivati samo srijedu, a grupa čita srijedu i uređuje četvrtak.',
+        check:s => exception(s,6) && second(s) && A.can(s,wed,6,'iva') && !A.can(s,thu,4,'iva') &&
+          team.every(user => A.can(s,wed,4,user) && A.can(s,thu,6,user))}
+    ]
+  });
+
+  const home = '/home/ucenik/', filter = home+'filtriraj.sh', save = home+'spremi.sh';
+  const archive = home+'arhive/jutro.tar', restored = home+'povrat/', report = home+'izdvojeno.txt';
+  const mon = '08:00 OK zvuk\n08:10 ERROR mikrofon\n08:20 OK slika\n';
+  const tue = '09:00 ERROR projektor\n09:02 OK zvuk\n09:05 ERROR rasvjeta\n';
+  const errors = '09:00 ERROR projektor\n09:05 ERROR rasvjeta\n';
+  const newLog = '11:00 OK proba\n';
+  const logs = (s,prefix) => file(s,prefix+'pon.log') === mon && file(s,prefix+'uto.log') === tue;
+  const intact = s => {
+    const rows = A.archiveContents(s,archive);
+    return rows.length === 2 && rows.some(([k,v]) => k === 'pon.log' && v === mon) &&
+      rows.some(([k,v]) => k === 'uto.log' && v === tue);
+  };
+  const script = (s,path,cmd) => {
+    const body = file(s,path) || '';
+    const lines = body.split('\n').filter(l => !/^\s*#/.test(l));
+    return /^#!\s*\/bin\/bash\s*$/m.test(body.split('\n')[0]) &&
+      lines.some(l => /\$(1|\{1\})/.test(l)) && lines.some(l => l.trimStart().startsWith(cmd+' '));
+  };
+  const executable = s => script(s,filter,'grep') && s.fs[filter].owner === 'ucenik' &&
+    !(s.fs[filter].mode & 0o011) && A.can(s,filter,5,'ucenik');
+  const called = (s,r,path,arg) => r.user === 'ucenik' && r.script?.path === path && !r.script.lint &&
+    r.script.args.length === 1 && pathIs(s,r.script.args[0],arg);
+  const filtered = (s,r,path,code=0) => called(s,r,filter,path) && r.code === code &&
+    r.script.steps.some(step => step.cmd === 'grep' && step.code === code && step.args.includes('ERROR') &&
+      names(s,step,path));
+  const direct = (s,r) => executable(s) && pathIs(s,r.cmd,filter);
+  const monday = (s,r) => filtered(s,r,home+'pon.log') && r.out === '08:10 ERROR mikrofon\n';
+  const directCall = './filtriraj.sh pon.log';
+  const writeScript = (name,...lines) => ['#!/bin/bash',...lines].map((line,i) =>
+    "echo '"+line+"' "+(i ? '>>' : '>')+' '+name);
+
+  A.workshops.push({
+    id:'W2', subject:'OS', ref:'LV16', title:'Gdje su nestale prijave kvarova?',
+    intro:'Tehnička ekipa priprema školsku predstavu. Napiši Bash skriptu za izdvajanje kvarova iz dnevnika. Prije nove probe arhiviraj izvornike i provjeri možeš li naknadno pronaći stare prijave bez gubitka novih zapisa.',
+    prerequisites:['OS09','OS11','OS12'], view:'files',
+    setup(s){ A.put(s,home+'pon.log',mon); A.put(s,home+'uto.log',tue); },
+    phases:[
+      {
+        title:'Priprema · jedan filtar za dva dana', minutes:15,
+        theory:'Radi iz osobnog direktorija `~`. `grep -F ERROR DATOTEKA` ispisuje retke koji sadrže doslovan tekst ERROR. U skripti `$1` predstavlja prvi argument poziva. Naredba `ulaz="$1"` pamti ga u varijabli, a `"$ulaz"` čita vrijednost. Dvostruki navodnici čuvaju putanju kao jednu cjelinu.\nPrvi redak `#!/bin/bash` bira tumač za izravan poziv. Upiši retke u `nano` ili ih spremi pomoću `echo`. Jednostruki navodnici oko retka čuvaju znak `$` do izvođenja skripte. `bash -n` provjerava podržanu sintaksu bez izvođenja.',
+        example:["echo '#!/bin/bash' > prikaz.sh","echo 'ulaz=\"$1\"' >> prikaz.sh","echo 'cat \"$ulaz\"' >> prikaz.sh",'bash prikaz.sh pon.log'],
+        explain:'Znak `>` započinje datoteku, `>>` dodaje redak. Pri pozivu Bash zamjenjuje `$1` imenom pon.log. Umjesto svih redaka trebat će ti samo oni s oznakom ERROR.',
+        tasks:[
+          task('Izradi direktorije `arhive` i `povrat` u `~`. Naredbom `cat` ispiši `pon.log` pa `uto.log` zajedno. Prebroji kvarove za svaki dan.',
+            'Naredbama mkdir i cat možeš predati više imena odjednom.',
+            ['mkdir -p arhive povrat','cat pon.log uto.log'],
+            (s,r) => ok(r,'cat') && r.out === mon+tue && names(s,r,home+'pon.log') && names(s,r,home+'uto.log') &&
+              ['arhive','povrat'].every(d => s.fs[home+d]?.type === 'dir')),
+          task('Napiši `filtriraj.sh` s početkom `#!/bin/bash`. Pomoću `grep` izdvoji retke ERROR iz putanje zadane prvim argumentom. Zadrži datoteku bez prava izvršavanja i provjeri je s `bash -n`.',
+            'Prilagodi primjer. Nakon dodjele ulaz="$1" neka slijedi grep -F ERROR "$ulaz". Za unos možeš otvoriti nano filtriraj.sh.',
+            [...writeScript('filtriraj.sh','ulaz="$1"','grep -F ERROR "$ulaz"'),'bash -n filtriraj.sh'],
+            (s,r) => ok(r,'bash') && r.script?.path === filter && r.script.lint && script(s,filter,'grep') &&
+              file(s,filter).includes('ERROR') && !A.can(s,filter,1,'ucenik'))
+        ]
+      },
+      {
+        title:'Pokus A · skripta bez prava izvršavanja', minutes:15,
+        theory:'U pozivu `bash ime.sh` Bash otvara skriptu kao tekst za čitanje. Poziv `./ime.sh` traži pokretanje same datoteke iz trenutačnog direktorija. Pravo izvršavanja označava `x`. Usporedi ispis i status `$?` za oba načina pokretanja.',
+        example:['ls -l filtriraj.sh','cat filtriraj.sh'],
+        explain:'Provjeri početni redak i potraži `x` među prva tri prava, koja pripadaju vlasniku.',
+        tasks:[
+          task('Bez mijenjanja prava pozovi `bash` sa skriptom `filtriraj.sh` i dnevnikom `pon.log`. Očekuje se samo prijava za mikrofon.',
+            'Prvi argument nakon imena skripte postaje $1. Ne preusmjeravaj ispis.',
+            'bash filtriraj.sh pon.log',
+            (s,r) => ok(r,'bash') && !A.can(s,filter,1,'ucenik') && monday(s,r)),
+          task('S istim argumentom `pon.log` pokušaj izravno pokrenuti skriptu bez promjene prava. Zabilježi poruku i status.',
+            'Ispred imena skripte napiši ./. Status 126 ovdje znači da je datoteka pronađena, ali izvođenje nije dopušteno.',
+            directCall,
+            (s,r) => r.user === 'ucenik' && pathIs(s,r.cmd,filter) && r.args.length === 1 &&
+              names(s,r,home+'pon.log') && r.code === 126 && r.out.includes('Permission denied') &&
+              script(s,filter,'grep') && !A.can(s,filter,1,'ucenik'))
+        ]
+      },
+      {
+        title:'Pokus B · vlasnik dobiva pravo izvršavanja', minutes:15,
+        theory:'`chmod u+x` dodaje vlasniku mogućnost izvršavanja i čuva ostala prava. Ponovi isti izravni poziv iz pokusa A. Potom promijeni samo argument da provjeriš obrađuje li skripta i drugi dnevnik.',
+        example:['grep -F ERROR pon.log'],
+        explain:'Ovaj ručni upit daje očekivani rezultat za ponedjeljak. Isti se redak mora pojaviti i pri izravnom pokretanju.',
+        tasks:[
+          task('Dodaj pravo izvršavanja na `filtriraj.sh` samo vlasniku. Ponovi izravni poziv s `pon.log` i usporedi ga s pokusom A.',
+            'Nakon chmod u+x ponovi prethodnu naredbu s prefiksom ./ i istim argumentom.',
+            ['chmod u+x filtriraj.sh',directCall],
+            (s,r) => direct(s,r) && monday(s,r)),
+          task('Izravno pokreni isti filtar za `uto.log` i preusmjeri samo izdvojene retke u `izdvojeno.txt`.',
+            'Na kraj poziva dodaj > i naziv izlazne datoteke. Sačuvaj oba dnevnika.',
+            './filtriraj.sh uto.log > izdvojeno.txt',
+            (s,r) => direct(s,r) && filtered(s,r,home+'uto.log') && r.redirect === report && file(s,report) === errors)
+        ]
+      },
+      {
+        title:'Samostalna primjena · sačuvaj jutarnju probu', minutes:25,
+        theory:'`tar -cf ARHIVA IZVORI` sprema više datoteka u jednu arhivu. Opcija `-tf` prikazuje imena bez povrata. `tar -xf ARHIVA -C DIREKTORIJ` raspakirava u postojeći direktorij. Tako možeš vratiti staru verziju uz radnu.\nU drugoj skripti prvi argument neka bude naziv izlazne arhive. Za izvore upotrijebi relativna imena obaju dnevnika. U simulatoru tar sprema nazive i sadržaj u vlastitom formatu.',
+        example:['tar -cf proba.tar izdvojeno.txt','tar -tf proba.tar'],
+        explain:'Popis otkriva koje je ime spremljeno. Tek nakon povrata moći ćeš provjeriti sadržaj.',
+        tasks:[
+          task('Napiši `spremi.sh` s početkom `#!/bin/bash`. Neka `tar` arhivira `pon.log` i `uto.log` u arhivu zadanu prvim argumentom. Pokreni skriptu putem Basha za `arhive/jutro.tar`.',
+            'U skripti iza tar -cf stavi "$1", zatim imena dnevnika. Ne dodaj izdvojeno.txt.',
+            [...writeScript('spremi.sh','tar -cf "$1" pon.log uto.log'),'bash spremi.sh arhive/jutro.tar'],
+            (s,r) => ok(r,'bash') && called(s,r,save,archive) && script(s,save,'tar') && intact(s) &&
+              r.script.steps.some(step => step.cmd === 'tar' && step.args[0].includes('c') && pathIs(s,step.args[1],archive))),
+          task('Prikaži popis datoteka u `arhive/jutro.tar` bez raspakiravanja. Provjeri jesu li oba jutarnja dnevnika uključena.',
+            'Uz tar upotrijebi opciju -tf. Usporedi popis s imenima iz pripreme.',
+            'tar -tf arhive/jutro.tar',
+            (s,r) => ok(r,'tar') && r.args[0].includes('t') && pathIs(s,r.args[1],archive) &&
+              intact(s) && r.out.includes('pon.log') && r.out.includes('uto.log')),
+          task('Simuliraj početak nove probe. Zamijeni sadržaj radnog `uto.log` jedinim retkom `11:00 OK proba` pa ga prikaži naredbom `cat`.',
+            'Upotrijebi > umjesto >>. Očuvaj jutarnju arhivu.',
+            ['echo "11:00 OK proba" > uto.log','cat uto.log'],
+            (s,r) => ok(r,'cat') && names(s,r,home+'uto.log') && r.out === newLog &&
+              file(s,home+'uto.log') === newLog && intact(s)),
+          task('Vrati oba jutarnja dnevnika iz `arhive/jutro.tar` u `povrat`. Sačuvaj novi radni zapis iz 11 sati.',
+            'Iza arhive dodaj -C povrat. Bez toga prepisao bi radne dnevnike.',
+            'tar -xf arhive/jutro.tar -C povrat',
+            (s,r) => ok(r,'tar') && r.args[0].includes('x') && s.extracted?.archive === archive &&
+              s.extracted.target === home+'povrat' && logs(s,restored) && file(s,home+'uto.log') === newLog)
+        ]
+      },
+      {
+        title:'Dijagnostika · prazan ispis', minutes:20,
+        theory:'Ako `grep` pronađe traženi tekst, vraća 0. Ako je datoteka pročitana bez podudaranja, vraća 1. Bash prenosi status posljednje naredbe u skripti. Usporedi status, putanju i ispis prije nego zaključiš da su prijave izgubljene.',
+        example:['cat uto.log povrat/uto.log'],
+        explain:'Dvije istoimene datoteke sadrže zapise iz različitih termina. Provjeri ih istom skriptom.',
+        tasks:[
+          task('Izravno pokreni `filtriraj.sh` za radni `uto.log`. Potvrdi prazan ispis sa statusom 1.',
+            'Radna verzija sadrži samo redak OK. Ostavi izlaz na terminalu.',
+            './filtriraj.sh uto.log',
+            (s,r) => direct(s,r) && filtered(s,r,home+'uto.log',1) && file(s,home+'uto.log') === newLog &&
+              !r.redirect && r.out === ''),
+          task('Sada izravno pokreni istu skriptu nad vraćenim dnevnikom za utorak. Usporedi prijave s `izdvojeno.txt`. Očekuj projektor i rasvjetu.',
+            'Prvi argument mora voditi u direktorij povrat. Ispis ostavi na terminalu.',
+            './filtriraj.sh povrat/uto.log',
+            (s,r) => direct(s,r) && filtered(s,r,restored+'uto.log') && r.out === errors && r.out === file(s,report))
+        ]
+      }
+    ],
+    predict:{
+      q:'Skripta ima ispravan početni redak i pravo čitanja. Što se mijenja kada vlasnik doda x?',
+      options:['Izravan poziv sada radi, poziv putem bash radio je i prije.','Tek sada oba načina rade.','Ništa, dovoljan je prvi redak.'], answer:0,
+      why:'Bash može pročitati skriptu kao tekst. Izravno pokretanje zahtijeva i pravo izvršavanja.'
+    },
+    finish:{
+      q:'Nakon nove probe radni dnevnik sadrži važne zapise. Trebaš provjeriti i staru verziju istog imena. Što ćeš učiniti?',
+      options:['Pokrenuti tar -cf s imenom postojeće arhive.','Raspakirati s -C u prazan direktorij i proslijediti filtru putanju do stare verzije.','Raspakirati preko radnog dnevnika.'], answer:1,
+      why:'Odvojeni direktorij čuva obje verzije. Ponovno stvaranje arhive zamijenilo bi njezin sadržaj.'
+    },
+    verify:[
+      {label:'Arhiva jutro.tar i direktorij povrat sadrže izvorna dva dnevnika.', check:s => intact(s) && logs(s,restored)},
+      {label:'Radni uto.log čuva zapis u 11 sati, izdvojeno.txt obje jutarnje prijave, a filtriraj.sh smije pokretati samo vlasnik.',
+        check:s => file(s,home+'uto.log') === newLog && file(s,report) === errors && executable(s)}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Dvosati SIS-a na istom virtualnom računalu kroz sve faze pojedine vježbe. */
+(() => {
+  'use strict';
+  const A = globalThis.LA;
+  const task = (goal,hint,solution,check) => ({goal,hint,solution:[].concat(solution),check});
+  const ok = (r,cmd) => r.cmd===cmd && r.code===0;
+  const arg = (s,r,path) => r.args.some(a => {
+    try { return A.path(s,a)===path; } catch { return false; }
+  });
+  const text = (s,p) => s.fs[p]?.type==='file' ? s.fs[p].text : undefined;
+  const owned = (s,p,mode) => s.fs[p]?.owner==='ucenik' && s.fs[p].mode===mode &&
+    !Object.keys(s.fs[p].acl||{}).length;
+
+  const source = '/srv/termin.txt', list = '/srv/nastavnik.sha256';
+  const packet = '/home/ucenik/termin.gpg', copy = '/home/ucenik/obnova.txt';
+  const original = 'Robotika 14\n', changed = 'Robotika 15\n';
+  const reference = () => A.sha256(original)+'  '+source+'\n';
+  const trusted = s => text(s,list)===reference() && s.fs[list].owner==='root' && s.fs[list].mode===0o444;
+  const checkList = (s,r,match) => trusted(s) && r.cmd==='sha256sum' && arg(s,r,list) &&
+    r.code===(match?0:1) && r.out.includes(source+': '+(match?'OK':'FAILED')) &&
+    !!r.results?.some(x=>x.path===source && !x.unreadable && x.ok===match);
+  const sealed = s => owned(s,packet,0o600) && A.envelopeMatches(s,packet,original);
+  const restricted = s => owned(s,source,0o600) && !A.can(s,source,4,'marko');
+  const recovered = s => sealed(s) && owned(s,copy,0o600) && text(s,copy)===original;
+  const working = (s,value) => sealed(s) && restricted(s) && text(s,source)===value;
+  const gpg = (r,action,from,to) => ok(r,'gpg') && r.envelope?.action===action &&
+    r.envelope.source===from && r.envelope.target===to;
+  const marko = (s,r) => r.cmd==='cat' && r.user==='marko' && arg(s,r,source);
+  const readAsMarko = 'sudo -u marko cat '+source, compare = 'sha256sum -c '+list;
+
+  A.workshops.push({
+    id:'W3',subject:'SIS',ref:'LV03/04',title:'Tko može pročitati termin radionice?',
+    intro:'Pripremi kopiju rasporeda robotike. Usporedi što Marko može pročitati prije i nakon promjene prava. Zatim otkrij pogrešan sat i vrati odobreni termin.',
+    prerequisites:['SIS03','SIS05','SIS06'],view:'files',
+    setup(s){
+      A.put(s,source,original,0o644);
+      A.put(s,list,reference(),0o444,'root','root');
+    },
+    phases:[
+      {
+        title:'Priprema · odobreni termin',minutes:15,
+        theory:'Povjerljivost znači da podatke mogu čitati samo ovlašteni korisnici. Cjelovitost ovdje provjeravamo usporedbom sadržaja s odobrenim primjerkom. Nastavnik je dao pouzdan popis sa SHA-256 sažetkom i putanjom datoteke. `cat` prikazuje tekst, a `sha256sum -c POPIS` ponovo računa sažetak za navedenu putanju. `OK` znači da se sažeci podudaraju.',
+        example:['cat /srv/nastavnik.sha256','ls -l /srv/termin.txt'],
+        explain:'Na kraju prvog retka vidiš putanju koju treba provjeriti. Prava `-rw-r--r--` znače da vlasnik može čitati i pisati, a grupa i ostali čitati.',
+        tasks:[
+          task('Kao `ucenik` pročitaj `/srv/termin.txt`. Koji je sat upisan?', 'Pročitaj sadržaj datoteke s terminom pomoću `cat`.',
+            'cat '+source,(s,r)=>ok(r,'cat') && r.user==='ucenik' && arg(s,r,source) && r.out===original),
+          task('Provjeri termin prema popisu `/srv/nastavnik.sha256`. Očekuješ `OK`.', 'Opciji `-c` predaj popis sažetaka.',
+            compare,(s,r)=>text(s,source)===original && checkList(s,r,true))
+        ]
+      },
+      {
+        title:'Pokus A · kopija i otvoreni tekst',minutes:15,
+        theory:'Otvoreni tekst možeš čitati bez dešifriranja. `gpg -o IZLAZ -c ULAZ` simulira simetrično šifriranje u zasebnu datoteku. U vježbi paket upućuje na spremljeni tekst i nema stvarne kriptografske zaštite. Koristi samo pripremljeni primjer. Ne upisuj lozinke ni osobne podatke. `sudo -u marko` izvodi jednu naredbu kao Marko.',
+        example:['gpg --version','sudo -u marko whoami'],
+        explain:'Prvi ispis upozorava na simulaciju. Drugi potvrđuje s kojeg ćeš računa ispitati pristup.',
+        tasks:[
+          task('Spremi simulirani paket za `/srv/termin.txt` kao `termin.gpg` u svojoj početnoj mapi. Zadrži izvorna prava 644.', 'Iza `-o` navedi novo ime, a iza `-c` izvornu putanju. Ako ime već postoji, sačuvaj stari paket pod drugim imenom pomoću `mv`.',
+            'gpg -o termin.gpg -c '+source,(s,r)=>gpg(r,'encrypt',source,packet) && sealed(s) && owned(s,source,0o644) && text(s,source)===original),
+          task('Pokušaj kao Marko pročitati `/srv/termin.txt` naredbom `cat`. Prati dobivaš li tekst ili pogrešku.', 'Ispitaj izvornik u mapi `/srv`, bez nastavka `.gpg`.',
+            readAsMarko,(s,r)=>marko(s,r) && !r.code && r.out===original && sealed(s) && owned(s,source,0o644))
+        ]
+      },
+      {
+        title:'Pokus B · promjena prava',minutes:15,
+        theory:'Sada mijenjaš samo prava izvornika. `chmod 600 DATOTEKA` daje čitanje i pisanje vlasniku te uklanja prava grupe i ostalih. Zadrži isti sadržaj, paket i račun za testiranje.',
+        example:['ls -l /srv/termin.txt termin.gpg'],
+        explain:'Paket i izvornik imaju zasebna prava pristupa. Prati prva tri skupa oznaka za vlasnika, grupu i ostale.',
+        tasks:[
+          task('Postavi prava `600` samo na `/srv/termin.txt`.', 'Upotrijebi `chmod` na otvorenom tekstu.',
+            'chmod 600 '+source,(s,r)=>ok(r,'chmod') && arg(s,r,source) && working(s,original)),
+          task('Ponovi potpuno isti pokušaj čitanja kao Marko. Potvrdi da je pristup odbijen.', 'Očekivana poruka je `Permission denied`. Moraš pokušati pročitati postojeću datoteku.',
+            readAsMarko,(s,r)=>working(s,original) && marko(s,r) && r.code===1 && r.out.includes(source+': Permission denied'))
+        ]
+      },
+      {
+        title:'Samostalna primjena · pomak za jedan sat',minutes:25,
+        theory:'Simuliraj pogrešan unos. `echo "redak" > PUTANJA` zamjenjuje cijeli sadržaj i dodaje prijelaz u novi redak. `FAILED` za čitljivu datoteku znači da se sažetak promijenio. `gpg -o NOVA -d PAKET` vraća spremljeni tekst pod novim imenom. Zadrži oba teksta kako bi ih usporedio naredbom `sha256sum PRVA DRUGA`.',
+        example:['sha256sum /srv/termin.txt','cat /srv/nastavnik.sha256'],
+        explain:'Sažetak trenutačnog sadržaja još odgovara odobrenom. Promjena prava u pokusu B nije promijenila tekst.',
+        tasks:[
+          task('U `/srv/termin.txt` zamijeni jedini redak tekstom `Robotika 15`. Zadrži prava 600 i završni prijelaz u novi redak.', 'Upotrijebi `echo` i jedan znak `>` ili promijeni samo broj u uređivaču `nano`.',
+            'echo "Robotika 15" > '+source,(s,r)=>!r.code && (r.redirect===source || (r.cmd==='nano' && r.saved===true && r.path===source)) && working(s,changed)),
+          task('Istim nastavnikovim popisom dokaži odstupanje. Ne stvaraj novi popis.', 'Izvedi provjeru kao u pripremi. Očekuješ `FAILED` uz čitljiv izvornik.',
+            compare,(s,r)=>working(s,changed) && checkList(s,r,false)),
+          task('Iz `termin.gpg` vrati odobreni tekst u novu datoteku `obnova.txt` u početnoj mapi. Sačuvaj pogrešan termin za usporedbu.', 'Zadaj izlaz opcijom `-o` i paket opcijom `-d`. Ako izlazna datoteka već postoji, prvo je preimenuj pomoću `mv`.',
+            'gpg -o obnova.txt -d termin.gpg',(s,r)=>gpg(r,'decrypt',packet,copy) && recovered(s) && working(s,changed)),
+          task('Jednom naredbom prikaži sažetke za `obnova.txt` i `/srv/termin.txt`. Koji odgovara nastavnikovu zapisu?', 'Usporedi po 64 znamenke. Ovdje izračunaj oba sažetka bez `-c`.',
+            'sha256sum obnova.txt '+source,(s,r)=>ok(r,'sha256sum') && recovered(s) && working(s,changed) &&
+              arg(s,r,copy) && arg(s,r,source) && r.out.includes(A.sha256(original)) && r.out.includes(A.sha256(changed)))
+        ]
+      },
+      {
+        title:'Dijagnostika · je li termin vraćen?',minutes:20,
+        theory:'Provjera prema popisu uvijek čita datoteku na putanji iz popisa. Ispitaj zašto je rezultat i dalje `FAILED` iako je povrat iz paketa uspio. `cp IZVOR ODREDIŠTE` kopira sadržaj na odredište. Prije kopiranja provjeri redoslijed imena.',
+        example:['cat obnova.txt','cat /srv/termin.txt','cat /srv/nastavnik.sha256'],
+        explain:'Obnovljena datoteka sadrži 14, a radna 15. Nastavnikov zapis upućuje na radnu datoteku u `/srv`.',
+        tasks:[
+          task('Kopiraj provjereni sadržaj iz `obnova.txt` na `/srv/termin.txt`. Zadrži oba primjerka i paket s pravima 600.', 'U naredbi `cp` prvo navedi obnovljenu kopiju, zatim punu putanju radne datoteke.',
+            'cp obnova.txt '+source,(s,r)=>ok(r,'cp') && arg(s,r,copy) && arg(s,r,source) && recovered(s) && working(s,original)),
+          task('Ponovi provjeru prema `/srv/nastavnik.sha256` i potvrdi `OK` za radnu datoteku.', 'Ponovi naredbu iz pripreme. Ako i dalje dobivaš `FAILED`, provjeri koji je tekst na putanji iz popisa.',
+            compare,(s,r)=>checkList(s,r,true) && recovered(s) && working(s,original))
+        ]
+      }
+    ],
+    predict:{
+      q:'U A spremamo paket, a u B mijenjamo prava izvornika s 644 na 600. Kada će Marko moći pročitati izvornik?',
+      options:['U oba pokusa','Samo u pokusu A','Ni u jednom pokusu'],answer:1,
+      why:'Stvaranje paketa ostavilo je otvoreni izvornik na mjestu. Tek su prava 600 uskratila Marku čitanje.'
+    },
+    finish:{
+      q:'U drugoj skupini provjera vraća OK, ali Ana i dalje može pročitati tuđi privatni dokument. Što treba provjeriti?',
+      options:['Prava pristupa dokumentu i njegovim kopijama','Broj znamenki sažetka','Je li naziv paketa dovoljno dug'],answer:0,
+      why:'Podudaranje sažetka potvrđuje podudaranje sadržaja s referencom. Tko može čitati primjerke utvrđuje se zasebno.'
+    },
+    verify:[
+      {label:'Termin u /srv odgovara nastavnikovu popisu, ima prava 600 i Marko ga ne može čitati',check:s=>trusted(s) && restricted(s) && text(s,source)===original},
+      {label:'termin.gpg i obnova.txt čuvaju odobreni termin s pravima 600',check:recovered}
+    ]
+  });
+
+  const local = 'curl http://localhost', remote = 'klijent curl http://ubuntu';
+  const filtered = s => s.ufw.active && s.ufw.policy==='deny';
+  const before = s => filtered(s) && !s.ufw.rules.length && s.services.apache2.active && s.services.ssh.active;
+  const onlyHTTP = s => filtered(s) && A.networkCheck(s,'apache2').allowed &&
+    s.ufw.rules.every(rule=>rule.action!=='allow' || rule.port===80);
+  const serving = s => onlyHTTP(s) && s.services.apache2.active && s.services.ssh.active;
+  const here = r => ok(r,'curl') && r.out.includes('Školski HTTP');
+  const client = (r,service,active,allowed,code) => r.cmd==='klijent' && r.network?.service===service &&
+    r.network.active===active && r.network.allowed===allowed && r.network.reachable===(active && allowed) &&
+    r.code===code && !!r.out;
+  const page = r => client(r,'apache2',true,true,0) && r.out.includes('Školski HTTP');
+  const stopped = s => onlyHTTP(s) && !s.services.apache2.active && !s.services.apache2.enabled && s.services.ssh.active;
+
+  A.workshops.push({
+    id:'W4',subject:'SIS',ref:'LV12/16',title:'Zašto se školska stranica ne otvara?',
+    intro:'Na poslužitelju Ubuntu radi školski portal. Provjeri što vidi drugo računalo, dopusti samo HTTP i istraži kvar pri kojem dopuštena veza ipak ne uspijeva.',
+    prerequisites:['SIS11','SIS12','SIS13'],view:'network',
+    setup(s){
+      s.services.apache2.active=true;
+      s.services.apache2.enabled=false;
+      s.services.ssh.active=true;
+      s.ufw={active:true,policy:'deny',rules:[]};
+    },
+    phases:[
+      {
+        title:'Priprema · servis i vatrozid',minutes:15,
+        theory:'Servis koji sluša čeka vezu na određenom priključku. Apache za HTTP koristi 80/tcp, a SSH za udaljeni rad 22/tcp. `sudo ss -ltnp` prikazuje TCP priključke koji slušaju, njihove brojeve i procese. Vatrozid UFW filtrira dolazni promet. `sudo ufw status verbose` prikazuje i zadano pravilo za promet bez iznimke.',
+        example:['systemctl status apache2','systemctl status ssh'],
+        explain:'Oznaka `active (running)` pokazuje da proces sada radi. `disabled` govori da automatsko pokretanje nije uključeno.',
+        tasks:[
+          task('Prikaži brojeve TCP priključaka koji slušaju i imena procesa za HTTP i SSH.', 'Uz `sudo ss` spoji opcije `l`, `t`, `n` i `p`. Pronađi apache2 i sshd.',
+            'sudo ss -ltnp',(s,r)=>before(s) && ok(r,'ss') && r.args.join('').includes('n') &&
+              /:80 .*apache2/.test(r.out) && /:22 .*sshd/.test(r.out)),
+          task('Detaljno provjeri UFW. Potvrdi da je aktivan i da zadano blokira dolazni promet.', 'U detaljnom statusu potraži `deny (incoming)`.',
+            'sudo ufw status verbose',(s,r)=>before(s) && ok(r,'ufw') && r.out.includes('Status: active') && r.out.includes('Default: deny (incoming)'))
+        ]
+      },
+      {
+        title:'Pokus A · bez iznimke',minutes:15,
+        theory:'`curl` traži sadržaj stranice. Adresa `http://localhost` označava sam poslužitelj. Zahtjev s drugog računala prolazi kroz ulazna pravila UFW-a. Oznaka `klijent` pripada simulatoru i prebacuje jednu provjeru na školsko računalo 192.168.56.10. Ono poznaje poslužitelj 192.168.56.20 pod imenom `ubuntu`. Nema stvarnog mrežnog prometa.',
+        example:['klijent --help'],
+        explain:'Usporedi dvije točke provjere. Bez oznake `klijent` radiš na poslužitelju. Klijent za isti portal koristi adresu `http://ubuntu`.',
+        tasks:[
+          task('Zatraži lokalnu stranicu na `http://localhost`. Pronađi naziv školskog poslužitelja.', 'Upotrijebi `curl` izravno na poslužitelju.',
+            local,(s,r)=>before(s) && here(r)),
+          task('S virtualnog klijenta zatraži `http://ubuntu` bez promjene pravila. Zabilježi razliku.', 'Ispred `curl` dodaj `klijent`. Poruka `timed out` označava istek vremena čekanja.',
+            remote,(s,r)=>before(s) && client(r,'apache2',true,false,28))
+        ]
+      },
+      {
+        title:'Pokus B · jedna iznimka',minutes:15,
+        theory:'Zadrži isti servis, klijenta i adresu. Promijeni samo dopuštenje za HTTP. `sudo ufw allow BROJ/tcp` dodaje iznimku za jedan TCP priključak. Vatrozid ostaje uključen, a zadana zabrana i dalje vrijedi za ostale priključke.',
+        example:['sudo ufw status numbered'],
+        explain:'Prije promjene popis je prazan. Iznimku možeš provjeriti ponavljanjem iste naredbe nakon izmjene.',
+        tasks:[
+          task('U UFW-u dopusti samo HTTP na `80/tcp`. Zadrži zadanu zabranu pa ponovi lokalni zahtjev iz pokusa A.', 'Dodaj pravilo `allow`, zatim zatraži stranicu na `localhost`. Pogrešno dopuštenje ukloni s `sudo ufw delete allow BROJ/tcp`.',
+            ['sudo ufw allow 80/tcp',local],(s,r)=>serving(s) && here(r)),
+          task('Ponovi klijentski zahtjev iz pokusa A i potvrdi odgovor portala.', 'Upotrijebi istu adresu `http://ubuntu` i isto klijentsko računalo.',
+            remote,(s,r)=>serving(s) && page(r))
+        ]
+      },
+      {
+        title:'Samostalna primjena · kvar servisa',minutes:25,
+        theory:'Provjeri koje pravilo vrijedi za SSH i ispitaj ga s klijenta. Zatraži ime računala naredbom `klijent ssh ucenik@ubuntu hostname`. Zatim izazovi drugi kvar. `sudo systemctl stop IME` zaustavlja servis bez izmjene UFW-a. Usporedi poruku klijenta s onom iz pokusa A.',
+        example:['systemctl status ssh','systemctl status apache2'],
+        explain:'Oba servisa rade. Provjeri za koji priključak postoji dopuštenje, a za koji još vrijedi zadana zabrana.',
+        tasks:[
+          task('Detaljnim pregledom UFW-a potvrdi zadanu zabranu i jedino dopuštenje za 80/tcp.', 'U statusu uz `verbose` potraži `deny (incoming)` i `80/tcp` uz oznaku `ALLOW`.',
+            'sudo ufw status verbose',(s,r)=>serving(s) && ok(r,'ufw') && r.out.includes('Default: deny (incoming)') && /80\/tcp\s+ALLOW/.test(r.out)),
+          task('S klijenta pokušaj preko SSH-a zatražiti ime poslužitelja. Potvrdi očekivani istek vremena čekanja.', 'Cilj je `ucenik@ubuntu`, a udaljena naredba `hostname`. Ostavi SSH pokrenut.',
+            'klijent ssh ucenik@ubuntu hostname',(s,r)=>serving(s) && client(r,'ssh',true,false,255) && r.args.at(-1)==='hostname'),
+          task('Zaustavi samo `apache2`. Sačuvaj pravila vatrozida i rad SSH-a.', 'Za trenutačno zaustavljanje koristi `stop`.',
+            'sudo systemctl stop apache2',(s,r)=>ok(r,'systemctl') && r.args.includes('stop') && stopped(s)),
+          task('Ponovi klijentski HTTP zahtjev. Potvrdi da je sada veza odbijena.', 'Potraži `Connection refused`. Ako vrijeme čekanja opet istječe, pregledaj pravilo za 80/tcp.',
+            remote,(s,r)=>stopped(s) && client(r,'apache2',false,true,7))
+        ]
+      },
+      {
+        title:'Dijagnostika · povrat portala',minutes:20,
+        theory:'U ovom modelu blokiranje uzrokuje istek vremena čekanja, a dopuštena veza bez servisa završava odbijanjem. U stvarnoj mreži sama poruka ne dokazuje uzrok. Usporedi pravila i `systemctl status IME`. Za trenutačni rad služi `start`, za automatsko pokretanje `enable`. Oblik `enable --now` obavlja oboje.',
+        example:['sudo ufw status verbose','ss -ltn'],
+        explain:'UFW još dopušta promet prema 80/tcp, ali tog priključka nema među onima koji slušaju. Provjeri stanje Apachea.',
+        tasks:[
+          task('Prikaži status servisa `apache2`. Potvrdi da je neaktivan i da automatsko pokretanje nije uključeno.', 'Traži `inactive` i `disabled`. Izlazni kod 3 očekivan je za neaktivan servis.',
+            'systemctl status apache2',(s,r)=>stopped(s) && r.cmd==='systemctl' && r.code===3 &&
+              r.out.includes('apache2.service') && r.out.includes('inactive') && r.out.includes('disabled')),
+          task('Pokreni Apache sada i uključi automatsko pokretanje. Bez promjene pravila potvrdi povrat portala zahtjevom s klijenta.', 'Upotrijebi `sudo systemctl enable --now apache2` ili odvojeno `enable` i `start`. Na kraju ponovi klijentski HTTP zahtjev.',
+            ['sudo systemctl enable --now apache2',remote],(s,r)=>serving(s) && s.services.apache2.enabled && page(r))
+        ]
+      }
+    ],
+    predict:{
+      q:'Apache radi u oba pokusa. UFW zadano blokira dolazni promet. U B dodajemo samo dopuštenje za 80/tcp. Kada će se stranica otvoriti?',
+      options:['Svugdje u oba pokusa','Na poslužitelju i klijentu samo u B','Lokalno u oba pokusa, na klijentu samo u B'],answer:2,
+      why:'Lokalni zahtjev ne prolazi kroz pravila za ulaz s drugog računala. Klijentskom je zahtjevu uz aktivan servis trebalo i dopuštenje.'
+    },
+    finish:{
+      q:'Nakon nove izmjene portal radi lokalno. Klijentu istječe vrijeme čekanja, a UFW je aktivan uz zadano deny. Što prvo provjeravaš u modelu?',
+      options:['Je li automatsko pokretanje uključeno','Koje pravilo vrijedi za 80/tcp','Je li dopušten i SSH'],answer:1,
+      why:'Lokalni je odgovor dokaz da servis sada radi. Pregled UFW-a pokazuje postoji li za HTTP dopuštenje ili ga prethodno pravilo blokira.'
+    },
+    verify:[
+      {label:'UFW je aktivan uz zadano deny i dopušta samo 80/tcp',check:onlyHTTP},
+      {label:'Apache radi i pokreće se automatski, a SSH i dalje radi',check:s=>s.services.apache2.active && s.services.apache2.enabled && s.services.ssh.active}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Dvosati o pohrani i oporavku. Svi podaci ostaju na nastavnom disku. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const home='/home/ucenik/';
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[].concat(solution),check});
+  const ok=(r,cmd)=>r.code===0&&r.cmd===cmd;
+  const file=(s,path,text)=>s.fs[path]?.type==='file'&&s.fs[path].text===text&&A.can(s,path,4,'ucenik');
+  const samePath=(s,arg,path)=>{
+    try{return A.path(s,arg)===path}catch{return false}
+  };
+  const names=(s,r,path)=>r.args.some(a=>samePath(s,a,path));
+
+  const point='/mnt/mjere', am=point+'/jutro.txt', pm=point+'/podne.txt';
+  const morning='08:00  18 °C\n', noon='12:00  23 °C\n';
+  const uuid='bcbe16b7-95b2-42fe-8c43-65ce429e7134';
+  const entry='UUID='+uuid+' '+point+' ext4 defaults 0 2';
+  const stale=entry.replace('7134','7143');
+  const table='/etc/fstab', backup=home+'fstab.prije';
+  const config=(s,path,row)=>{
+    const text=s.fs[path]?.text;
+    if(!text||!A.can(s,path,4,'ucenik'))return false;
+    const records=text.split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(l=>l&&!l.startsWith('#'));
+    return records.length===2&&records.includes('/dev/sda1 / ext4 defaults 0 1')&&records.includes(row);
+  };
+  const mounted=s=>s.disk.mount===point;
+  const fixed=s=>mounted(s)&&s.disk.fromFstab===true&&config(s,table,entry);
+  const copies=s=>file(s,home+'jutro.txt',morning)&&file(s,home+'podne.txt',noon)&&
+    file(s,am,morning)&&file(s,pm,noon)&&config(s,backup,stale);
+  const df=(s,r,device)=>ok(r,'df')&&samePath(s,r.args.find(a=>!a.startsWith('-')),point)&&
+    r.out.includes('Type Size')&&r.out.includes(device+'  ext4');
+  const mountProbe=(title,theory,attached)=>({
+    title,minutes:15,theory,
+    example:attached?['sudo mount /dev/sdb1 /mnt/mjere','mount']:['df -hT /home/ucenik'],
+    explain:attached?'U ispisu potraži uređaj ispred riječi `on` i direktorij iza nje. Primjer radi na kopiji pa u zadatku montiraj disk i u svojem terminalu.':
+      'Stupac Filesystem pokazuje uređaj, a Mounted on direktorij na kojem mu počinje datotečni sustav. I više direktorija može pripadati istom uređaju.',
+    tasks:[
+      task((attached?'Montiraj `/dev/sdb1` na `/mnt/mjere`. ':'Ostavi drugi disk odmontiran. ')+
+        'Za `/mnt/mjere` prikaži uređaj, vrstu i veličinu u čitljivom obliku.',
+        'Uz `df -hT` navedi baš direktorij pokusa.',
+        [...(attached?['sudo mount /dev/sdb1 /mnt/mjere']:[]),'df -hT /mnt/mjere'],
+        (s,r)=>(attached?mounted(s):!s.disk.mount)&&df(s,r,attached?'/dev/sdb1':'/dev/sda1')),
+      task('Naredbom `cat` pokušaj pročitati `/mnt/mjere/jutro.txt`. '+(attached?
+        'Usporedi očitanje s ishodom pokusa A.':'Očekivana pogreška ovdje se priznaje kao rezultat.'),
+        'Navedi točan naziv datoteke. Nemoj stvarati novu datoteku.',
+        'cat /mnt/mjere/jutro.txt',
+        (s,r)=>r.cmd==='cat'&&names(s,r,am)&&(attached?
+          mounted(s)&&r.code===0&&r.out===morning&&file(s,am,morning):
+          !s.disk.mount&&s.fs[point]?.type==='dir'&&!s.fs[am]&&r.code===1&&r.out.includes(am+': No such file')))
+    ]
+  });
+
+  A.workshops.push({
+    id:'W5',subject:'OS',ref:'LV14',title:'Gdje su jutarnja mjerenja?',view:'disk',
+    intro:'Školska meteorološka postaja sprema očitanja na drugi disk. Pronađi jutarnji zapis, dodaj podnevni i popravi automatsko montiranje. Sve radnje izvodi samo u simulatoru.',
+    prerequisites:['OS06','OS07'],
+    setup(s){
+      Object.assign(s.disk,{table:'gpt',part:true,fs:'ext4'});
+      s.disk.saved['/jutro.txt']={type:'file',text:morning,mode:0o644,owner:'root',group:'root',acl:{}};
+      A.put(s,home+'podne.txt',noon);
+      s.fs[table].text+=stale+'\n';
+    },
+    phases:[
+      {
+        title:'Priprema',minutes:15,
+        theory:'Disk `sdb` ima particiju `sdb1` s datotečnim sustavom ext4. Ne formatiraj je jer već sadrži podatke. `lsblk -f` pokazuje vrstu sustava, njegovu jedinstvenu oznaku UUID i mjesto montiranja. Točka montiranja je direktorij kroz koji ćeš pristupati disku. U simulatoru mora biti prazan. Za stvaranje direktorija pod `/mnt` trebaju administratorske ovlasti koje daje `sudo`.',
+        example:['lsblk','cat ~/podne.txt'],
+        explain:'Na `sda1` vidiš korijen `/`. Na `sdb1` stupac MOUNTPOINTS je prazan. Podnevno mjerenje već postoji u tvojem osobnom direktoriju.',
+        tasks:[
+          task('Prikaži vrstu datotečnog sustava i UUID na obje particije. Pronađi redak za `sdb1`.',
+            'Upotrijebi opciju `-f` za detalje o datotečnom sustavu.','lsblk -f',
+            (s,r)=>ok(r,'lsblk')&&!s.disk.mount&&r.out.includes('sdb1  ext4   '+uuid)),
+          task('Pripremi prazan direktorij `/mnt/mjere`. Još nemoj montirati disk.',
+            'Za stvaranje direktorija upotrijebi `sudo mkdir PUTANJA`.','sudo mkdir /mnt/mjere',
+            (s,r)=>ok(r,'mkdir')&&names(s,r,point)&&!s.disk.mount&&s.fs[point]?.type==='dir'&&
+              !Object.keys(s.fs).some(k=>k.startsWith(point+'/')))
+        ]
+      },
+      mountProbe('Pokus A · prije montiranja',
+        'Naredba `df` s putanjom pokazuje kojem datotečnom sustavu putanja trenutačno pripada. Opcija `-h` daje veličine u čitljivim jedinicama, a `-T` prikazuje vrstu. Zapiši uređaj i ishod čitanja datoteke naredbom `cat`. Poruka `No such file or directory` vrijedi za zadanu putanju u tom trenutku.',false),
+      mountProbe('Pokus B · poslije montiranja',
+        'Promijeni samo jednu stvar. Pomoću `sudo mount UREĐAJ DIREKTORIJ` priključi datotečni sustav na postojeći direktorij. Ponovi obje provjere iz pokusa A s potpuno istim putanjama. Usporedi uređaje čak i ako su oba sustava vrste ext4.',true),
+      {
+        title:'Samostalna primjena',minutes:25,
+        theory:'`cp IZVOR ODREDIŠTE` kopira datoteku. Za pisanje u korijen drugog diska ovdje treba `sudo`. Znak `~` označava tvoj osobni direktorij. U `/etc/fstab` su pravila za montiranje pa prije izmjene sačuvaj kopiju. `sudo umount PUTANJA` odvaja disk uz očuvane podatke. Ako terminal radi na tom disku, prvo ga napusti naredbom `cd ~`.',
+        example:['ls -ld /mnt/mjere','cat /etc/fstab'],
+        explain:'Dozvole pokazuju tko smije pisati u direktorij. U tablici razlikuj redak za `/` od retka za `/mnt/mjere`.',
+        tasks:[
+          task('Kopiraj jutarnje mjerenje s diska u `~/jutro.txt`. Zadrži izvornik.',
+            'Odredište može biti direktorij `~/`.','cp /mnt/mjere/jutro.txt ~/',
+            (s,r)=>ok(r,'cp')&&mounted(s)&&names(s,r,am)&&file(s,am,morning)&&file(s,home+'jutro.txt',morning)),
+          task('Kopiraj `~/podne.txt` na montirani disk pod istim imenom. Zadrži i osobnu kopiju.',
+            'Za pisanje u `/mnt/mjere` upotrijebi `sudo cp`.','sudo cp ~/podne.txt /mnt/mjere/',
+            (s,r)=>ok(r,'cp')&&mounted(s)&&names(s,r,home+'podne.txt')&&file(s,pm,noon)&&file(s,home+'podne.txt',noon)),
+          task('Kopiraj sadašnja pravila iz `/etc/fstab` u `~/fstab.prije`.',
+            'Tablicu možeš čitati kao običan korisnik.','cp /etc/fstab ~/fstab.prije',
+            (s,r)=>ok(r,'cp')&&names(s,r,table)&&config(s,table,stale)&&file(s,backup,s.fs[table].text)),
+          task('Odmontiraj dodatni disk s oba očitanja. Očuvaj direktorij za novo montiranje.',
+            'Ako vidiš `Target is busy`, izađi iz direktorija i ponovi `umount`.',['cd ~','sudo umount /mnt/mjere'],
+            (s,r)=>ok(r,'umount')&&!s.disk.mount&&s.disk.saved['/jutro.txt']?.text===morning&&s.disk.saved['/podne.txt']?.text===noon)
+        ]
+      },
+      {
+        title:'Dijagnostika',minutes:20,
+        theory:'`sudo mount -a` u ovoj simulaciji primjenjuje dodatni zapis iz `/etc/fstab`. U njemu su izvor (UUID), odredište, vrsta sustava, opcije, oznaka za alat dump i redoslijed provjere sustava. `defaults 0 2` ostavi nepromijenjeno. Usporedi UUID sa stvarnim ispisom `sudo blkid /dev/sdb1`. U `sudo nano /etc/fstab` možeš ispraviti oznaku i spremiti promjenu. Očuvaj redak za `/`.',
+        example:['sudo blkid /dev/sdb1','cat /etc/fstab'],
+        explain:'Usporedi posljednje četiri znamenke. U tablici oznaka dolazi odmah iza `UUID=` bez navodnika. Izmjena tablice sama po sebi ne montira disk.',
+        tasks:[
+          task('Pokušaj montirati prema zatečenoj tablici. Za ovaj korak traži se pogreška pri prepoznavanju uređaja.',
+            'Prije ispravka pokreni `sudo mount -a`. Ako si već izmijenio tablicu, vrati je iz `~/fstab.prije`.',
+            'sudo mount -a',(s,r)=>r.cmd==='mount'&&r.args[0]==='-a'&&r.code===1&&!s.disk.mount&&
+              config(s,table,stale)&&r.out.includes('Provjeri uređaj i datotečni sustav')),
+          task('Ispravi UUID u tablici. Montiraj prema njoj i jednom naredbom `cat` pročitaj `jutro.txt` pa `podne.txt` s dodatnog diska.',
+            'Uredi tablicu u `nano` ili pripremi radnu kopiju. `grep -v UUID=` izostavlja jedini redak s UUID-om, `>` piše novu datoteku, a `>>` dodaje ispravljen redak. Nakon spremanja pokreni `sudo mount -a`.',
+            ['sudo blkid /dev/sdb1','cat /etc/fstab','grep -v UUID= /etc/fstab > ~/fstab.radni',
+              "echo '"+entry+"' >> ~/fstab.radni",'sudo cp ~/fstab.radni /etc/fstab','sudo mount -a',
+              'cat /mnt/mjere/jutro.txt /mnt/mjere/podne.txt'],
+            (s,r)=>ok(r,'cat')&&names(s,r,am)&&names(s,r,pm)&&r.out===morning+noon&&fixed(s)&&file(s,am,morning)&&file(s,pm,noon))
+        ]
+      }
+    ],
+    predict:{
+      q:'Što će se promijeniti kad montiraš dodatnu particiju i ponoviš provjere za iste putanje?',
+      options:['Samo vrsta datotečnog sustava.','Uređaj koji pokazuje df i dostupnost jutarnjeg zapisa.','Jutarnji zapis premjestit će se u osobni direktorij.'],
+      answer:1,why:'Prije montiranja direktorij pripada uređaju /dev/sda1. Nakon montiranja kroz isti direktorij čitaš /dev/sdb1 i njegov zapis. Oba sustava su ext4.'
+    },
+    finish:{
+      q:'Na drugom računalu možeš ručno montirati particiju, ali nakon zamjene diska pravilo s UUID-om više ne radi. Što prvo provjeravaš?',
+      options:['Odgovara li oznaka u tablici datotečnom sustavu novog diska.','Treba li još jednom formatirati disk.','Je li naziv direktorija jednak nazivu uređaja.'],
+      answer:0,why:'Novi datotečni sustav može imati novi UUID. Ručno montiranje imenom uređaja može uspjeti i uz zastarjelu oznaku u tablici.'
+    },
+    verify:[
+      {label:'Ispravna tablica s korijenom / i diskom montiranim preko mount -a na /mnt/mjere',check:fixed},
+      {label:'Oba mjerenja na disku i u osobnom direktoriju te izvorna pravila u ~/fstab.prije',check:copies}
+    ]
+  });
+
+  // Svaka izmjena ima zaseban naziv. Četvrta datoteka ostaje u punoj kopiji.
+  const t0={
+    'izvor/plan.txt':'Polazak u 8 sati\n','izvor/karta.txt':'Staza A\n',
+    'izvor/pravila.txt':'Ponijeti vodu\n','izvor/kontakt.txt':'Voditelj izleta\n'
+  };
+  const i1={'izvor/plan.txt':'Polazak u 9 sati\n'}, i2={'izvor/karta.txt':'Staza B\n'};
+  const i3={'izvor/pravila.txt':'Kaciga obvezna\n'};
+  const d2={...i1,...i2}, d3={...d2,...i3};
+  const t2={...t0,...d2}, t3={...t0,...d3}, skipped={...t0,...i2,...i3};
+  const archives={puna:t0,i1,i2,d2,i3,d3};
+  const manifest=data=>Object.entries(data).map(([name,value])=>A.sha256(value)+'  '+name+'\n').join('');
+  const restored=(s,dir,data)=>Object.entries(data).every(([name,value])=>file(s,home+dir+'/'+name,value));
+  const inside=(s,key)=>{
+    const target=home+key+'.tar', data=archives[key];
+    const rows=A.archiveContents(s,target);
+    const files=rows.filter(([,text])=>text!==null);
+    return A.can(s,target,4,'ucenik')&&rows.every(([path,text])=>text!==null||path==='izvor')&&
+      files.length===Object.keys(data).length&&Object.entries(data).every(([name,value])=>
+        files.some(([path,text])=>path===name&&text===value));
+  };
+  const made=(s,r,key)=>ok(r,'tar')&&r.args[0].includes('c')&&samePath(s,r.args[1],home+key+'.tar')&&inside(s,key);
+  const extracted=(s,dir,key)=>s.extracted?.target===home+dir&&s.extracted.archive===home+key+'.tar'&&inside(s,key);
+  const tested=(s,r,dir,list,data,failed=false)=>{
+    if(r.cmd!=='sha256sum'||r.code!==(failed?1:0)||!samePath(s,r.args[1],list)||!r.out||
+      !file(s,list,manifest(data))||r.results?.length!==Object.keys(data).length)return false;
+    return Object.keys(data).every(name=>r.results.some(test=>test.path===home+dir+'/'+name&&
+      !test.unreadable&&test.ok===!(failed&&name==='izvor/plan.txt')));
+  };
+  const restoreArm=(dir,incremental)=>{
+    const keys=incremental?['i1','i2']:['d2'];
+    return {
+      title:incremental?'Pokus A · inkrementalni povrat':'Pokus B · diferencijalni povrat',minutes:15,
+      theory:(incremental?
+        'Inkrementalna kopija sadrži izmjene od prethodne kopije u nizu. Na punu kopiju u `~/A` primijeni prvo izmjene iz T1, zatim iz T2. Ista se putanja pri raspakiravanju prepisuje pa slijedi vremenski redoslijed.':
+        'Diferencijalna kopija okuplja sve izmjene od pune kopije. U `~/B` još je početno stanje T0. Ovdje primijeni samo diferencijalnu kopiju iz T2. Rezultat pokusa A ostavi za usporedbu.')+
+        '\n`sha256sum -c POPIS` uspoređuje sadržaj s pouzdanim sažecima. Putanje u popisu počinju s `izvor/` i računaju se od trenutačnog direktorija. Prije provjere uđi u direktorij povrata. Svaki `OK` znači da se sadržaj podudara.',
+      example:keys.map(k=>'tar -tf ~/'+k+'.tar').concat('cat /srv/t2.sha256'),
+      explain:incremental?'`-tf` ispisuje nazive bez raspakiravanja. Usporedi sadržaj arhiva s četiri retka referentnog popisa. Koje se dvije datoteke nisu mijenjale?':
+        'Usporedi popis u jednoj arhivi s oba popisa iz A. Provjerit ćeš isti cilj T2 pomoću istog referentnog popisa.',
+      tasks:[
+        task(incremental?'U `~/A` redom raspakiraj `i1.tar` i `i2.tar`. Ne diraj `~/B`.':
+          'U `~/B` raspakiraj `d2.tar` iz osobnog direktorija. Ne prepisuj `~/A`.',
+          'Za svaku arhivu koristi `tar -xf ~/IME.tar -C ~/'+dir+'`.',
+          keys.map(k=>'tar -xf ~/'+k+'.tar -C ~/'+dir),
+          (s,r)=>ok(r,'tar')&&r.args[0].includes('x')&&extracted(s,dir,keys.at(-1))&&restored(s,dir,t2)&&
+            (incremental?restored(s,'B',t0):restored(s,'A',t2))),
+        task('Iz direktorija `~/'+dir+'` provjeri sve četiri datoteke prema `/srv/t2.sha256`.',
+          'Upotrijebi `cd` pa `sha256sum -c`. Ako nedostaju datoteke, provjeri trenutačnu putanju naredbom `pwd`.',
+          ['cd ~/'+dir,'sha256sum -c /srv/t2.sha256'],
+          (s,r)=>tested(s,r,dir,'/srv/t2.sha256',t2)&&restored(s,dir,t2))
+      ]
+    };
+  };
+  A.workshops.push({
+    id:'W6',subject:'SIS',ref:'LV05',title:'Povrat dokumenata za izlet',view:'files',
+    intro:'Razred priprema izlet. Vrati istu verziju četiriju dokumenata na dva načina, izradi kopije nakon nove izmjene i otkrij propust u povratu.',
+    prerequisites:['OS12','SIS05','SIS07'],
+    setup(s){
+      A.put(s,home+'izvor');
+      const set=data=>Object.entries(data).forEach(([name,value])=>A.put(s,home+name,value));
+      // Pripremljene kopije izrađuje isti model tar kojim se koristi učenik.
+      set(t2);
+      for(const key of ['i1','i2','d2']){
+        const result=A.run(s,'tar -cf '+key+'.tar '+Object.keys(archives[key]).join(' '));
+        if(result.code)throw Error(result.out);
+      }
+      set(t0);
+      A.put(s,'/srv/t2.sha256',manifest(t2),0o444,'root');
+      A.put(s,'/srv/t3.sha256',manifest(t3),0o444,'root');
+    },
+    phases:[
+      {
+        title:'Priprema',minutes:15,
+        theory:'T0 je početak. U `~/izvor` čeka početno stanje svih četiriju datoteka. U T1 mijenja se samo `plan.txt`, u T2 samo `karta.txt`. Pripremljene inkrementalne kopije i1 i i2 sadrže svaka samo izmjenu iz svojeg koraka. Diferencijalna kopija d2 sadrži obje izmjene od početka. Datoteke se ne brišu niti preimenuju.\nPuna kopija sadrži sve datoteke u trenutku izrade. `tar -cf IME.tar IZVOR` arhivira relativne putanje, a `tar -xf IME.tar -C MAPA` ih vraća u postojeći direktorij. `mkdir -p` priprema direktorije ako nedostaju. Ovdje koristimo školski model arhive bez kompresije. Kopije na istom virtualnom disku služe za vježbu povrata.',
+        example:['ls ~/izvor','cat ~/izvor/plan.txt ~/izvor/karta.txt','ls ~'],
+        explain:'Na početku izlet kreće u 8 sati stazom A. Arhive s oznakom i nose pojedinačne izmjene, a d2 objedinjuje izmjene do T2.',
+        tasks:[
+          task('Iz osobnog direktorija spremi početni direktorij `izvor` sa svim datotekama u `~/puna.tar`.',
+            'Uđi u `~` pa navedi ime arhive i relativno ime direktorija.',['cd ~','tar -cf puna.tar izvor'],
+            (s,r)=>made(s,r,'puna')),
+          task('Izradi zasebne direktorije `~/A` i `~/B` pa u svaki raspakiraj punu kopiju. Zasad ostavi oba u stanju T0.',
+            'Dva odredišta zahtijevaju dva raspakiravanja iste arhive.',
+            ['mkdir -p ~/A ~/B','tar -xf ~/puna.tar -C ~/A','tar -xf ~/puna.tar -C ~/B'],
+            (s,r)=>ok(r,'tar')&&r.args[0].includes('x')&&['A','B'].some(dir=>extracted(s,dir,'puna'))&&
+              restored(s,'A',t0)&&restored(s,'B',t0))
+        ]
+      },
+      restoreArm('A',true),restoreArm('B',false),
+      {
+        title:'Samostalna primjena',minutes:25,
+        theory:'U T3 mijenja se samo `pravila.txt`. Počni od provjerenog stanja T2. `cp -r` kopira cijeli direktorij i njegov sadržaj, a `echo TEKST > DATOTEKA` zamjenjuje sadržaj jednim retkom. U modelu samostalno biraš izmijenjene datoteke. Iza imena arhive navedi jednu ili više relativnih putanja odvojenih razmakom. Inkrementalnu usporedi s T2, a diferencijalnu s T0. `kontakt.txt` ostaje nepromijenjen.',
+        example:['cat ~/A/izvor/plan.txt ~/B/izvor/plan.txt','tar -tf ~/d2.tar','cat ~/A/izvor/pravila.txt'],
+        explain:'Plan je isti u oba povrata. Za T3 zamijeni staro pravilo u zasebnoj radnoj kopiji. U arhivama zadrži iste putanje s početkom `izvor/`.',
+        tasks:[
+          task('Izradi `~/T3` i u njega kopiraj direktorij `~/A/izvor` sa svim dokumentima.',
+            'Najprije stvori odredište pa kopiraj direktorij opcijom `-r`.',['mkdir -p ~/T3','cp -r ~/A/izvor ~/T3/'],
+            (s,r)=>ok(r,'cp')&&names(s,r,home+'A/izvor')&&restored(s,'T3',t2)&&restored(s,'A',t2)),
+          task('U `~/T3/izvor/pravila.txt` zamijeni stari sadržaj jednim retkom `Kaciga obvezna`. Zadrži završni prijelaz u novi redak.',
+            'Upotrijebi preusmjeravanje s `>` ili spremi promjenu u `nano`.',
+            ['cd ~/T3','echo "Kaciga obvezna" > izvor/pravila.txt'],
+            (s,r)=>r.code===0&&(r.redirect===home+'T3/izvor/pravila.txt'||(r.saved===true&&r.path===home+'T3/izvor/pravila.txt'))&&restored(s,'T3',t3)),
+          task('Iz `~/T3` izradi inkrementalnu kopiju `~/i3.tar`. Uvrsti samo izmjene od T2.',
+            'Zadrži putanju `izvor/` pred nazivom izmijenjene datoteke.',
+            ['cd ~/T3','tar -cf ~/i3.tar izvor/pravila.txt'],
+            (s,r)=>s.cwd===home+'T3'&&made(s,r,'i3')),
+          task('Iz `~/T3` izradi diferencijalnu kopiju `~/d3.tar`. Uvrsti sve izmjene od pune kopije.',
+            'Sjeti se što se promijenilo u T1, T2 i T3. Navedi sve tri relativne putanje.',
+            ['cd ~/T3','tar -cf ~/d3.tar izvor/plan.txt izvor/karta.txt izvor/pravila.txt'],
+            (s,r)=>s.cwd===home+'T3'&&made(s,r,'d3'))
+        ]
+      },
+      {
+        title:'Dijagnostika',minutes:20,
+        theory:'Pri povratu je preskočena jedna inkrementalna kopija. Ponovi taj propust u zasebnom direktoriju C. Oznaka `FAILED` za čitljivu datoteku znači da se njezin sadržaj razlikuje od referentnog. `FAILED open or read` znači da čitanje nije uspjelo. Otkrij u kojem se trenutku sporna datoteka mijenjala i kako možeš vratiti T3. Popis `/srv/t3.sha256` čuvaj kao neovisan dokaz.',
+        example:['tar -tf ~/i2.tar','tar -tf ~/i3.tar','tar -tf ~/d3.tar'],
+        explain:'Usporedi nazive datoteka u posljednje dvije inkrementalne kopije s nazivima u posljednjoj diferencijalnoj. Koja je razlika?',
+        tasks:[
+          task('Izradi `~/C`. Raspakiraj u njega redom `puna.tar`, `i2.tar` i `i3.tar`. Iz `~/C` provjeri `/srv/t3.sha256`. Očekuje se jedna starija verzija.',
+            'Namjerno preskoči `i1.tar`. Prije provjere uđi u `~/C`.',
+            ['mkdir -p ~/C','tar -xf ~/puna.tar -C ~/C','tar -xf ~/i2.tar -C ~/C','tar -xf ~/i3.tar -C ~/C',
+              'cd ~/C','sha256sum -c /srv/t3.sha256'],
+            (s,r)=>tested(s,r,'C','/srv/t3.sha256',t3,true)&&restored(s,'C',skipped)&&extracted(s,'C','i3')),
+          task('Nadopuni punu kopiju u `~/C` svojom diferencijalnom kopijom T3 pa ponovi istu provjeru. Traži četiri oznake `OK`.',
+            'Diferencijalna kopija T3 uključuje i izmjene iz preskočenog koraka.',
+            ['tar -xf ~/d3.tar -C ~/C','cd ~/C','sha256sum -c /srv/t3.sha256'],
+            (s,r)=>tested(s,r,'C','/srv/t3.sha256',t3)&&restored(s,'C',t3)&&extracted(s,'C','d3'))
+        ]
+      }
+    ],
+    predict:{
+      q:'Oba povrata polaze od pune kopije T0. U A dodaješ i1 pa i2, a u B samo d2. Što očekuješ pri provjeri za T2?',
+      options:['Samo A ima novi plan.','Samo B ima novu kartu.','Oba imaju iste četiri ispravne datoteke.'],
+      answer:2,why:'Diferencijalna kopija d2 sadrži i novi plan i novu kartu. Inkrementalni niz vraća te izmjene iz dvije arhive. Pravila i kontakt dolaze iz pune kopije.'
+    },
+    finish:{
+      q:'Nakon nedjeljne pune kopije svaki dan mijenjaš drugu datoteku. Nedostaje inkrementalna kopija od utorka. Kako ćeš vratiti sve dokumente u stanje od srijede?',
+      options:['Pomoću pune kopije i samo posljednje inkrementalne kopije.','Pomoću pune kopije i diferencijalne kopije od srijede.','Samo pomoću diferencijalne kopije od srijede.'],
+      answer:1,why:'Diferencijalna kopija od srijede sadrži sve izmjene od nedjelje, uključujući utorak. Puna kopija vraća i datoteke koje se nisu mijenjale.'
+    },
+    verify:[
+      {label:'Oba povrata T2 u ~/A i ~/B te puna kopija T0 u ~/puna.tar',check:s=>inside(s,'puna')&&restored(s,'A',t2)&&restored(s,'B',t2)},
+      {label:'Ispravne arhive ~/i3.tar i ~/d3.tar te oporavljene četiri datoteke T3 u ~/C',check:s=>inside(s,'i3')&&inside(s,'d3')&&restored(s,'C',t3)}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Present the workshop evidence from the replayed session. No stored grades. */
+(() => {
+ 'use strict';
+ const A=globalThis.LA, W=A.Work;
+ A.workView=({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo})=>{
+  const catalog=(lookup)=>{
+   const card=l=>{
+    const z=lookup(l), done=z&&W.gate(z)==='complete';
+    return `<article class="sheet challenge practical">
+    <div class="between"><span class="kicker">${l.ref}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
+    <h3>${esc(l.title)}</h3><p>${rich(l.intro)}</p>
+    <div class="small">${z?bar(W.score(z),100)+W.score(z)+' / 100 bodova':'Priprema · '+l.prerequisites.join(' · ')}</div>
+    ${btn('open:'+l.id,done?'Pregledaj rad':z?'Nastavi vježbu':'Započni vježbu',done?'file':'play',done?'secondary':'primary')}</article>`;
+   };
+   const group=(subject,index,title)=>`<div class="row bar">${badge(index)}<h2>${title}</h2></div>
+    <div class="three">${A.workshops.filter(l=>l.subject===subject).sort((a,b)=>a.ref.localeCompare(b.ref)).map(card).join('')}</div>`;
+   return `<div class="pagehead"><h1>Laboratorijske vježbe</h1>
+   <p>Za svaki dvosat imaš vlastiti Ubuntu. Predvidi ishod, izvedi pokuse A i B, usporedi ispise pa riješi novi problem. U izvještaju možeš zapisati zaključak i preuzeti svoj rad.</p></div>
+   ${group('OS',1,'Operacijski sustavi · 3. razred')}
+   ${group('SIS',2,'Sigurnost informacijskih sustava · 4. razred')}`;
+  };
+  const phases=z=>{
+   const l=z.lesson;
+   return `<p>${rich(l.intro)}</p>
+   <p class="small">Za pripremu ponovi ${l.prerequisites.map(key=>esc(key+' · '+byId(key).title)).join(', ')}.</p>
+   ${l.phases.map((p,j)=>`<details ${W.phase(z.i)===j?'open':''}><summary>${rich(p.title)} · ${p.minutes} min</summary>
+   ${p.tasks.map((t,i)=>{const num=[0,2,4,6,10][j]+i;return `<div class="req"><b class="${num<z.i?'ok':''}">${num<z.i?'✓':num+1}</b><span>${rich(t.goal)}</span></div>`}).join('')}</details>`).join('')}
+   <h3>Bodovanje</h3><p>Za svaku provjerenu radnju dobivaš 5 bodova. Usporedba donosi 10, dvije provjere stanja po 10 i završno pitanje još 10 bodova. Predviđanje je bez bodova. Pomoć i ponavljanja vide se u izvještaju.</p>
+   ${btn('close','Povratak u vježbu','term','primary')}`;
+  };
+  const evidence=e=>`<pre class="sample">${esc(e.user)} $ ${esc(e.line)}\n${esc(e.out.trimEnd()||'(bez ispisa)')}\n$? = ${e.code}</pre>`;
+  const compare=z=>`<p>${rich(z.lesson.predict.q)}</p><p>Tvoje predviđanje · ${rich(z.lesson.predict.options[z.pred])}</p>
+   <div class="arms">${[1,2].map(j=>`<div><h3>${rich(z.lesson.phases[j].title)}</h3>${z.trail.slice(2*j,2*j+2).map(evidence).join('')}</div>`).join('')}</div>
+   ${z.compare.at(-1)===z.lesson.predict.answer?`<p>${rich(z.lesson.predict.why)}</p>`:''}
+   ${btn('close','Natrag na zadatak','back')}`;
+  const checks=z=>z.lesson.verify.map((v,i)=>`<div class="req"><b class="${z.i===12?z.final[i]?'ok':'bad':''}">${z.i<12?'–':z.final[i]?'✓':'×'}</b><span>${rich(v.label)}</span></div>`).join('');
+  const guide=(z,rec,notice,tip,theory)=>{
+   const l=z.lesson,n=z.i,k=W.phase(n),p=l.phases[k],g=W.gate(z);
+   const more=`<div class="divider"></div><button class="read" data-a="theory" aria-expanded="${theory}">${icon('book')}Objašnjenje i primjer<span class="space"></span>${icon('down')}</button>
+   ${theory?`<div class="theory"><p>${rich(p.theory)}</p>${p.example?.length?btn('workDemo','Pogledaj izvedbu','play'):''}<p>${rich(p.explain)}</p></div>`:''}`;
+   let h=`<div class="between"><strong>${g==='task'?'Zadatak '+(n+1)+' od 12':g==='complete'?'Vježba završena':g==='compare'?'Usporedba A i B':g==='prediction'?'Predviđanje':'Završna provjera'}</strong><b class="points">${W.score(z)} / 100</b></div>
+   <div class="steps">${Array.from({length:12},(_,i)=>`<b class="${i<n?'passed':i===n?'current':''}"></b>`).join('')}</div>`;
+   if(notice)h+=`<div class="success">${icon('check')}${esc(notice)}</div>`;
+   if(g==='prediction'||g==='compare'){
+    h+=g==='prediction'?'<p>Prije pokusa odaberi očekivani ishod. Predviđanje se ne boduje.</p>':
+     `<p>Tvoje predviđanje · ${rich(l.predict.options[z.pred])}</p>${btn('evidence','Usporedi svoje ispise','term')}`;
+    return h+quizHTML(l.predict,'workAnswer');
+   }
+   if(n===12){
+    h+=checks(z);
+    if(g==='finish')h+=quizHTML(l.finish,'workAnswer');
+    else if(g==='repair')h+='<p>Popravi označene uvjete u terminalu. Nakon svake naredbe ponovno se provjeravaju oba uvjeta.</p>';
+    else h+=`<h2>Riješeno svih 12 zadataka!</h2><p>${rich(l.finish.why)}</p>
+     <div class="stack">${btn('worksheet','Dovrši izvještaj','file','primary')}${btn('workshops','Sve vježbe','flask')}</div>`;
+   }else{
+    const t=W.problem(l,n);
+    h+=`<div class="phase">${rich(p.title)} · ${p.minutes} min</div>
+    ${n===0?`<p class="instruction">${rich(l.intro)}</p>`:''}
+    ${n===6?`<p class="instruction">${rich(l.predict.why)}</p>`:''}
+    <h2>${rich(t.goal)}</h2>
+    <div class="row hints">${btn('whint','Natuknica','bulb')}${btn('wsolution','Postupak','list')}</div>
+    ${tip===1?`<div class="panel">${rich(t.hint)}</div>`:tip===2?`<div class="panel"><small>Izvedi redak po redak.</small><pre>${esc(t.solution.join('\n'))}</pre></div>`:''}
+    ${more}`;
+   }
+   if(g!=='complete'){
+    h+='<div class="row hints">';
+    if(n>=6)h+=btn('evidence','Ispisi A i B','term');
+    if(rec.log.length>z.checkpoint)h+=btn('undoWork','Vrati zadnji korak','reset');
+    h+='</div>';
+   }
+   return h;
+  };
+  function sample(z){
+   const j=W.phase(z.i),p=z.lesson.phases[j];
+   return `<p>${rich(p.theory)}</p>${demo(structuredClone(z.snapshots[j]),p.example)}
+    <p>${rich(p.explain)}</p><p class="small">Ovo je kopija stanja s početka etape. Tvoj rad ostaje nepromijenjen.</p>
+    ${btn('close','Vježbaj u terminalu','term','primary')}`;
+  }
+  function report(z,r,name,editable){
+   const l=z.lesson,done=W.gate(z)==='complete',answers=(q,list)=>list.length?list.map(i=>rich(q.options[i])+(i===q.answer?' ✓':' ×')).join('<br>'):'Bez odgovora';
+   const proof=i=>{
+    const e=z.trail[i];
+    return `<section><h4>${i+1}. ${rich(W.problem(l,i).goal)}</h4><p>${e?'Riješeno':'Nedovršeno'} · broj naredbi ${z.attempts[i]}${r.helps[i]&1?' · natuknica':''}${r.helps[i]&2?' · postupak':''}</p>
+    ${e?evidence(e):''}</section>`;
+   };
+   return `<article class="proof"><div class="between"><b>${esc(name)} · ${l.subject} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
+    <h2>${esc(l.title)}</h2><p>${done?'Završeno':'U tijeku'} · ${z.i} / 12 zadataka · povrataka na korak ${r.backtracks} · ponovnih početaka ${r.resets}</p>
+    <p>Zadaci ${5*z.i}/60 · usporedba ${z.compare.at(-1)===l.predict.answer?10:0}/10 · stanje ${10*z.final.filter(Boolean).length}/20 · završno pitanje ${done?10:0}/10</p>
+    <h3>Zaključak učenika</h3>
+    ${editable?'<label for="notes">Što se promijenilo u pokusu B? Kojim ispisom ili statusom to možeš dokazati?</label><textarea id="notes" rows="4" maxlength="1200"></textarea><p class="small">Bilješka se sprema uz profil. Nastavnik je pregledava zasebno. Koristi samo nastavne podatke.</p>'+btn('saveSheet','Preuzmi izvještaj (.html)','download','primary'):`<p class="note">${esc(r.note||'Nije upisan.')}</p>`}
+    <h3>Pokusi A i B</h3><p>${rich(l.predict.q)}</p><p>Predviđanje · ${z.pred===null?'Bez odgovora':rich(l.predict.options[z.pred])}</p>
+    <p>Usporedba · ${answers(l.predict,z.compare)}</p>
+    <h3>Provjera stanja</h3>${checks(z)}
+    <h3>Primjena na novi slučaj</h3><p>${rich(l.finish.q)}</p><p>${answers(l.finish,z.finish)}</p>
+    <h3>Dokazi iz terminala</h3><p class="small">Prikazuje se naredba koja je potvrdila svaki zadatak, njezin ispis do 1400 znakova i izlazni status. Broj naredbi uključuje pripremu i provjeru u zadržanom pokušaju. Rezultat prikazuje napredak uz dostupnu pomoć. Profil i datoteka mogu se mijenjati.</p>
+    ${Array.from({length:12},(_,i)=>proof(i)).join('')}</article>`;
+  }
+  function documentFor(z,r,name,version){
+   return `<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><title>${esc(z.lesson.title)} · Izvještaj</title>
+   <style>body{max-width:48rem;margin:auto;padding:5%;font:16px/1.5 system-ui;color:#22243c;overflow-wrap:anywhere}h2,h3{color:#5233b5}header,section{border-bottom:1px solid #ddd;padding:12px 0}section,.req{break-inside:avoid}h4{margin:0}p{margin:.5em 0}.between,.req{display:flex;gap:12px}.between{justify-content:space-between}.note,pre{white-space:pre-wrap}pre{padding:10px;background:#f2f3f9;border-left:3px solid #6651bf}code,pre{font-size:.92em}.small{font-size:.87em}@media print{body{font-size:10pt;padding:0}}</style></head>
+   <body><header>Linux Akademija · v${version} · Izvještaj o vježbi</header>${report(z,r,name,false)}</body></html>`;
+  }
+  return {catalog,phases,guide,compare,sample,report,documentFor};
+ };
+})();
+
+</script>
+<script>
 /* Linux Akademija · local classroom UI. Session data never leaves this document. */
 (() => {
 'use strict';
-const A=globalThis.LA, {lessons, challenges}=A, $=q=>document.querySelector(q);
+const A=globalThis.LA, {lessons, challenges,workshops}=A, W=A.Work, $=q=>document.querySelector(q);
 const tracks=['Osnove Linuxa','Administracija sustava','Sigurnost sustava'];
 const groups=[/^L/,/^OS/,/^SIS/].map(p=>lessons.filter(l=>p.test(l.id)));
-const all=[...lessons,...challenges], byId=id=>all.find(l=>l.id===id);
-const version='0.1.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
+const all=[...lessons,...challenges,...workshops], byId=id=>all.find(l=>l.id===id);
+const version='0.2.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
 const section=lesson=>Math.max(0,groups.findIndex(g=>g.includes(lesson)));
 const esc=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const rich=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
 const icons={
+ flask:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
+ shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6',
  book:'M12 6C8 3 4 4 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7 0-10 2Zm0 0v14',
  term:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM6 9l3 3-3 3m6 0h5',
  cup:'M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v5m-4 2h8m-7 0 3-3 3 3',
@@ -3522,9 +4872,10 @@ const sq=(a,i,t)=>`<button class="square" title="${t}" aria-label="${t}" data-a=
 const badge=i=>`<span class="track-art t${i}">${Art.tracks[i]}</span>`;
 const bar=(n,m)=>`<span class="meter"><i style="width:${Math.round(100*n/m)}%"></i></span>`;
 const modal=$('#modal'), main=$('#main');
-let p, screen='home', id='', lesson, state, rec, n=0, lines=[], history=[], histIndex=0, draft='', tip=0, theory=false, view='files', folder, selected, editing, notice, toastTimer, waiting, confirmAction, choice=-1, wrong=false, expanded=false;
+const workUI=A.workView({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo});
+let p, ws, screen='home', id='', lesson, state, rec, n=0, lines=[], history=[], histIndex=0, draft='', tip=0, theory=false, view='files', folder, selected, editing, notice, toastTimer, waiting, confirmAction, choice=-1, wrong=false, expanded=false;
 let active='guest', storageOK=true;
-const blank=name=>({format:'LA1',name,track:0,depth:3,levels:{},last:[],exams:{}});
+const blank=name=>({format:'LA1',name,track:0,depth:3,levels:{},last:[],exams:{},work:{}});
 const empty=()=>({log:[],max:0,solved:0,passed:0,helps:[],attempts:[],answers:[],resets:0});
 function toast(t){
  const b=$('#toast');b.textContent=t;b.hidden=false;
@@ -3540,7 +4891,7 @@ function load(key,name='Gost'){
  try{sessionStorage.setItem(profiles+'active',key)}catch{}
  const stored=get(key);
  if(stored){
-  try{p=validate(JSON.parse(stored))}catch{
+  try{p=validate(JSON.parse(stored),false)}catch{
    active='oporavak-'+Date.now();p=blank(name);
    toast('Prethodna kopija nije čitljiva. Sačuvana je zasebno.');return;
   }
@@ -3554,9 +4905,9 @@ const completed=g=>g.filter(finished).length;
 const modeSelect=()=>`<label class="row small">Težina <span class="drop"><select aria-label="Težina" id="depth">${['Easy','Moderate','Hard'].map((m,i)=>`<option value="${i+3}" ${p.depth===i+3?'selected':''}>${m}</option>`).join('')}</select>${icon('down')}</span></label>`;
 const initials=()=>p.name==='Gost'?icon('user'):esc(p.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase());
 function header(){
- const at=screen==='lab'?('free'===id?'free':isExam()?'exams':'home'):screen;
+ const at=screen==='lab'?('free'===id?'free':isExam()?'exams':isWork()?'workshops':'home'):screen;
  $('#top').innerHTML=`<div class="wrap nav"><button data-a="home" class="wordmark">${Art.logo}Linux Akademija</button>
- <nav aria-label="Glavni izbornik">${[['home','Učenje','book'],['free','Slobodni terminal','term'],['exams','Izazovi','cup']].map(([a,t,i])=>btn(a,t,i,at===a?'active':'')).join('')}</nav>
+ <nav aria-label="Glavni izbornik">${[['home','Učenje','book'],['workshops','Vježbe','flask'],['free','<span><span class="longname">Slobodni </span>terminal</span>','term'],['exams','Izazovi','cup']].map(([a,t,i])=>btn(a,t,i,at===a?'active':'')).join('')}</nav>
  <div class="actions">${xp(sum(lessons))}${btn('report','<span>Moj rad</span>','chart','report')}<button class="avatar" aria-label="Profil učenika" title="${esc(p.name)}" data-a="profile">${initials()}</button></div></div>`;
 }
 const foot=()=>`<footer class="foot"><span>Linux Akademija · v${version} · ${esc(p.name)} ${storageOK?'':'· Spremanje nedostupno'}</span><div class="row">${btn('about','O simulatoru','info','') }${btn('offline','Preuzmi za offline rad','download','')}</div></footer>`;
@@ -3565,7 +4916,7 @@ function tags(l){
  return commands.map(k=>`<code>${esc(k)}</code>`).join('');
 }
 function home(keep=false){
- screen='home'; id=''; header();document.title='Linux Akademija';
+ setHash('');screen='home'; id=''; header();document.title='Linux Akademija';
  const g=groups[p.track], last=byId(p.last[p.track]), current=(g.includes(last)&&!finished(last))?last:g.find(l=>!finished(l))||g[0];
  const idx=g.indexOf(current), next=p.levels[current.id], begun=next?.log.length, complete=finished(current);
  main.className='wrap';
@@ -3584,14 +4935,15 @@ function home(keep=false){
  if(!keep)scrollTo(0,0);
 }
 function exams(){
- screen='exams';id='';header();main.className='wrap';document.title='Izazovi · Linux Akademija';
+ setHash('');screen='exams';id='';header();main.className='wrap';document.title='Izazovi · Linux Akademija';
  main.innerHTML=`<div class="pagehead"><h1>Praktični izazovi</h1><p>Riješi pet povezanih zadataka bez natuknica. Na predaji se provjeravaju završno stanje sustava i tvoje obrazloženje. Rezultat se vodi zasebno od XP-a.</p></div><div class="three">${challenges.map((l,i)=>{
  const r=p.exams[l.id];
  return `<article class="sheet challenge">${badge(i)}<div class="kicker">${tracks[i]}</div><h2>${esc(l.title)}</h2><p>${rich(l.intro)}</p><span class="small">${r?'Najbolji rezultat '+r.best+' / 100 · pokušaja '+r.count:'5 zadataka i pitanje za zaključak'}</span>${btn('open:'+l.id,r?'Otvori izazov':'Započni izazov','play','primary')}</article>`
  }).join('')}</div>${foot()}`;scrollTo(0,0);
 }
 const isExam=()=>id.startsWith('P');
-const isLab=()=>!!lesson&&!isExam();
+const isWork=()=>id.startsWith('W');
+const isLab=()=>!!lesson&&!isExam()&&!isWork();
 function fresh(l){
  const s=A.create(); l?.setup?.(s);return s;
 }
@@ -3616,6 +4968,14 @@ function correct(l,i,s,r){
 }
 function restore(){
  state=fresh(lesson);n=0;lines=[];history=[];
+ if(isWork()){
+  const {s,z}=W.replay(lesson,rec,simulate,(s,e)=>{
+   const pre=prompt(s);
+   if(e.length===2)history.push(e[0]);
+   return r=>log(e[0],r,pre);
+  });
+  ws=z;state=s;n=z.i;histIndex=history.length;draft='';return;
+ }
  for(const e of rec.log){
   const pre=prompt(state),r=simulate(state,e);
   if(e.length===2)history.push(e[0]);
@@ -3625,21 +4985,29 @@ function restore(){
  rec.solved=n;histIndex=history.length;draft='';
 }
 function openLab(key){
- id=key;lesson=byId(key);screen='lab';rec=p.levels[id]??=empty();
+ id=key;lesson=byId(key);screen='lab';ws=null;
+ rec=isWork()?(p.work[id]??=W.record()):(p.levels[id]??=empty());
+ setHash(isWork()?id:'');
  if(isLab()){p.track=section(lesson);p.last[p.track]=id}
- try{restore()}catch{state=fresh(lesson);rec.log=[];n=rec.solved=0;lines=[];history=[];toast('Prethodnu sesiju nije moguće obnoviti. Osvojeni bodovi ostaju.')}
+ try{restore()}catch{
+  if(isWork()){
+   const key=id;workList();ask('Vježba se ne može obnoviti','Zapis je sačuvan. U izborniku Moj rad možeš ga izvesti u JSON. Želiš li izbrisati samo tu vježbu i početi iznova?',()=>{delete p.work[key];openLab(key)},'Izbriši i kreni iznova');return;
+  }
+  state=fresh(lesson);rec.log=[];n=rec.solved=0;lines=[];history=[];toast('Prethodnu sesiju nije moguće obnoviti. Osvojeni bodovi ostaju.')}
  selected='';folder=state.cwd;view=defaultView();tip=0;choice=-1;wrong=false;notice='';expanded=false;
- theory=isLab()&&!n&&window.innerWidth>940;save();
+ theory=(isLab()&&!n||isWork()&&[0,2,4,6,10].includes(n))&&window.innerWidth>940;save();
  document.title=(lesson?.title||'Slobodni terminal')+' · Linux Akademija';
  header();main.className='labWrap';renderLab();scrollTo(0,0);
 }
 function defaultView(){
+ if(isWork())return lesson.view;
+ if(/^SIS1[1-3]$/.test(id))return 'network';
  return /^(OS0[1-5]|SIS(08|1[0-4]))$/.test(id)?'system':/^(OS0[67])$/.test(id)?'disk':'files';
 }
 function renderLab(){
  const exam=isExam();
- main.innerHTML=`<div class="between labtop"><div class="row">${sq(exam?'exams':'home','back',exam?'Izazovi':'Povratak na razine')}<div><div class="kicker">${lesson?(exam?'Praktični izazov':tracks[p.track])+' · '+id:'Vježbalište'}</div>
- <h1>${esc(lesson?.title||'Slobodni terminal')}</h1></div></div><div class="row">${isLab()?modeSelect():''}${sq('reset','reset','Vrati početno stanje')}</div></div>
+ main.innerHTML=`<div class="between labtop"><div class="row">${sq(exam?'exams':isWork()?'workshops':'home','back',exam?'Izazovi':isWork()?'Sve vježbe':'Povratak na razine')}<div><div class="kicker">${isWork()?lesson.subject+' · '+lesson.ref+' · 90 min':lesson?(exam?'Praktični izazov':tracks[p.track])+' · '+id:'Vježbalište'}</div>
+ <h1>${esc(lesson?.title||'Slobodni terminal')}</h1></div></div><div class="row">${isLab()?modeSelect():isWork()?btn('phases','Tijek vježbe','list')+btn('worksheet','Izvještaj','file'):''}${sq('reset','reset','Vrati početno stanje')}</div></div>
  <div class="lab ${!lesson?'free':''} ${expanded?'expanded':''}">
  ${lesson?'<section class="sheet guide" id="guide"></section>':''}
  <section class="console"><div class="between terminaltop"><div class="row"><i></i><i></i><i></i> <b>Ubuntu · Bash</b><span id="status" title="Izlazni status zadnje naredbe"></span></div><div class="row">${sq('help','info','Podržane naredbe')}${sq('expand',expanded?'shrink':'expand',expanded?'Smanji terminal':'Proširi terminal')}</div></div>
@@ -3656,6 +5024,7 @@ function renderLab(){
 }
 function focusLine(){if($('#line'))$('#line').focus({preventScroll:true})}
 function drawConsole(){
+ $('#line').disabled=!!rec.result||isWork()&&W.gate(ws)==='complete';
  $('#prompt').textContent=prompt(state);
  $('#status').textContent=history.length?'$? = '+state.status:'';
  $('#transcript').innerHTML=`<div class="welcome">Simulirani Ubuntu · <b>help</b> za popis naredbi<br>Ne unosi lozinke ni osobne podatke.</div>`+lines.map(r=>`<div><span class="prompt">${esc(r.pre)}</span> ${esc(r.line)}</div><pre class="${r.code?'err':''}">${esc(r.out)}</pre>`).join('');
@@ -3665,6 +5034,7 @@ function drawConsole(){
 
 function drawGuide(){
  const el=$('#guide');if(!el)return;
+ if(isWork()){el.innerHTML=workUI.guide(ws,rec,notice,tip,theory);return}
  if(isExam()){
   const scored=rec.result;
   el.innerHTML=`<h2>${scored?'Rezultat '+scored.score+' / 100':'Zadatci za predaju'}</h2><p>${rich(lesson.intro)}</p>
@@ -3694,7 +5064,7 @@ function drawGuide(){
 function quizHTML(q,action){
  return `<h3>${rich(q.q)}</h3><div class="quiz">${q.options.map((o,i)=>`<button class="secondary ${choice===i?(wrong?'miss':'chosen'):''}" data-a="pick:${i}" aria-pressed="${choice===i}">${rich(o)}</button>`).join('')}</div>
  ${wrong?'<p class="bad">Pokušaj ponovno. Pregledaj objašnjenje i usporedi ga s ispisom.</p>':''}
- <button class="primary" data-a="${action}" ${choice<0?'disabled':''}>${action==='answer'?'Provjeri odgovor':action==='grade'?'Predaj izazov':action==='predict'?'Izvedi pokuse':'Provjeri zaključak'}</button>`;
+ <button class="primary" data-a="${action}" ${choice<0?'disabled':''}>${action==='workAnswer'&&W.gate(ws)==='prediction'?'Zabilježi predviđanje':action==='answer'?'Provjeri odgovor':action==='grade'?'Predaj izazov':action==='predict'?'Izvedi pokuse':'Provjeri zaključak'}</button>`;
 }
 function demo(s,commands){
  return `<pre class="sample">${commands.map(l=>{let pre=prompt(s),r=A.run(s,l);return `<span>${esc(pre)}</span> ${esc(l)}\n${esc(r.out)}`}).join('')}</pre>`;
@@ -3702,12 +5072,32 @@ function demo(s,commands){
 function run(raw,edit=null){
  if(!raw.trim())return;
  if(rec.result){toast('Izazov je predan. Za nove naredbe pokreni novi pokušaj.');return}
- if(rec.log.length>=450){toast('Dostignuto je 450 radnji. Pokreni razinu iznova.');return}
- const event=[raw,p.depth,...(edit||[])], pre=prompt(state);
+ if(isWork()&&['prediction','compare','complete'].includes(W.gate(ws))){
+  if(expanded)action('expand');
+  const msg=W.gate(ws)==='complete'?'Vježba je završena.':'Odaberi odgovor u uputama za vježbu.';
+  if(edit)throw Error(msg);toast(msg);$('#guide').scrollTop=0;return;
+ }
+ if(isWork()&&rec.log.length>=500){toast('Dostignuta je granica naredbi za vježbu. Vrati zadnji korak ili spremi izvještaj.');return}
+ if(!isWork()&&rec.log.length>=450){toast('Dostignuto je 450 radnji. Pokreni razinu iznova.');return}
+ const event=[raw,isWork()?12:p.depth,...(edit||[])], pre=prompt(state);
  const r=simulate(state,event);
  rec.log.push(event);log(raw,r,pre);
  if(!edit){history.push(raw);histIndex=history.length;$('#line').value='';draft=''}
  notice='';
+ if(isWork()){
+  const was=W.gate(ws);
+  if(W.step(ws,state,r,rec.log.length)){
+   n=ws.i;tip=0;choice=-1;wrong=false;
+   theory=[2,4,6,10].includes(n)&&window.innerWidth>940;
+   notice='Zadatak '+n+' riješen! +5 bodova';
+   $('#guide').scrollTop=0;
+   if(window.innerWidth<=820)toast(notice);
+  }
+  if(was!==W.gate(ws)){
+   choice=-1;wrong=false;$('#guide').scrollTop=0;
+   if(expanded){expanded=false;renderLab()}
+  }
+ }
  if(isLab()&&n<p.depth&&!r.editor){
   rec.attempts[n]=(rec.attempts[n]||0)+1;
   if(p.depth===3)(rec.auto??=[])[n]=true;
@@ -3727,6 +5117,8 @@ function run(raw,edit=null){
   else if(['lsblk','df','mount','mkfs.ext4','umount','parted','findmnt'].includes(r.cmd))view='disk';
   else if(['groupadd','useradd','usermod','groups','id'].includes(r.cmd))view='users';
  }
+ if(['klijent','curl','ssh','smbclient','ufw','ss'].includes(r.cmd)||r.cmd==='systemctl'&&id==='W4')view='network';
+ if(isWork()&&['lsblk','df','mount','mkfs.ext4','umount','parted','findmnt'].includes(r.cmd))view='disk';
  save();header();drawConsole();drawGuide();drawView();
  if(r.editor)nano(r.editor);else if(!edit)focusLine();
 }
@@ -3765,7 +5157,7 @@ const bits=(u,path)=>[4,2,1].map((x,i)=>A.can(state,path,x,u)?'rwx'[i]:'–').jo
 let nodes=[];
 function drawView(){
  const s=state;
- let html=`<div class="between"><h3>Stanje sustava</h3></div><div class="tabs">${[['files','Datoteke'],['users','Računi'],['system','Sustav'],['disk','Disk']].map(([a,t])=>btn('view:'+a,t,'',a===view?'sel':'')).join('')}</div>`;
+ let html=`<div class="between"><h3>Stanje sustava</h3></div><div class="tabs">${[['files','Datoteke'],['users','Računi'],['system','Sustav'],['disk','Disk'],['network','Mreža']].map(([a,t])=>btn('view:'+a,t,'',a===view?'sel':'')).join('')}</div>`;
  if(view==='files'){
   if(!s.fs[folder]||s.fs[folder].type!=='dir')folder=s.cwd;
   const visible=A.can(s,folder,4), traversable=A.can(s,folder,1);
@@ -3782,6 +5174,8 @@ function drawView(){
    <small>${n.type==='dir'?'r popis · w upis · x prolazak':'r čitanje · w pisanje · x izvršavanje'}</small></details>
    ${n.type==='file'&&A.can(s,path,4)?`<details><summary>Sadržaj</summary><pre>${esc(n.text?.slice(0,4096)||'(prazno)')}</pre></details>`:''}</div>`;
   }
+ }else if(view==='network'){
+  html+=networkPanel(s);
  }else if(view==='users'){
   html+=`<h4>Trenutačni korisnik</h4>${val(s.user,'UID '+s.users[s.user].uid)}${val('umask',s.umask.toString(8).padStart(4,'0'))}<h4>Članstvo u grupama</h4>${Object.entries(s.users).map(([k,u])=>val(k,u.groups.join(', '))).join('')}<h4>Grupe sustava</h4><p>${esc(s.groups.join(', '))}</p>`
  }else if(view==='system'){
@@ -3818,8 +5212,9 @@ function nano(editor){
 }
 function saveNano(){
  const raw=$('#pad').value;
+ if(raw.length===65536&&!raw.endsWith('\n')){$('#nanoStatus').textContent='Ostavi jedno mjesto za kraj retka.';return}
  const val=raw&&!raw.endsWith('\n')?raw+'\n':raw;
- if(rec.log.length>=450){$('#nanoStatus').textContent='Dosegnuta je granica radnji.';return}
+ if(rec.log.length>=(isWork()?500:450)){$('#nanoStatus').textContent='Dosegnuta je granica radnji.';return}
  try{run('nano '+editing.path,[editing.path,editing.user,val]);editing.text=val;$('#pad').value=val;$('#nanoStatus').textContent='Datoteka je spremljena.'}catch(e){$('#nanoStatus').textContent=e.message}
 }
 function grade(){
@@ -3872,6 +5267,7 @@ function report(){
  <p class="small">Završene razine prate trenutačnu težinu. XP ostaje nakon ponavljanja i promjene težine. Bodovi prikazuju napredak uz dostupnu pomoć. Nisu školska ocjena ni potvrda samostalnog rada.</p>
  <div class="row btns">${btn('export','Izvezi JSON','download','primary')}${btn('import','Uvezi JSON','upload')}${btn('print','Ispis / PDF','print')}${btn('profile','Promijeni profil','user')}</div><input hidden type="file" id="importfile" accept=".json,application/json">
  <p class="small">Na zajedničkom računalu odaberi svoj profil prije rada. Kopija JSON uključuje zapis naredbi i sadržaj spremljen u uređivaču. Koristi samo nastavne podatke.</p>
+ <h3>Laboratorijske vježbe</h3>${workshops.map(l=>{const z=workSummary(l);return val(l.subject+' · '+l.ref+' · '+l.title,z?z.i+'/12 · '+W.score(z)+' / 100':p.work[l.id]?'Provjeri zapis':'Bez pokušaja')}).join('')}
  <h3>Praktični izazovi</h3>${challenges.map(l=>{const r=p.exams[l.id];return val(l.title,r?'Prvi '+r.first+' · zadnji '+r.last+' · najbolji '+r.best+' / 100 · pokušaja '+r.count:'Bez predaje')}).join('')}
  <h3>Rad po razinama</h3>${total.length?total.map(summary).join(''):'<p>Pokreni prvu razinu da se ovdje prikaže napredak.</p>'}
  <div class="row btns">${btn('offline','Preuzmi simulator za offline rad','download')}</div>`,true);
@@ -3891,9 +5287,14 @@ function profile(){
 }
 const profileKey=name=>'user-'+name.toLocaleLowerCase('hr').normalize('NFC');
 function switchTo(k,name){
- closePopup();load(k,name);home();toast('Aktivni profil · '+p.name);
+ closePopup();load(k,name);showProfileWork();toast('Aktivni profil · '+p.name);
 }
-function validate(data){
+function showProfileWork(){
+ if(screen==='lab'&&isWork())openLab(id);
+ else if(screen==='workshops')workList();
+ else home();
+}
+function validate(data,replayWork=true){
  const assert=c=>{if(!c)throw Error('Neispravna kopija')};
  const num=(x,min=0,max=1000000)=>Number.isInteger(x)&&x>=min&&x<=max;
  const array=(xs,fn,lim=5)=>Array.isArray(xs)&&xs.length<=lim&&xs.every(x=>x===null||fn(x));
@@ -3901,7 +5302,7 @@ function validate(data){
  assert(array(data.last,x=>!!byId(x),3));
  const copy=blank(data.name);copy.last=data.last;copy.depth=data.depth;copy.track=data.track;
  for(const [k,r] of Object.entries(data.levels)){
-  assert((k==='free'||byId(k))&&num(r.max,0,5)&&num(r.passed,0,r.max)&&(!r.passed||r.passed>=3)&&num(r.resets)&&Array.isArray(r.log)&&r.log.length<=450);
+  assert((k==='free'||byId(k)&&!k.startsWith('W'))&&num(r.max,0,5)&&num(r.passed,0,r.max)&&(!r.passed||r.passed>=3)&&num(r.resets)&&Array.isArray(r.log)&&r.log.length<=450);
   assert(array(r.helps,x=>num(x,0,3))&&array(r.attempts,x=>num(x))&&array(r.answers,x=>num(x,0,5),1000)&&(!r.auto||array(r.auto,x=>typeof x==='boolean')));
   for(const e of r.log)assert(Array.isArray(e)&&typeof e[0]==='string'&&e[0].length<=2048&&num(e[1],3,5)&&(e.length===2||e.length===5&&e.slice(2).every(t=>typeof t==='string'&&t.length<=65536)&&e[0]==='nano '+e[2]));
   if(r.result)assert(k.startsWith('P')&&num(r.result.score,0,100)&&array(r.result.tests,x=>typeof x==='boolean')&&typeof r.result.quiz==='boolean');
@@ -3911,6 +5312,11 @@ function validate(data){
   assert(challenges.some(l=>l.id===k)&&num(t.count)&&[t.first,t.last,t.best].every(x=>num(x,0,100)));
   copy.exams[k]=t;
  }
+ for(const [k,r] of Object.entries(data.work||{})){
+  const l=workshops.find(l=>l.id===k);assert(l);W.validate(r,assert);
+  if(replayWork)W.replay(l,r,simulate);
+  copy.work[k]={log:r.log,helps:r.helps,note:r.note,resets:r.resets,backtracks:r.backtracks};
+ }
  return copy;
 }
 async function importWork(e){
@@ -3919,7 +5325,7 @@ async function importWork(e){
   if(f.size>5000000)throw Error();
   const data=validate(JSON.parse(await f.text()));
   if(data.name.toLowerCase()!==p.name.toLowerCase()){popup('Drugi profil',`<p>Otvori profil pod kojim je kopija izvezena pa ponovno odaberi datoteku.</p>${btn('profile','Otvori profil','user')}`);return}
-  ask('Učitaj kopiju?','Kopija za profil '+esc(data.name)+' zamijenit će njegov sadašnji rad na ovom uređaju.',()=>{p=data;save();home();toast('Kopija je učitana.')},'Učitaj');
+  ask('Učitaj kopiju?','Kopija za profil '+esc(data.name)+' zamijenit će njegov sadašnji rad na ovom uređaju.',()=>{p=data;save();showProfileWork();toast('Kopija je učitana.')},'Učitaj');
  }catch{popup('Uvoz nije uspio','<p>Odaberi valjanu JSON kopiju Linux Akademije do 5 MB. Postojeći rad ostao je sačuvan.</p>'+btn('report','Moj rad','chart'))}
 }
 function changeDepth(d){
@@ -3930,12 +5336,14 @@ function help(){
  const listing=A.run(structuredClone(state),'help').out;
  popup('Naredbe terminala',`<p>Upiši naredbu i pritisni Enter. Tipkom Tab dopuni započetu riječ, a tipkama ↑ i ↓ pregledaj povijest. Za izlazak iz polja s tekstom upotrijebi Shift + Tab.</p>
  <pre class="sample">${esc(listing)}</pre>
+ <p>Za primjer skripte upiši <code>bash --help</code>. Naredba <code>klijent</code> pokazuje kako u ovoj simulaciji provjeriti vezu s drugog računala. U kartici Mreža usporedi prolazak kroz vatrozid i stanje servisa.</p>
  <p>Podržan je dio sintakse Basha. Za svaku naredbu koristi jedan redak. U uređivaču nano spremi promjene i zasebno zatvori prozor. Sve se događa u simulaciji, bez pristupa tvojem sustavu.</p>`,true);
 }
 function about(){
  popup('O Linux Akademiji',`<p>Od prve naredbe do sigurnosti sustava. Svaka razina ima vlastiti simulirani Ubuntu. Slobodni terminal čuva zaseban radni prostor.</p>
  <h3>Kako učiti</h3><p>Pročitaj cilj i pogledaj primjer u zasebnoj simulaciji. Zatim samostalno upiši naredbe. Stanje datoteka, računa, procesa i diskova možeš pratiti uz terminal. Za usporedbu na početnoj stranici pokreni pokus A/B za svaku putanju.</p>
  <p>Easy daje tri zadatka uz vođenje. Moderate dodaje četvrti zadatak i nudi pomoć na zahtjev. Hard dodaje peti zadatak i pomoć nakon prve naredbe. Svaki zadatak donosi 20 XP samo jednom. Točan završni odgovor potvrđuje razinu.</p>
+ <h3>Vježbe za dvosat</h3><p>Izvedi oba pokusa u vlastitom terminalu. Usporedi dokaze, primijeni postupak na novom primjeru i pronađi kvar. U izborniku Izvještaj dodaj zaključak i preuzmi rad za nastavnika. Bodovi za vježbe vode se odvojeno od XP-a.</p>
  <h3>Granice simulacije</h3><p>Naredbe rade samo nad nastavnim podacima u pregledniku. Ovdje su prijave bez lozinke, promjene grupa vrijede odmah i dio se neuspjelih radnji poništava. Podržane su odabrane opcije, obične tekstualne datoteke i ograničene skripte. Mreža, servisi, arhive i šifriranje samo su modeli. Rezultati se mogu lokalno mijenjati.</p>
  <p>Za rad bez mreže spremi HTML i otvori ga u pregledniku. Rezultate zasebno prenesi kroz Moj rad.</p>${btn('offline','Preuzmi HTML','download','primary')}`);
 }
@@ -3943,9 +5351,65 @@ function keys(){
  const k=$('#keys');k.hidden=!k.hidden;
  if(!k.hidden)k.innerHTML=['Tab','↑','↓','/','~','-','_','|','>','<','*','$',"'",'"','?'].map((v,i)=>btn('key:'+i,esc(v),'','')).join('');
 }
+function setHash(key){
+ try{
+  if(!window.location||window.location.hash===(key?'#'+key:''))return;
+  window.history.replaceState(null,'',window.location.href.split('#')[0]+(key?'#'+key:''));
+ }catch{/* An offline document may disallow URL changes. */}
+}
+function workSummary(l){
+ if(!p.work[l.id])return null;
+ try{return W.replay(l,p.work[l.id],simulate).z}catch{return null}
+}
+function workList(){
+ screen='workshops';id='';setHash('vjezbe');header();
+ document.title='Laboratorijske vježbe · Linux Akademija';main.className='wrap';
+ main.innerHTML=workUI.catalog(workSummary)+foot();scrollTo(0,0);
+}
+function workAnswer(){
+ const step=W.gate(ws);
+ if(choice<0||!['prediction','compare','finish'].includes(step))return;
+ if(rec.log.length>=550){toast('Dosegnuta je granica radnji. Preuzmi izvještaj.');return}
+ const event={step,choice};
+ const ok=W.quiz(ws,event,rec.log.length+1);
+ rec.log.push(event);wrong=!ok;choice=-1;tip=0;
+ notice=!ok?'':step==='prediction'?'Predviđanje je spremljeno.':step==='compare'?'Točan zaključak! +10 bodova':'Točan odgovor! +10 bodova';
+ save();drawGuide();drawConsole();$('#guide').scrollTop=0;
+ if(ok&&W.gate(ws)==='task'&&window.innerWidth>830)focusLine();
+}
+function networkPanel(s){
+ const service=(name,label)=>{
+  const t=A.networkCheck(s,name);
+  return `<section class="port">
+   <div class="between"><b>${label} · ${t.port}/tcp</b><span class="${t.reachable?'ok':'bad'}">${t.reachable?'Dostupno':!t.allowed?'Blokirano':'Odbijeno'}</span></div>
+   <div>${name} ${t.active?'radi':'ne radi'}. ${esc(t.reason)}</div>
+  </section>`;
+ };
+ return `<div class="lan"><span>${icon('term')}Klijent<small>192.168.56.10</small></span><i></i><span>${icon('shield')}UFW</span><i></i><span>${icon('term')}Ubuntu<small>192.168.56.20</small></span></div>
+ <h4>Pristup s klijenta</h4>
+ ${service('apache2','HTTP')}${service('ssh','SSH')}${service('smbd','SMB')}
+ <details open><summary>Provjera veze</summary><p>Usporedi što vidi sam poslužitelj i što vidi klijent s druge strane vatrozida.</p>
+ <pre>curl http://localhost\nklijent curl http://ubuntu</pre>
+ <small>Oznaka <code>klijent</code> postoji samo u simulatoru. Oba su računala virtualna.</small></details>`;
+}
+
 function action(a,k){
  switch(a){
  case 'home':home();break;
+ case 'workshops':workList();break;
+ case 'phases':popup('Tijek vježbe',workUI.phases(ws),true);break;
+ case 'evidence':popup('Ispisi iz tvojih pokusa',workUI.compare(ws),true);break;
+ case 'workDemo':popup('Primjer u zasebnoj simulaciji',workUI.sample(ws),true);break;
+ case 'workAnswer':workAnswer();break;
+ case 'whint':case 'wsolution':{
+  if(a==='wsolution'&&!ws.attempts[n]){toast('Prvo samostalno pokušaj ili pogledaj natuknicu.');break}
+  const index=a==='whint'?1:2;tip=tip===index?0:index;rec.helps[n]=(rec.helps[n]||0)|index;save();drawGuide();break}
+ case 'undoWork':ask('Vrati zadnji potvrđeni korak?','Odbacit ćeš samo radnje nakon zadnje potvrde. Već riješeni zadaci, bilješka i podaci o pomoći ostaju.',()=>{rec.log.length=ws.checkpoint;rec.backtracks++;openLab(id)},'Vrati korak');break;
+ case 'worksheet':{
+  popup('Izvještaj o vježbi',workUI.report(ws,rec,p.name,true),true);
+  const el=$('#notes');el.value=rec.note;
+  el.oninput=()=>{rec.note=el.value;save()};break}
+ case 'saveSheet':download(fileName+'_'+id+'_'+p.name.replace(/[^\p{L}\d_-]/gu,'_')+'.html',workUI.documentFor(ws,rec,p.name,version),'text/html;charset=utf-8');break;
  case 'free':openLab('free');break;
  case 'exams':exams();break;
  case 'profile':profile();break;
@@ -3965,7 +5429,11 @@ function action(a,k){
  case 'hint':case 'solution':{
   if(p.depth===5&&!rec.attempts[n]){toast('Prvo pokušaj samostalno.');return}
   const index=a==='hint'?1:2;tip=tip===index?0:index;rec.helps[n]=(rec.helps[n]||0)|index;save();drawGuide();break}
- case 'reset':ask('Vrati početno stanje?',isExam()?'Počet ćeš novi pokušaj. Dosadašnje predaje ostaju u rezultatima.':'Naredbe i promjene u ovoj simulaciji bit će uklonjene. Osvojeni XP i prijašnji uspjesi ostaju.',()=>{
+ case 'reset':
+  if(isWork()){
+   ask('Ponovi vježbu?','Brišu se bodovi, bilješka i radnje samo ove vježbe. Ako ih želiš sačuvati, najprije preuzmi izvještaj ili izvezi JSON.',()=>{p.work[id]={...W.record(),resets:rec.resets+1};openLab(id)},'Počni iznova');break;
+  }
+  ask('Vrati početno stanje?',isExam()?'Počet ćeš novi pokušaj. Dosadašnje predaje ostaju u rezultatima.':'Naredbe i promjene u ovoj simulaciji bit će uklonjene. Osvojeni XP i prijašnji uspjesi ostaju.',()=>{
   rec.log=[];rec.solved=0;rec.resets++;delete rec.result;openLab(id)
  },'Počni iznova');break;
  case 'pick':choice=+k;wrong=false;
@@ -4006,7 +5474,21 @@ document.addEventListener('change',e=>{if(e.target.id==='depth')changeDepth(+e.t
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded&&!modal.open&&screen==='lab')action('expand')});
 let resumed='guest';
 try{const key=sessionStorage.getItem(profiles+'active');if(key&&get(key))resumed=key}catch{}
-load(resumed);home();
+load(resumed);
+function route(){
+ const key=window.location?.hash.slice(1);
+ if(key==='vjezbe')workList();
+ else if(workshops.some(l=>l.id===key))openLab(key);
+ else home();
+}
+window.addEventListener?.('hashchange',()=>{
+ if(modal.open){
+  closePopup();
+  if(modal.open){setHash(isWork()?id:'');return}
+ }
+ route();
+});
+route();
 })();
 
 </script>

@@ -200,6 +200,7 @@
   c.test = ({s,user,args}) => {
     const [flag,name] = args;
     if (args.length !== 2 || !/^-[rwxfde]$/.test(flag)) usage('test -r|-w|-x|-e|-f|-d putanja');
+    if (!name) return {out:'',code:1};
     const path = LA.path(s,name), n = s.fs[path];
     const need = {'-r':4,'-w':2,'-x':1}[flag] || 0;
     const ok = n && LA.can(s,path,need,user) && (flag !== '-f' || n.type === 'file') && (flag !== '-d' || n.type === 'dir');

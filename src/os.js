@@ -167,7 +167,7 @@
   const runsScript=(s,r)=>ok(r,'bash')&&r.args.length===1&&!!r.args[0]&&A.path(s,r.args[0])===home+'pregled.sh';
   lesson(11,'Prva Bash skripta',
     'Sastavi kratku skriptu za dnevni pregled računala. Usporedi njezin izvorni tekst i rezultat izvođenja.',
-    'Skripta je tekstualna datoteka s naredbama po redcima. `echo "pwd" > ime.sh` stvara prvi redak, a `>>` dodaje sljedeći. Tekst možeš urediti i u nano. `bash ime.sh` čita skriptu kao ulaz u ljusku Bash. Za takav je poziv dovoljno pravo čitanja.\nModel izvodi do 20 jednostavnih redaka za pregled stanja, bez petlji i posebnih znakova. `bash -n` ovdje provjerava pripadaju li redci podržanom skupu. U stvarnom Bashu provjerava sintaksu bez izvođenja.',
+    'Skripta je tekstualna datoteka s naredbama po redcima. `echo "pwd" > ime.sh` stvara prvi redak, a `>>` dodaje sljedeći. Tekst možeš urediti i u nano. `bash ime.sh` čita skriptu kao ulaz u ljusku Bash. Za takav je poziv dovoljno pravo čitanja.\nModel podržava do 40 redaka s naredbama, varijable i jednostavan uvjet. Upiši `bash --help` za primjer. Petlje nisu podržane. `bash -n` ovdje provjerava pripadaju li redci podržanom skupu. U stvarnom Bashu provjerava sintaksu bez izvođenja.',
     'echo "hostname"','Naredba echo ispisuje riječ hostname. Kada je spremiš u skriptu i pozoveš Bash, dobit ćeš ime računala.',
     [
       task('U `~/pregled.sh` spremi jednu naredbu za ispis trenutačnog korisnika.','Spremi tekst whoami. Izvođenje slijedi u drugom koraku.','echo "whoami" > ~/pregled.sh',(s,r)=>r.code===0&&script(s).join(',')==='whoami'),
