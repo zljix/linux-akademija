@@ -3,6 +3,15 @@
  'use strict';
  const A=globalThis.LA;
  A.workshops=[];
+ // Keep the W identifiers stable for saved sessions, submissions and old links.
+ // Assign a number within each course before any view filters the list.
+ const courses=[
+  {subject:'OS',title:'3. razred · Operacijski sustavi',ids:['W7','W11','W13','W8','W5','W1','W2','W15','W14']},
+  {subject:'SIS',title:'4. razred · Sigurnost informacijskih sustava',ids:['W9','W16','W3','W6','W17','W10','W4','W18','W12']}
+ ];
+ const codes=new Map(courses.flatMap(c=>c.ids.map((id,i)=>[id,c.subject+(i+1)])));
+ const code=id=>codes.get(id)??id;
+ const compare=(a,b)=>code(a.id).localeCompare(code(b.id),'hr',{numeric:true});
  const record=()=>({log:[],helps:[],note:'',resets:0,backtracks:0});
  const problem=(l,i)=>l.phases.flatMap(p=>p.tasks)[i];
  const phase=i=>i<2?0:i<4?1:i<6?2:i<10?3:4;
@@ -73,6 +82,6 @@
    }else assert(e&&['prediction','compare','finish'].includes(e.step)&&Number.isInteger(e.choice)&&e.choice>=0&&e.choice<3);
   }
  }
- A.Work={record,problem,phase,start,gate,score,quiz,step,replay,validate};
+ A.Work={courses,code,compare,record,problem,phase,start,gate,score,quiz,step,replay,validate};
 })();
 

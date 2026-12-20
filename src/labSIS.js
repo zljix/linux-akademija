@@ -29,7 +29,7 @@
   const readAsMarko = 'sudo -u marko cat '+source, compare = 'sha256sum -c '+list;
 
   A.workshops.push({
-    id:'W3',subject:'SIS',ref:'LV03/04',title:'Tko može pročitati termin radionice?',
+    id:'W3',subject:'SIS',ref:'Pristup i cjelovitost podataka',title:'Tko može pročitati termin radionice?',
     intro:'Pripremi kopiju rasporeda robotike. Usporedi što Marko može pročitati prije i nakon promjene prava. Zatim otkrij pogrešan sat i vrati odobreni termin.',
     prerequisites:['SIS03','SIS05','SIS06'],view:'files',
     setup(s){
@@ -133,7 +133,7 @@
   const stopped = s => onlyHTTP(s) && !s.services.apache2.active && !s.services.apache2.enabled && s.services.ssh.active;
 
   A.workshops.push({
-    id:'W4',subject:'SIS',ref:'LV12/16',title:'Zašto se školska stranica ne otvara?',
+    id:'W4',subject:'SIS',ref:'Servisi i vatrozid',title:'Zašto se školska stranica ne otvara?',
     intro:'Na poslužitelju Ubuntu radi školski portal. Provjeri što vidi drugo računalo, dopusti samo HTTP i istraži kvar pri kojem dopuštena veza ipak ne uspijeva.',
     prerequisites:['SIS11','SIS12','SIS13'],view:'network',
     setup(s){

@@ -43,7 +43,7 @@
     names(s,r,path) && r.code === 1 && r.out.includes('Permission denied') && !A.can(s,path,4,'iva');
 
   A.workshops.push({
-    id:'W1', subject:'OS', ref:'LV15', title:'Tko smije ispraviti mjerenje?',
+    id:'W1', subject:'OS', ref:'Grupe i dozvole', title:'Tko smije ispraviti mjerenje?',
     intro:'Ana i Marko vode dnevnik temperature. Smiju čitati rezultate za srijedu i uređivati rezultate za četvrtak. Iva treba ispraviti samo srijedu. Pripremi pristup za svakoga i provjeri ga iz njihove perspektive.',
     prerequisites:['OS08','OS09','OS10'], view:'users',
     setup(s){ A.put(s,lab,null,0o700); },
@@ -188,7 +188,7 @@
     "echo '"+line+"' "+(i ? '>>' : '>')+' '+name);
 
   A.workshops.push({
-    id:'W2', subject:'OS', ref:'LV16', title:'Gdje su nestale prijave kvarova?',
+    id:'W2', subject:'OS', ref:'Skripte i arhive', title:'Gdje su nestale prijave kvarova?',
     intro:'Tehnička ekipa priprema školsku predstavu. Napiši Bash skriptu za izdvajanje kvarova iz dnevnika. Prije nove probe arhiviraj izvornike i provjeri možeš li naknadno pronaći stare prijave bez gubitka novih zapisa.',
     prerequisites:['OS09','OS11','OS12'], view:'files',
     setup(s){ A.put(s,home+'pon.log',mon); A.put(s,home+'uto.log',tue); },

@@ -5,12 +5,14 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 const modules=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]);
-function build(storage=new Map()){
+function build(storage=new Map(),hash=''){
  const els={};
  function $(k){return els[k]??={value:'',innerHTML:'',focus(){},scrollTop:0,showModal(){this.open=true},close(){this.open=false},setAttribute(){}}}
  const downloads=[];
  const doc={querySelector:$,addEventListener(){},body:{append(){}},createElement(){return {click(){downloads.push({name:this.download,blob:this.href})},remove(){}}}};
- const box=vm.createContext({document:doc,window:{innerWidth:1000},Blob,URL:{createObjectURL:blob=>blob},TextEncoder,TextDecoder,structuredClone,console,
+ const location={hash,href:'https://zljix.github.io/linux-akademija/'+hash};
+ const history={replaceState(_,title,url){location.href=url;location.hash=new URL(url).hash}};
+ const box=vm.createContext({document:doc,window:{innerWidth:1000,location,history},Blob,URL:{createObjectURL:blob=>blob},TextEncoder,TextDecoder,structuredClone,console,
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},scrollTo(){},clearTimeout(){},setTimeout(){}});
  modules.forEach((source,i)=>{
   if(i===modules.length-1)source=source.replace(/\}\)\(\);\s*$/, 'globalThis.ui={openLab,action,run,changeDepth,saveNano,load,validate,report,workUI,teacher,simulate,selectionChanged,examUI,inspector,read:()=>({p,state,n,rec,ws,active,id,audit})};})();');
@@ -289,6 +291,43 @@ test('CSV čuva hrvatske znakove, razdjelnike i doslovne oznake učenika',()=>{
  assert.equal(csv.split('\r\n').length,8);
  for(const n of ["'=1+1","'+1","'-1","'@SIS","'007"])assert.ok(csv.includes('"'+n+'";'));
 });
+test('Vježbe i Moj rad prate redoslijed od OS1 do SIS9, neovisno o redoslijedu otvaranja',()=>{
+ const {ui,$,LA}=build(new Map(),'#vjezbe');
+ const codes=['OS','SIS'].flatMap(subject=>Array.from({length:9},(_,i)=>subject+(i+1)));
+ const cards=()=>Array.from($('#main').innerHTML.matchAll(/<b>((?:OS|SIS)\d+)<\/b>/g),m=>m[1]);
+ assert.deepEqual(cards(),codes);
+ assert.match($('#main').innerHTML,/3\. razred · Operacijski sustavi[\s\S]*4\. razred · Sigurnost informacijskih sustava/);
+ assert.deepEqual(Array.from(LA.workshops,l=>l.subject),codes.map(c=>c.replace(/\d+$/,'')));
+ const rows=['W12','W1','W9','W7'].map(id=>{
+  ui.openLab(id);ui.run('pwd');
+  return LA.Submissions.evaluate(LA.Submissions.serialize(id,ui.read().rec,'U1','0.5.0'),ui.simulate);
+ });
+ ui.action('workshops');ui.action('filterLab','current');
+ assert.deepEqual(cards(),['OS1','OS6','SIS1','SIS9']);
+ const csv=LA.Submissions.csv(LA.Submissions.overview(rows).accepted);
+ assert.deepEqual(Array.from(csv.matchAll(/"((?:OS|SIS)\d+)";/g),m=>m[1]),cards());
+ ui.report();
+ assert.deepEqual(Array.from($('#modal').innerHTML.matchAll(/<span>((?:OS|SIS)\d+) · /g),m=>m[1]),codes);
+});
+test('Stare i nove poveznice učitavaju isti dvosat i isti rad, odvojeno od razina i provjera',()=>{
+ const ids=[7,11,13,8,5,1,2,15,14,9,16,3,6,17,10,4,18,12];
+ const storage=new Map();
+ for(const [i,num] of ids.entries()){
+  const id='W'+num,code=(i<9?'OS':'SIS')+(i%9+1);
+  const old=build(storage,'#'+id);
+  assert.equal(old.ui.read().id,id);assert.equal(old.window.location.hash,'#'+code);
+  old.ui.run('pwd');
+  const current=build(storage,'#'+code);
+  assert.equal(current.ui.read().id,id);
+  assert.equal(current.ui.read().rec.log.length,1);
+  assert.ok(current.document.title.startsWith(code+' · '));
+  assert.equal(Object.keys(current.ui.read().p.work).length,i+1);
+  assert.equal(Object.keys(current.ui.read().p.levels).length,0);
+ }
+ const {ui}=build(storage,'#OS1A');
+ assert.equal(ui.read().id,'OS1A');
+ ui.openLab('OS01');assert.equal(ui.read().id,'OS01');assert.equal(ui.read().rec.log.length,0);
+});
 test('Filtri prikazuju devet vježbi po predmetu i odvajaju nedovršene radove',()=>{
  const {ui,$}=build();
  ui.action('workshops');const count=()=>($('#main').innerHTML.match(/data-a="open:W/g)||[]).length;
@@ -389,7 +428,7 @@ test('Provjera se vrednuje po stanju, svaki kriterij zasebno. Ne prihvaćaju se 
  bad.levels.OS1A.examAnswers=[0];assert.throws(()=>ui.validate(bad));
 });
 test('Predaje A i B, duplikati, razredna analiza i CSV s dvosatom te provjerom',async()=>{
- const {ui,LA,$}=build(),S=LA.Submissions;
+ const {ui,LA,$,downloads}=build(),S=LA.Submissions;
  const exam=(id,person,full)=>{
   const l=LA.Exam.find(id);
   ui.openLab(id);
@@ -413,7 +452,11 @@ test('Predaje A i B, duplikati, razredna analiza i CSV s dvosatom te provjerom',
  assert.match($('#main').innerHTML,/Pregled po zadacima/);assert.match($('#main').innerHTML,/<th>A<\/th><th>B<\/th>/);
  filter('');const csv=S.csv(ui.teacher.overview().accepted);
  const table=csv.trim().split('\r\n').map(l=>l.split(';'));
- assert.equal(table.length,4);assert.ok(table.every(r=>r.length===39));assert.match(csv,/OS1A/);assert.match(csv,/OS1B/);assert.match(csv,/W7/);
+ assert.equal(table.length,4);assert.ok(table.every(r=>r.length===39));assert.match(csv,/OS1A/);assert.match(csv,/OS1B/);assert.match(csv,/"OS";"OS1";/);assert.doesNotMatch(csv,/"W7"/);
+ filter('W7');assert.equal(ui.teacher.overview().accepted.length,1);
+ assert.match($('#main').innerHTML,/Vježba OS1 · Koja najava ide u eter/);
+ assert.equal(ui.teacher.overview().accepted[0].id,'W7');
+ ui.action('classCsv');assert.equal(downloads.at(-1).name,'Linux_Akademija_Vjezba_OS1.csv');
 });
 test('Nove predaje kratkih izazova imaju zapis. Starije zadržavaju bodove i traže novi pokušaj za izvoz.',()=>{
  const {LA,ui,$}=build();
@@ -465,8 +508,13 @@ test('JSON za predaju i zaseban HTML koriste školsku oznaku iz polja. Profil os
   ui.action('worksheet');$('#studentMark').value=' 3A  07 ';
   ui.action('saveForClass');ui.action('saveSheet');ui.action('close');
   const [json,html]=downloads.splice(0,2);
-  assert.equal(json.name,'Rad_'+id+'_3A_07.json');
-  assert.equal(html.name,'Linux_Akademija_'+id+'_3A_07.html');
+  const label=id==='W7'?'OS1':id;
+  assert.equal(json.name,'Rad_'+label+'_3A_07.json');
+  assert.equal(html.name,'Linux_Akademija_'+label+'_3A_07.html');
+  if(id==='W7'){
+   assert.equal(JSON.parse(await json.blob.text()).workshop,'W7');
+   assert.match(await html.blob.text(),/OS1 · Terminal/);
+  }
   assert.equal(LA.Submissions.evaluate(await json.blob.text(),ui.simulate).student,'3A 07');
   assert.match(await html.blob.text(),/3A 07/);
   assert.equal(ui.read().p.name,'Gost');

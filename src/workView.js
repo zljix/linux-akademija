@@ -3,7 +3,6 @@
  'use strict';
  const A=globalThis.LA, W=A.Work;
  A.workView=({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo})=>{
-  const order=['W7','W11','W13','W8','W5','W1','W2','W15','W14','W9','W16','W3','W6','W17','W10','W4','W18','W12'];
   const catalog=(lookup,filter='all')=>{
    const available=A.workshops.map(l=>({l,z:lookup(l)}));
    const active=available.filter(({z})=>z&&W.gate(z)!=='complete');
@@ -11,21 +10,20 @@
    const card=({l,z})=>{
     const done=z&&W.gate(z)==='complete';
     return `<article class="sheet challenge practical">
-    <div class="between"><span class="kicker">${l.id} · ${l.ref}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
+    <div class="between"><span class="kicker"><b>${W.code(l.id)}</b> ${esc(l.ref)}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
     <h3>${esc(l.title)}</h3><p>${rich(l.intro)}</p>
     <div class="small">${z?bar(W.score(z),100)+W.score(z)+' / 100 bodova':'Priprema · '+l.prerequisites.join(' · ')}</div>
     ${btn('open:'+l.id,done?'Pregledaj rad':z?'Nastavi vježbu':'Započni vježbu',done?'file':'play',done?'secondary':'primary')}</article>`;
    };
-   const group=(subject,index,title)=>{
-    const cards=visible.filter(({l})=>l.subject===subject).sort((a,b)=>order.indexOf(a.l.id)-order.indexOf(b.l.id));
-    return cards.length?`<div class="row bar">${badge(index)}<h2>${title}</h2></div><div class="three">${cards.map(card).join('')}</div>`:'';
+   const group=({subject,title},index)=>{
+    const cards=visible.filter(({l})=>l.subject===subject);
+    return cards.length?`<div class="row bar">${badge(index+1)}<h2>${title}</h2></div><div class="three">${cards.map(card).join('')}</div>`:'';
    };
    return `<div class="between catalogHead"><div class="pagehead"><h1>Laboratorijske vježbe</h1>
    <p>Za svaki dvosat imaš vlastiti Ubuntu. Predvidi ishod, izvedi pokuse A i B, usporedi ispise pa riješi novi problem. U izvještaju možeš zapisati zaključak i preuzeti svoj rad.</p></div>${btn('teacher','Nastavnički pregled','chart')}</div>
-   <div class="catalogTabs" role="group" aria-label="Prikaži vježbe">${[['all','Sve vježbe'],['OS','OS · 3. razred'],['SIS','SIS · 4. razred'],['current','U tijeku ('+active.length+')']].map(([key,label])=>`<button aria-pressed="${filter===key}" data-a="filterLab:${key}">${label}</button>`).join('')}</div>
+   <div class="catalogTabs" role="group" aria-label="Prikaži vježbe">${[['all','Sve vježbe'],['OS','3. razred · OS'],['SIS','4. razred · SIS'],['current','U tijeku ('+active.length+')']].map(([key,label])=>`<button aria-pressed="${filter===key}" data-a="filterLab:${key}">${label}</button>`).join('')}</div>
    ${visible.length?'':'<p class="bar">Nema započetih vježbi. Odaberi predmet i otvori prvu vježbu.</p>'}
-   ${group('OS',1,'Operacijski sustavi · 3. razred')}
-   ${group('SIS',2,'Sigurnost informacijskih sustava · 4. razred')}`;
+   ${W.courses.map(group).join('')}`;
   };
   const phases=z=>{
    const l=z.lesson;
@@ -91,7 +89,7 @@
     return `<section><h4>${i+1}. ${rich(W.problem(l,i).goal)}</h4><p>${e?'Riješeno':'Nedovršeno'} · broj naredbi ${z.attempts[i]}${r.helps[i]&1?' · natuknica':''}${r.helps[i]&2?' · postupak':''}</p>
     ${e?evidence(e):''}</section>`;
    };
-   return `<article class="proof"><div class="between"><b>${esc(name)} · ${l.subject} · ${l.id} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
+   return `<article class="proof"><div class="between"><b>${esc(name)} · ${W.code(l.id)} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
     <h2>${esc(l.title)}</h2><p>${done?'Završeno':'U tijeku'} · ${z.i} / 12 zadataka · povrataka na korak ${r.backtracks} · ponovnih početaka ${r.resets}</p>
     <p>Zadaci ${5*z.i}/60 · usporedba ${z.compare.at(-1)===l.predict.answer?10:0}/10 · stanje ${10*z.final.filter(Boolean).length}/20 · završno pitanje ${done?10:0}/10</p>
     <h3>Zaključak učenika</h3>
@@ -108,7 +106,7 @@
     ${Array.from({length:12},(_,i)=>proof(i)).join('')}</article>`;
   }
   function documentFor(z,r,name,version){
-   return `<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><title>${esc(z.lesson.title)} · Izvještaj</title>
+   return `<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><title>${W.code(z.lesson.id)} · ${esc(z.lesson.title)} · Izvještaj</title>
    <style>body{max-width:48rem;margin:auto;padding:5%;font:16px/1.5 system-ui;color:#22243c;overflow-wrap:anywhere}h2,h3{color:#5233b5}header,section{border-bottom:1px solid #ddd;padding:12px 0}section,.req{break-inside:avoid}h4{margin:0}p{margin:.5em 0}.between,.req{display:flex;gap:12px}.between{justify-content:space-between}.note,pre{white-space:pre-wrap}pre{padding:10px;background:#f2f3f9;border-left:3px solid #6651bf}code,pre{font-size:.92em}.small{font-size:.87em}@media print{body{font-size:10pt;padding:0}}</style></head>
    <body><header>Linux Akademija · v${version} · Izvještaj o vježbi</header>${report(z,r,name,false)}</body></html>`;
   }

@@ -4,11 +4,13 @@
 
 Linux Akademija je simulator za **Operacijske sustave (OS) u 3. razredu** i **Sigurnost informacijskih sustava (SIS) u 4. razredu**. Radi u pregledniku i slijedi metodički pristup [Akademije terminala u zljixOS-u](https://github.com/zljix/zljixOS/blob/main/source/NASTAVA.md).
 
-**Izdanje 0.5.0** donosi šest novih dvosata (W13–W18). U terminalu su dostupni pregled promjena i interaktivni priručnik. U 3. razredu učenici pripremaju prijenosnik za posudbu, ispravljaju lokalna mrežna imena i popravljaju uvjet u skripti. U 4. razredu istražuju nasljeđivanje grupe, provjeravaju koji je popis sažetaka mjerodavan i ispituju redoslijed pravila vatrozida.
+**Izdanje 0.5.1** uvodi oznake OS1–OS9 za 3. razred i SIS1–SIS9 za 4. razred. Katalog, pregled napretka i nastavnički pregled prate isti redoslijed. Stare poveznice, spremljeni profili i predaje i dalje rade.
+
+**Izdanje 0.5.0** donosi šest novih dvosata (OS3, OS8, OS9, SIS2, SIS5 i SIS8). U terminalu su dostupni pregled promjena i interaktivni priručnik. U 3. razredu učenici pripremaju prijenosnik za posudbu, ispravljaju lokalna mrežna imena i popravljaju uvjet u skripti. U 4. razredu istražuju nasljeđivanje grupe, provjeravaju koji je popis sažetaka mjerodavan i ispituju redoslijed pravila vatrozida.
 
 Simulator sadrži **18 laboratorijskih dvosata s 216 zadataka**, 38 razina učenja sa 190 zadataka, četiri praktične provjere u po dvije inačice i tri kratka izazova.
 
-Za početak u 3. razredu preporučujem [školski radio](https://zljix.github.io/linux-akademija/#W7), a za uvod u sigurnost u 4. razredu [školske novine](https://zljix.github.io/linux-akademija/#W9). Za probu pregleda predaja bez učeničkih podataka otvori **Nastavnički pregled → Primjer provjere A i B**.
+Za početak u 3. razredu preporučujem [OS1 · školski radio](https://zljix.github.io/linux-akademija/#OS1), a za uvod u sigurnost u 4. razredu [SIS1 · školske novine](https://zljix.github.io/linux-akademija/#SIS1). Za probu pregleda predaja bez učeničkih podataka otvori **Nastavnički pregled → Primjer provjere A i B**.
 
 ## Početak rada
 
@@ -67,28 +69,37 @@ U [katalogu provjera](https://zljix.github.io/linux-akademija/#provjere) odaberi
 
 ## Plan laboratorijskih vježbi
 
-Za svaki predmet dostupno je po devet dvosata od 90 minuta. Tablica prati redoslijed u katalogu. Oznaka W uz broj trajno upućuje na isti dvosat. Za prikaz samo nedovršenih vježbi odaberi **U tijeku** u katalogu. Kratica LV označava laboratorijsku vježbu. Preporučene razine služe za pripremu. Svaka vježba ima svoj virtualni Ubuntu na kojem promjene ostaju sačuvane iz faze u fazu.
+U 3. razredu vježbe se izvode redom **OS1–OS9**, a u 4. razredu **SIS1–SIS9**. Svaka traje 90 minuta i ima vlastiti virtualni Ubuntu koji čuva promjene između faza. Za prikaz započetih i nedovršenih vježbi odaberi **U tijeku** u [katalogu](https://zljix.github.io/linux-akademija/#vjezbe).
 
-| Dvosat | Predmet i vježba | Što ćeš provjeriti | Preporučene razine |
+Oznaka **OS1** otvara prvu laboratorijsku vježbu, **OS01** označava razinu učenja, a **OS1A** i **OS1B** inačice prve praktične provjere. Isto vrijedi za SIS. Stare poveznice i predaje s oznakama W i dalje vrijede. Primjerice, `#W7` i `#OS1` otvaraju istu vježbu i isti spremljeni rad.
+
+### 3. razred · Operacijski sustavi
+
+| Dvosat | Tema | Što ćeš provjeriti | Preporučene razine |
 | --- | --- | --- | --- |
-| [W7 · Koja najava ide u eter?](https://zljix.github.io/linux-akademija/#W7) | OS · Terminal | Kako promjena radne mape utječe na relativnu i apsolutnu putanju te kako sačuvati izvornike pri pripremi emisije | L01, L02, L03, L04, L05 |
-| [W11 · Koliko straničnika treba knjižnici?](https://zljix.github.io/linux-akademija/#W11) | OS · Obrada teksta | Zašto `uniq` može ostaviti ponovljene oznake i kako cjevovodom prebrojiti različite čitatelje | L06, L07, L08 |
-| [W13 · Zašto se alat s popisa ne pokreće?](https://zljix.github.io/linux-akademija/#W13) | OS · Paketi i računalo | Kako utvrditi je li paket instaliran, razlikovati fizičke jezgre od logičkih procesora i usporediti karton posudbe sa stanjem nakon povrata | L05, L07, L08, OS01, OS02 |
-| [W8 · Zašto prijenos snimki čeka?](https://zljix.github.io/linux-akademija/#W8) | OS · Procesi i servisi | Kako protumačiti stanje procesa, promijeniti prioritet i razlikovati aktivan servis od uključenoga automatskog pokretanja | OS03, OS04, OS05 |
-| [W5 · Gdje su jutarnja mjerenja?](https://zljix.github.io/linux-akademija/#W5) | OS · LV14 | Što se vidi na istoj putanji prije i nakon montiranja i kako ispraviti oznaku UUID u `/etc/fstab` | OS06, OS07 |
-| [W1 · Tko smije ispraviti mjerenje?](https://zljix.github.io/linux-akademija/#W1) | OS · LV15 | Kako grupa, `umask` i popis kontrole pristupa (ACL) određuju tko smije mijenjati datoteku | OS08, OS09, OS10 |
-| [W2 · Gdje su nestale prijave kvarova?](https://zljix.github.io/linux-akademija/#W2) | OS · LV16 | Kada se skripta može pokrenuti izravno i kako iz arhive vratiti stari dnevnik uz očuvanje novoga | OS09, OS11, OS12 |
-| [W15 · Zašto nema najave promatranja?](https://zljix.github.io/linux-akademija/#W15) | OS · Uvjeti u Bashu | Zašto provjera sintakse ne otkriva pogrešan uvjet te kako zasebno provjeriti vrstu stavke i pravo čitanja | L06, L07, OS09, OS11 |
-| [W14 · Zašto pogrešno ime ipak dobiva odgovor?](https://zljix.github.io/linux-akademija/#W14) | OS · Imena i adrese | Kako iz tablice usmjeravanja odrediti adresu pristupnika, ispraviti lokalni popis imena i utvrditi tko je odgovorio na `ping` | OS13 |
-| [W9 · Tko smije preimenovati članak?](https://zljix.github.io/linux-akademija/#W9) | SIS · Ovlasti računa | Koje ovlasti određuju preimenovanje datoteke i kako provjeriti račun koji smije samo čitati sadržaj | SIS01, SIS02, SIS03 |
-| [W16 · Zašto klub ne može čitati obje karte?](https://zljix.github.io/linux-akademija/#W16) | SIS · Nasljeđivanje grupe | Kako postavka `setgid` na mapi utječe na grupu nove kopije i zašto premještena karta istih dozvola može ostati nedostupna | OS09, OS10, SIS03, SIS08 |
-| [W3 · Tko može pročitati termin radionice?](https://zljix.github.io/linux-akademija/#W3) | SIS · LV03/04 | Kako provjeriti pristup izvorniku, otkriti promjenu sažetkom SHA-256 i vratiti tekst iz simuliranog paketa | SIS03, SIS05, SIS06 |
-| [W6 · Povrat dokumenata za izlet](https://zljix.github.io/linux-akademija/#W6) | SIS · LV05 | Kako obnoviti podatke iz pune kopije uz inkrementalne ili diferencijalne kopije i otkriti preskočeni korak | OS12, SIS05, SIS07 |
-| [W17 · Koji popis vrijedi za projekciju?](https://zljix.github.io/linux-akademija/#W17) | SIS · Provjera cjelovitosti i izvora | Kako iz zapisa o primopredaji odabrati odobreni popis sažetaka, sačuvati zatečene datoteke i provjeriti ispravljeni program projekcije | L03, L05, SIS05, SIS14 |
-| [W10 · Koja potvrda još čeka ispis?](https://zljix.github.io/linux-akademija/#W10) | SIS · Dnevnici | Kako filtriranje zapisa po ozbiljnosti mijenja zaključak i što se vidi usporedbom sa snimkom reda za ispis | L07, L08, SIS10 |
-| [W4 · Zašto se školska stranica ne otvara?](https://zljix.github.io/linux-akademija/#W4) | SIS · LV12/16 | Kako razlikovati zaustavljen servis od veze koju blokira vatrozid | SIS11, SIS12, SIS13 |
-| [W18 · Redoslijed pravila vatrozida](https://zljix.github.io/linux-akademija/#W18) | SIS · Vatrozid | Kako redoslijed suprotnih pravila mijenja pristup Sambi i kad zadana politika odlučuje o pristupu ostalim servisima | SIS12, SIS13, SIS15 |
-| [W12 · Što ostaje nakon ukidanja dijeljenja?](https://zljix.github.io/linux-akademija/#W12) | SIS · Provjera poslužitelja | Kako razlikovati vidljivost dijeljenja od čitanja datoteke, zaštititi kopije i provjeriti preostali pristup nakon primopredaje | OS14, SIS05, SIS11, SIS12 |
+| [OS1 · Koja najava ide u eter?](https://zljix.github.io/linux-akademija/#OS1) | Terminal | Kako promjena radne mape utječe na relativnu i apsolutnu putanju te kako sačuvati izvornike pri pripremi emisije | L01, L02, L03, L04, L05 |
+| [OS2 · Koliko straničnika treba knjižnici?](https://zljix.github.io/linux-akademija/#OS2) | Obrada teksta | Zašto `uniq` može ostaviti ponovljene oznake i kako cjevovodom prebrojiti različite čitatelje | L06, L07, L08 |
+| [OS3 · Zašto se alat s popisa ne pokreće?](https://zljix.github.io/linux-akademija/#OS3) | Paketi i računalo | Kako utvrditi je li paket instaliran, razlikovati fizičke jezgre od logičkih procesora i usporediti karton posudbe sa stanjem nakon povrata | L05, L07, L08, OS01, OS02 |
+| [OS4 · Zašto prijenos snimki čeka?](https://zljix.github.io/linux-akademija/#OS4) | Procesi i servisi | Kako protumačiti stanje procesa, promijeniti prioritet i razlikovati aktivan servis od uključenoga automatskog pokretanja | OS03, OS04, OS05 |
+| [OS5 · Gdje su jutarnja mjerenja?](https://zljix.github.io/linux-akademija/#OS5) | Montiranje diskova | Što se vidi na istoj putanji prije i nakon montiranja i kako ispraviti oznaku UUID u `/etc/fstab` | OS06, OS07 |
+| [OS6 · Tko smije ispraviti mjerenje?](https://zljix.github.io/linux-akademija/#OS6) | Grupe i dozvole | Kako grupa, `umask` i popis kontrole pristupa (ACL) određuju tko smije mijenjati datoteku | OS08, OS09, OS10 |
+| [OS7 · Gdje su nestale prijave kvarova?](https://zljix.github.io/linux-akademija/#OS7) | Skripte i arhive | Kada se skripta može pokrenuti izravno i kako iz arhive vratiti stari dnevnik uz očuvanje novoga | OS09, OS11, OS12 |
+| [OS8 · Zašto nema najave promatranja?](https://zljix.github.io/linux-akademija/#OS8) | Uvjeti u Bashu | Zašto provjera sintakse ne otkriva pogrešan uvjet te kako zasebno provjeriti vrstu stavke i pravo čitanja | L06, L07, OS09, OS11 |
+| [OS9 · Zašto pogrešno ime ipak dobiva odgovor?](https://zljix.github.io/linux-akademija/#OS9) | Imena i adrese | Kako iz tablice usmjeravanja odrediti adresu pristupnika, ispraviti lokalni popis imena i utvrditi tko je odgovorio na `ping` | OS13 |
+
+### 4. razred · Sigurnost informacijskih sustava
+
+| Dvosat | Tema | Što ćeš provjeriti | Preporučene razine |
+| --- | --- | --- | --- |
+| [SIS1 · Tko smije preimenovati članak?](https://zljix.github.io/linux-akademija/#SIS1) | Ovlasti računa | Koje ovlasti određuju preimenovanje datoteke i kako provjeriti račun koji smije samo čitati sadržaj | SIS01, SIS02, SIS03 |
+| [SIS2 · Zašto klub ne može čitati obje karte?](https://zljix.github.io/linux-akademija/#SIS2) | Nasljeđivanje grupe | Kako postavka `setgid` na mapi utječe na grupu nove kopije i zašto premještena karta istih dozvola može ostati nedostupna | OS09, OS10, SIS03, SIS08 |
+| [SIS3 · Tko može pročitati termin radionice?](https://zljix.github.io/linux-akademija/#SIS3) | Pristup i cjelovitost podataka | Kako provjeriti pristup izvorniku, otkriti promjenu sažetkom SHA-256 i vratiti tekst iz simuliranog paketa | SIS03, SIS05, SIS06 |
+| [SIS4 · Povrat dokumenata za izlet](https://zljix.github.io/linux-akademija/#SIS4) | Sigurnosne kopije | Kako obnoviti podatke iz pune kopije uz inkrementalne ili diferencijalne kopije i otkriti preskočeni korak | OS12, SIS05, SIS07 |
+| [SIS5 · Koji popis vrijedi za projekciju?](https://zljix.github.io/linux-akademija/#SIS5) | Provjera cjelovitosti i izvora | Kako iz zapisa o primopredaji odabrati odobreni popis sažetaka, sačuvati zatečene datoteke i provjeriti ispravljeni program projekcije | L03, L05, SIS05, SIS14 |
+| [SIS6 · Koja potvrda još čeka ispis?](https://zljix.github.io/linux-akademija/#SIS6) | Dnevnici | Kako filtriranje zapisa po ozbiljnosti mijenja zaključak i što se vidi usporedbom sa snimkom reda za ispis | L07, L08, SIS10 |
+| [SIS7 · Zašto se školska stranica ne otvara?](https://zljix.github.io/linux-akademija/#SIS7) | Servisi i vatrozid | Kako razlikovati zaustavljen servis od veze koju blokira vatrozid | SIS11, SIS12, SIS13 |
+| [SIS8 · Redoslijed pravila vatrozida](https://zljix.github.io/linux-akademija/#SIS8) | Vatrozid | Kako redoslijed suprotnih pravila mijenja pristup Sambi i kad zadana politika odlučuje o pristupu ostalim servisima | SIS12, SIS13, SIS15 |
+| [SIS9 · Što ostaje nakon ukidanja dijeljenja?](https://zljix.github.io/linux-akademija/#SIS9) | Provjera poslužitelja | Kako razlikovati vidljivost dijeljenja od čitanja datoteke, zaštititi kopije i provjeriti preostali pristup nakon primopredaje | OS14, SIS05, SIS11, SIS12 |
 
 ### Raspored dvosata
 
@@ -108,7 +119,7 @@ Za pomoć služe gumbi **Natuknica** i **Postupak**. Postupak se otključava nak
 
 | Što želiš učiniti | Kako spremiti | Što dobivaš |
 | --- | --- | --- |
-| Predati jednu vježbu | Odaberi **Izvještaj**, upiši zaključak i školsku oznaku pa odaberi **Preuzmi rad za nastavnika (.json)**. | Datoteku poput `Rad_W7_3A07.json` sa zapisom jedne vježbe. Predaj je dogovorenim putem, primjerice u Loomenu. |
+| Predati jednu vježbu | Odaberi **Izvještaj**, upiši zaključak i školsku oznaku pa odaberi **Preuzmi rad za nastavnika (.json)**. | Datoteku poput `Rad_OS1_3A07.json` sa zapisom jedne vježbe. Predaj je dogovorenim putem, primjerice u Loomenu. |
 | Sačuvati čitljivu kopiju rada | Otvori **Izvještaj** i odaberi **Preuzmi izvještaj (.html)**. | Izvještaj o toj vježbi s rezultatima, dokazima iz terminala i tvojom bilješkom. |
 | Nastaviti rad na drugom računalu | **Moj rad → Izvezi JSON** | Kopiju cijelog profila u formatu `LA1` (do 30 MB za uvoz). Na drugom računalu otvori profil s istom oznakom i odaberi **Moj rad → Uvezi JSON**. Uvoz zamjenjuje sadašnji rad tog profila. |
 | Pokrenuti simulator bez interneta | U podnožju odaberi **Preuzmi za offline rad**. | Cijeli simulator u jednoj HTML datoteci. Otvori je u modernom pregledniku s omogućenim JavaScriptom. Za prijenos rezultata treba ti i JSON. |
@@ -157,7 +168,7 @@ Rezultati iz starijih profila ostaju vidljivi. Za izvoz izazova zaključenog pri
 
 ### Računalo i paketi
 
-U [vježbi W13](https://zljix.github.io/linux-akademija/#W13) podaci iz `lscpu` i `/etc/os-release` opisuju virtualni prijenosnik. Naredba `apt list` prikazuje pakete iz lokalne zbirke, a `apt list --installed` izdvaja instalirane. U simulatoru se može instalirati i ukloniti samo paket `htop`. Kad ga pokreneš, vidiš jednu snimku procesa. Naredbe za pakete ne preuzimaju programe s interneta.
+U [vježbi OS3](https://zljix.github.io/linux-akademija/#OS3) podaci iz `lscpu` i `/etc/os-release` opisuju virtualni prijenosnik. Naredba `apt list` prikazuje pakete iz lokalne zbirke, a `apt list --installed` izdvaja instalirane. U simulatoru se može instalirati i ukloniti samo paket `htop`. Kad ga pokreneš, vidiš jednu snimku procesa. Naredbe za pakete ne preuzimaju programe s interneta.
 
 ### Skripte u Bashu
 
@@ -177,7 +188,7 @@ Naredba `bash -n` provjerava podržanu sintaksu bez izvođenja. Sljedeći poziv 
 
 ### Školska mreža
 
-U [vježbi W14](https://zljix.github.io/linux-akademija/#W14) najprije pogledaj adrese sučelja naredbom `ip addr` i adresu zadanog pristupnika naredbom `ip route`. Zatim usporedi na koju adresu pokazuje ime i s koje adrese stiže odgovor. U slobodnom terminalu možeš isprobati sljedeće naredbe.
+U [vježbi OS9](https://zljix.github.io/linux-akademija/#OS9) najprije pogledaj adrese sučelja naredbom `ip addr` i adresu zadanog pristupnika naredbom `ip route`. Zatim usporedi na koju adresu pokazuje ime i s koje adrese stiže odgovor. U slobodnom terminalu možeš isprobati sljedeće naredbe.
 
 ```bash
 cat /etc/hosts
@@ -189,15 +200,15 @@ U simulaciji samo `getent hosts IME` i `ping` povezuju imena s adresama preko lo
 
 Model podržava tri IPv4 adrese za odjek. To su `127.0.0.1` za povratnu vezu na istom računalu, `192.168.56.20` za njegovo mrežno sučelje i `192.168.56.1` za pristupnik. Sve tri odgovaraju pa sam broj odgovora ne otkriva je li odabrano ispravno odredište. Naredba `ping` prihvaća od jednog do pet zahtjeva. Nema vanjskih upita sustavu mrežnih imena (DNS).
 
-U [vježbi W4](https://zljix.github.io/linux-akademija/#W4) provjeri stranicu najprije na poslužitelju naredbom `curl http://localhost`. Zatim provjeri istu stranicu s drugog računala naredbom `klijent curl http://ubuntu`. Oznaka `klijent` pripada simulatoru. Virtualni klijent `192.168.56.10` može provjeriti samo pripremljeni poslužitelj `ubuntu` na adresi `192.168.56.20`. Naredba `klijent --help` prikazuje i provjere za SSH i Sambu.
+U [vježbi SIS7](https://zljix.github.io/linux-akademija/#SIS7) provjeri stranicu najprije na poslužitelju naredbom `curl http://localhost`. Zatim provjeri istu stranicu s drugog računala naredbom `klijent curl http://ubuntu`. Oznaka `klijent` pripada simulatoru. Virtualni klijent `192.168.56.10` može provjeriti samo pripremljeni poslužitelj `ubuntu` na adresi `192.168.56.20`. Naredba `klijent --help` prikazuje i provjere za SSH i Sambu.
 
-U [vježbi W18](https://zljix.github.io/linux-akademija/#W18) usporedi ispis `sudo ufw status numbered` s odgovorom virtualnog klijenta. Uključen vatrozid UFW primjenjuje prvo odgovarajuće pravilo za dolazni TCP priključak ili zadanu politiku ako takvog pravila nema. U modelu blokiranje uzrokuje istek vremena čekanja. Ako je promet dopušten, a servis zaustavljen, veza je odbijena. U stvarnoj mreži sama poruka nije dovoljna za utvrđivanje uzroka. Simulator ne stvara stvarne mrežne veze.
+U [vježbi SIS8](https://zljix.github.io/linux-akademija/#SIS8) usporedi ispis `sudo ufw status numbered` s odgovorom virtualnog klijenta. Uključen vatrozid UFW primjenjuje prvo odgovarajuće pravilo za dolazni TCP priključak ili zadanu politiku ako takvog pravila nema. U modelu blokiranje uzrokuje istek vremena čekanja. Ako je promet dopušten, a servis zaustavljen, veza je odbijena. U stvarnoj mreži sama poruka nije dovoljna za utvrđivanje uzroka. Simulator ne stvara stvarne mrežne veze.
 
 ### Sažeci, simulirano šifriranje i arhive
 
 - `sha256sum` računa SHA-256 sadržaja pomoću ugrađene knjižnice hash.js. Obavijesti o licencama nalaze se u [izvoru](src/security.js).
 - **Paket GnuPG-a ne štiti podatke.** Naredba `gpg -c pozdrav.txt` u simulatoru sprema tekst i stvara datoteku `pozdrav.txt.gpg` s oznakom toga zapisa. Naredba `gpg -o povrat.txt -d pozdrav.txt.gpg` vraća spremljeni tekst u novu datoteku u istom radnom prostoru. Izvornik ostaje na mjestu sa svojim pravima. Nema stvarnog šifriranja, lozinki ni ključeva. Granica je 100 paketa i ukupno 500 KiB njihovih tekstova po pokušaju.
-- `tar` sprema arhive u formatu simulatora. U W6 samostalno biraš izmijenjene datoteke za inkrementalnu i diferencijalnu kopiju. Zadatak obrađuje promjene sadržaja postojećih datoteka. Podaci i kopije nalaze se na istom virtualnom disku radi vježbanja povrata.
+- `tar` sprema arhive u formatu simulatora. U [vježbi SIS4](https://zljix.github.io/linux-akademija/#SIS4) samostalno biraš izmijenjene datoteke za inkrementalnu i diferencijalnu kopiju. Zadatak obrađuje promjene sadržaja postojećih datoteka. Podaci i kopije nalaze se na istom virtualnom disku radi vježbanja povrata.
 
 ## Ograničenja i privatnost
 

@@ -81,7 +81,7 @@
   for(const r of rows)counts.set(r.key,1+(counts.get(r.key)||0));
   const conflict=r=>counts.get(r.key)>1;
   const visible=group.filter(r=>!status||(status==='conflict'?conflict(r):status==='complete'?r.done:status==='partial'?!r.done:!r.z.lesson.short&&!r.note))
-   .sort((a,b)=>a.student.localeCompare(b.student,'hr',{numeric:true})||a.id.localeCompare(b.id,'hr',{numeric:true}));
+   .sort((a,b)=>a.student.localeCompare(b.student,'hr',{numeric:true})||W.compare(a,b));
   const accepted=visible.filter(r=>!conflict(r));
   const done=accepted.filter(r=>r.done).length;
   const average=accepted.length?accepted.reduce((t,r)=>t+r.score,0)/accepted.length:null;
@@ -110,7 +110,7 @@
     ...Array.from({length:12},(_,i)=>'Zadatak '+(i+1)+' · bodovi'));
   }
   const body=rows.map(({student,id,z,rec,score,done,hints,solutions,commands,note,version,kind})=>{
-   const l=z.lesson,base=[student,l.subject,id,l.title,done?'Završeno':'U tijeku',z.i];
+   const l=z.lesson,base=[student,l.subject,W.code(id),l.title,done?'Završeno':'U tijeku',z.i];
    if(kind==='exam')return [...base,z.practical,'','','',score,'','','','',commands,'',rec.resets,l.short?'':note?'da':'ne',version,
     l.short?'Izazov':'Provjera',l.variant,l.tasks.length,rec.attempt,z.mc[0]?'točno':'netočno',l.short?'':z.mc[1]?'točno':'netočno',z.theory,
     ...Array.from({length:12},(_,i)=>i>=z.tests.length?'':z.tests[i]?E.points(l):0)];

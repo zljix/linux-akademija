@@ -51,7 +51,7 @@
   });
 
   A.workshops.push({
-    id:'W5',subject:'OS',ref:'LV14',title:'Gdje su jutarnja mjerenja?',view:'disk',
+    id:'W5',subject:'OS',ref:'Montiranje diskova',title:'Gdje su jutarnja mjerenja?',view:'disk',
     intro:'Školska meteorološka postaja sprema očitanja na drugi disk. Pronađi jutarnji zapis, dodaj podnevni i popravi automatsko montiranje. Sve radnje izvodi samo u simulatoru.',
     prerequisites:['OS06','OS07'],
     setup(s){
@@ -189,7 +189,7 @@
     };
   };
   A.workshops.push({
-    id:'W6',subject:'SIS',ref:'LV05',title:'Povrat dokumenata za izlet',view:'files',
+    id:'W6',subject:'SIS',ref:'Sigurnosne kopije',title:'Povrat dokumenata za izlet',view:'files',
     intro:'Razred priprema izlet. Vrati istu verziju četiriju dokumenata na dva načina, izradi kopije nakon nove izmjene i otkrij propust u povratu.',
     prerequisites:['OS12','SIS05','SIS07'],
     setup(s){

@@ -7,14 +7,14 @@
   let rows=[],failures=[],workshop='',status='',demo=false,token=0,busy=false,repeated=0;
   const clear=()=>{token++;rows=[];failures=[];workshop='';status='';demo=false;busy=false;repeated=0};
   const overview=()=>S.overview(rows,workshop,status);
-  const title=l=>l.subject+' · '+l.id+' · '+l.title;
+  const title=l=>(l.phases?'Vježba '+W.code(l.id):l.subject+' · '+l.id)+' · '+l.title;
   const option=(id,t,selected)=>`<option value="${id}" ${selected===id?'selected':''}>${esc(t)}</option>`;
   const stat=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
   const files=()=>`<input type="file" id="classFiles" multiple hidden accept=".json,application/json">
     ${btn('readFiles',rows.length?'Dodaj radove':'Učitaj radove','upload','primary')}`;
   const notes=()=>`<details class="instructions"><summary>Kako zadati rad i prikupiti predaje</summary>
    <ol><li>Otvori dvosat ili inačicu provjere i podijeli poveznicu s učenicima. Za provjeru svakom učeniku zadaj samo jednu inačicu, A ili B. Svaki učenik na zajedničkom računalu treba odabrati svoju oznaku profila.</li>
-   <li>Učenik nakon završetka rada otvara <b>Izvještaj</b> i odabire <b>Preuzmi rad za nastavnika</b>. Spremljenu datoteku, primjerice <code>Rad_W7_3A07.json</code>, predaje dogovorenim putem, primjerice u Loomenu.</li>
+   <li>Učenik nakon završetka rada otvara <b>Izvještaj</b> i odabire <b>Preuzmi rad za nastavnika</b>. Spremljenu datoteku, primjerice <code>Rad_OS1_3A07.json</code>, predaje dogovorenim putem, primjerice u Loomenu.</li>
    <li>Spremi predaje na računalo i po potrebi raspakiraj ZIP. Odaberi više JSON datoteka odjednom. Svaki se rad ponovno izvodi na zasebnom virtualnom računalu. Kopije cijelog profila i HTML izvještaji ne uvoze se u ovaj pregled.</li>
    <li>Otvori pojedini rad za provjeru naredbi i obrazloženja. Po potrebi izvezi sažetak u CSV. Učitavaj jedan razred odjednom.</li></ol>
    <p>Za pregled vrijedi ograničenje od ${limit} radova, najviše 5 MB po datoteci i 30 MB ukupno. Za lokalne datoteke možeš učenicima zadati oznaku vježbe iz popisa umjesto poveznice.</p></details>`;
@@ -61,7 +61,7 @@
     <tbody>${d.visible.map(r=>{
      const i=rows.indexOf(r);
      return `<tr><th scope="row">${esc(r.student)}${d.conflict(r)?'<span class="duplicate">Više verzija</span>':''}<small>${esc(r.file)}</small></th>
-      <td><b>${r.id} · ${r.z.lesson.subject}</b><small>${esc(r.z.lesson.title)}</small></td>
+      <td><b>${r.kind==='exam'?r.id+' · '+r.z.lesson.subject:'Vježba '+W.code(r.id)}</b><small>${esc(r.z.lesson.title)}</small></td>
       <td>${r.z.i} / ${r.kind==='exam'?r.z.tests.length:12}<small class="${r.done?'ok':''}">${r.done?'Završeno':'U tijeku'}</small></td><td><b class="points">${r.score} / 100</b></td>
       <td>${r.kind==='exam'?'—':'N '+r.hints+' · P '+r.solutions}</td><td>${r.z.lesson.short?'—':r.note?'Upisan':'Nedostaje'}</td>
       <td><div class="row">${btn('inspect:'+i,'Pregledaj','','quiet')}${sq('dismiss:'+i,'cross','Ukloni rad iz prikaza')}</div></td></tr>`;
@@ -161,16 +161,16 @@
      pick('finish',l.finish.answer);
      r.note='Nakon promjene mape naredba cat najava.txt prikazala je 11 umjesto 10 sati. Apsolutna putanja do odobrene najave u oba je pokusa dala 11 sati.';
     }
-    insert(S.serialize(l.id,r,name,version),'Rad_W7_Primjer_'+(j+1)+'.json',0);
+    insert(S.serialize(l.id,r,name,version),'Rad_'+W.code(l.id)+'_Primjer_'+(j+1)+'.json',0);
    }
    render();
   }
   function inspect(row){
    if(row.kind==='exam'){
-    popup('Pregled rada · '+row.id,examUI.report(row.z,row.rec,row.student,false,row.version),true);
+    popup('Pregled rada · '+W.code(row.id),examUI.report(row.z,row.rec,row.student,false,row.version),true);
     $('[data-a="teacherHtml"]').onclick=e=>{
      e.preventDefault();e.stopPropagation();
-     download('Izvjestaj_'+row.id+'_'+row.student.replace(/[^\p{L}\d_-]/gu,'_')+'.html',examUI.documentFor(row.z,row.rec,row.student,row.version),'text/html;charset=utf-8');
+     download('Izvjestaj_'+W.code(row.id)+'_'+row.student.replace(/[^\p{L}\d_-]/gu,'_')+'.html',examUI.documentFor(row.z,row.rec,row.student,row.version),'text/html;charset=utf-8');
     };
     return;
    }
@@ -179,12 +179,12 @@
      ({prediction:'Predviđanje',compare:'Usporedba',finish:'Završno pitanje'})[e.step]+' · odgovor '+(e.choice+1);
     return (i+1)+'. '+line;
    }).join('\n');
-   popup('Pregled rada · '+row.id,`<div class="row btns">${btn('teacherHtml','Preuzmi izvještaj','download')}<small>Predaja iz verzije ${esc(row.version)}</small></div>
+   popup('Pregled rada · '+W.code(row.id),`<div class="row btns">${btn('teacherHtml','Preuzmi izvještaj','download')}<small>Predaja iz verzije ${esc(row.version)}</small></div>
     ${workUI.report(row.z,row.rec,row.student,false)}
     <details><summary>Redoslijed naredbi i odgovora</summary><pre>${esc(all)}</pre></details>`,true);
    $('[data-a="teacherHtml"]').onclick=e=>{
     e.preventDefault();e.stopPropagation();
-    download('Izvjestaj_'+row.id+'_'+row.student.replace(/[^\p{L}\d_-]/gu,'_')+'.html',workUI.documentFor(row.z,row.rec,row.student,version),'text/html;charset=utf-8');
+    download('Izvjestaj_'+W.code(row.id)+'_'+row.student.replace(/[^\p{L}\d_-]/gu,'_')+'.html',workUI.documentFor(row.z,row.rec,row.student,version),'text/html;charset=utf-8');
    };
   }
   function action(a,k){
@@ -198,7 +198,7 @@
     ask('Očisti pregled?','Popis će se ukloniti iz memorije. Datoteke ostaju na računalu.',()=>{clear();render()},'Očisti pregled');break;
    case 'dismiss':{
     const row=rows[+k];
-    ask('Ukloni rad iz prikaza?',esc(row.student+' · '+row.id+' · '+row.file)+'<br>Ostale predaje i izvorne datoteke ostaju sačuvane.',()=>{
+    ask('Ukloni rad iz prikaza?',esc(row.student+' · '+W.code(row.id)+' · '+row.file)+'<br>Ostale predaje i izvorne datoteke ostaju sačuvane.',()=>{
      rows=rows.filter(v=>v!==row);
      if(!rows.length)clear();
      else{if(!rows.some(v=>v.id===workshop||v.z.lesson.set===workshop))workshop='';if(!overview().visible.length)status=''}
@@ -208,7 +208,7 @@
    case 'classCsv':{
     const d=overview();
     if(!d.accepted.length){toast('Odaberi radove za izvoz.');break}
-    download((demo?'Primjer_':'')+'Linux_Akademija_'+(workshop||'Radovi')+'.csv',S.csv(d.accepted),'text/csv;charset=utf-8');break}
+    download((demo?'Primjer_':'')+'Linux_Akademija_'+(workshop.startsWith('W')?'Vjezba_'+W.code(workshop):workshop||'Radovi')+'.csv',S.csv(d.accepted),'text/csv;charset=utf-8');break}
    }
   }
   return {render,read,clear,action,overview};
