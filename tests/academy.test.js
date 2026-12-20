@@ -13,7 +13,7 @@ function build(storage=new Map()){
  const box=vm.createContext({document:doc,window:{innerWidth:1000},Blob,URL:{createObjectURL:blob=>blob},TextEncoder,TextDecoder,structuredClone,console,
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},scrollTo(){},clearTimeout(){},setTimeout(){}});
  modules.forEach((source,i)=>{
-  if(i===modules.length-1)source=source.replace(/\}\)\(\);\s*$/, 'globalThis.ui={openLab,action,run,changeDepth,saveNano,load,validate,report,workUI,teacher,simulate,selectionChanged,examUI,read:()=>({p,state,n,rec,ws,active,id})};})();');
+  if(i===modules.length-1)source=source.replace(/\}\)\(\);\s*$/, 'globalThis.ui={openLab,action,run,changeDepth,saveNano,load,validate,report,workUI,teacher,simulate,selectionChanged,examUI,inspector,read:()=>({p,state,n,rec,ws,active,id,audit})};})();');
   vm.runInContext(source,box);
  });
  return {...box,$,downloads};
@@ -127,9 +127,9 @@ test('SIS06 · nastavak i bodovi iz profila LA1 verzije 0.1.0 na sve tri težine
  }
 });
 
-test('Dvanaest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja',()=>{
+test('Osamnaest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja',()=>{
  const {ui,LA,$}=build(), W=LA.Work;
- assert.equal(LA.workshops.length,12);
+ assert.equal(LA.workshops.length,18);
  ui.action('workshops');
  for(const l of LA.workshops){
   assert.match($('#main').innerHTML,new RegExp('open:'+l.id));
@@ -184,7 +184,7 @@ test('Dvanaest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja'
   ui.action('workshops');
  }
  const saved=ui.validate(JSON.parse(JSON.stringify(ui.read().p)));
- assert.equal(Object.keys(saved.work).length,12);
+ assert.equal(Object.keys(saved.work).length,18);
  assert.equal(Object.keys(saved.levels).length,0);
  ui.openLab('W4');ui.action('reset');ui.action('confirm');assert.equal(ui.read().n,0);
  assert.equal(ui.read().rec.resets,1);
@@ -289,12 +289,12 @@ test('CSV čuva hrvatske znakove, razdjelnike i doslovne oznake učenika',()=>{
  assert.equal(csv.split('\r\n').length,8);
  for(const n of ["'=1+1","'+1","'-1","'@SIS","'007"])assert.ok(csv.includes('"'+n+'";'));
 });
-test('Filtri prikazuju šest vježbi po predmetu i odvajaju nedovršene radove',()=>{
+test('Filtri prikazuju devet vježbi po predmetu i odvajaju nedovršene radove',()=>{
  const {ui,$}=build();
  ui.action('workshops');const count=()=>($('#main').innerHTML.match(/data-a="open:W/g)||[]).length;
- assert.equal(count(),12);
- ui.action('filterLab','OS');assert.equal(count(),6);assert.match($('#main').innerHTML,/open:W7/);
- ui.action('filterLab','SIS');assert.equal(count(),6);assert.doesNotMatch($('#main').innerHTML,/open:W7/);
+ assert.equal(count(),18);
+ ui.action('filterLab','OS');assert.equal(count(),9);assert.match($('#main').innerHTML,/open:W7/);
+ ui.action('filterLab','SIS');assert.equal(count(),9);assert.doesNotMatch($('#main').innerHTML,/open:W7/);
  ui.openLab('W10');ui.run('pwd');ui.action('workshops');ui.action('filterLab','current');
  assert.equal(count(),1);assert.match($('#main').innerHTML,/open:W10/);
 });
@@ -482,4 +482,66 @@ test('Promjena profila uz izravnu poveznicu zadržava inačicu i izolira zadatke
  assert.equal(ui.read().id,'SIS2A');assert.equal(ui.read().rec.examAnswers[0],null);
  assert.equal(ui.read().rec.log.length,0);
  ui.action('guest');assert.equal(ui.read().rec.examAnswers[0],2);assert.equal(ui.read().rec.log.length,1);
+});
+test('Promjene · zadržava zadnjih 25 radnji nakon obnove i razdvaja prostore, čak i uz clear',()=>{
+ const {ui,$}=build();
+ ui.openLab('free');ui.action('changes');assert.match($('#modal').innerHTML,/Nakon prve naredbe/);ui.action('close');
+ for(let i=0;i<27;i++)ui.run('echo '+i);
+ ui.run('clear');ui.run('cat pozdrav.txt | wc -l > broj.txt');
+ const before=ui.read().audit;
+ assert.equal(before.length,25);assert.equal(before[0].line,'echo 4');
+ assert.equal(before.at(-1).flow.length,2);
+ assert.equal(before.at(-1).count,1);
+ ui.action('changes');assert.match($('#changeDetails').innerHTML,/Izlaz postaje ulaz/);
+ ui.action('showChange',23);assert.match($('#changeDetails').innerHTML,/očišćen/);
+ $('#historyChoice').onchange({target:{value:'0'}});assert.match($('#changeDetails').innerHTML,/echo 4/);
+ ui.action('close');ui.load('guest');ui.openLab('free');
+ assert.deepEqual(ui.read().audit,before);
+ ui.openLab('W13');assert.equal(ui.read().audit.length,0);
+ ui.run('nano poruka.txt');$('#pad').value='Proba';ui.saveNano();ui.action('close');
+ assert.ok(ui.read().audit.at(-1).saved);
+ const last=ui.read().audit;ui.openLab('W13');assert.deepEqual(ui.read().audit,last);
+ ui.action('undoWork');ui.action('confirm');assert.equal(ui.read().audit.length,0);
+ ui.openLab('free');assert.equal(ui.read().audit.length,25);
+ ui.action('reset');ui.action('confirm');assert.equal(ui.read().audit.length,0);
+});
+test('Priručnik i pregled promjena ne diraju profile, predaje, bodove ni nacrt naredbe',()=>{
+ const {ui,LA,$}=build();
+ for(const id of ['W14','OS1A','L03','free']){
+  ui.openLab(id);ui.run('pwd');$('#line').value='još pišem';
+  const before=JSON.stringify(ui.read());
+  ui.action('help');assert.match($('#manualCount').textContent,/75/);
+  $('#manualQuery').value='dozvole';$('#manualQuery').oninput();
+  assert.match($('#manualList').innerHTML,/manualPick:chmod/);
+  ui.action('manualPick','chmod');ui.action('manualDemo');
+  assert.match($('#manualOutput').innerHTML,/640/);
+  $('#manualTopic').value='Diskovi i arhive';$('#manualTopic').onchange();
+  assert.doesNotMatch($('#manualList').innerHTML,/manualPick:chmod/);
+  $('#manualQuery').value='';$('#manualQuery').oninput();
+  ui.action('manualPick','umount');ui.action('manualDemo');assert.match($('#manualOutput').innerHTML,/Točka montiranja/);
+  ui.action('close');ui.action('changes');ui.action('close');
+  assert.equal($('#line').value,'još pišem');
+  assert.equal(JSON.stringify(ui.read()),before);
+ }
+ assert.equal(LA.Handbook.search('').length,75);
+});
+test('Međuispisi i pogreške u pregledu su običan tekst, bez HTML oznaka iz unosa',()=>{
+ const {ui,LA,$}=build();ui.openLab('W17');
+ ui.run("echo '<img src=x>' | wc -l > '<b>rezultat</b>'.txt");
+ ui.action('changes');assert.doesNotMatch($('#changeDetails').innerHTML,/<img|<b>rezultat/);ui.action('close');
+ ui.run("echo '<img src=x>' | wc -l > broj.txt");
+ ui.action('changes');assert.match($('#changeDetails').innerHTML,/&lt;img/);assert.doesNotMatch($('#changeDetails').innerHTML,/<img/);ui.action('close');
+ ui.run('nemaNaredbe');ui.action('changes');assert.match($('#changeDetails').innerHTML,/command not found/);ui.action('close');
+ const json=LA.Submissions.serialize('W17',ui.read().rec,'Proba','0.5.0');
+ assert.doesNotMatch(json,/"flow"|"audit"|"rows"|"description"/);
+ assert.equal(LA.Submissions.evaluate(json,ui.simulate).score,0);
+});
+test('Mrežni prikaz prati promjenu /etc/hosts i poštuje zabranu čitanja',()=>{
+ const {ui,$}=build();
+ ui.openLab('W14');ui.run('getent hosts izlaz');
+ assert.match($('#explorer').innerHTML,/izlaz/);
+ ui.run('sudo nano /etc/hosts');$('#pad').value='192.168.56.1 ispitna\n';ui.saveNano();ui.action('close');
+ ui.action('view','network');assert.match($('#explorer').innerHTML,/ispitna/);
+ ui.run('sudo chmod 600 /etc/hosts');ui.action('view','network');
+ assert.doesNotMatch($('#explorer').innerHTML,/ispitna/);
 });

@@ -5,11 +5,13 @@ const A=globalThis.LA, {lessons, challenges,workshops}=A, W=A.Work, E=A.Exam, $=
 const tracks=['Osnove Linuxa','Administracija sustava','Sigurnost sustava'];
 const groups=[/^L/,/^OS/,/^SIS/].map(p=>lessons.filter(l=>p.test(l.id)));
 const all=[...lessons,...challenges,...workshops,...A.assessments], byId=id=>all.find(l=>l.id===id);
-const version='0.4.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
+const version='0.5.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
 const section=lesson=>Math.max(0,groups.findIndex(g=>g.includes(lesson)));
 const esc=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const rich=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
 const icons={
+ changes:'M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4',
+ search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Zm-2 6 5 5',
  link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5m2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19',
  flask:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
  shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6',
@@ -41,10 +43,11 @@ const sq=(a,i,t)=>`<button class="square" title="${t}" aria-label="${t}" data-a=
 const badge=i=>`<span class="track-art t${i}">${Art.tracks[i]}</span>`;
 const bar=(n,m)=>`<span class="meter"><i style="width:${Math.round(100*n/m)}%"></i></span>`;
 const modal=$('#modal'), main=$('#main');
+const inspector=A.inspectorView({btn,esc,icon,$,popup});
 const workUI=A.workView({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo});
 const examUI=A.examView({btn,sq,badge,esc,rich,byId,icon});
 const teacher=A.teacherView({examUI,main,$,esc,btn,sq,icon,workUI,simulate,version,popup,ask,download,toast});
-let filter='all',teacherBack='workshops';
+let audit=[],filter='all',teacherBack='workshops';
 let p, ws, screen='home', id='', lesson, state, rec, n=0, lines=[], history=[], histIndex=0, draft='', tip=0, theory=false, view='files', folder, selected, editing, notice, toastTimer, waiting, confirmAction, choice=-1, wrong=false, expanded=false;
 let active='guest', storageOK=true;
 const blank=name=>({format:'LA1',name,track:0,depth:3,levels:{},last:[],exams:{},work:{}});
@@ -102,7 +105,7 @@ function header(){
  <nav aria-label="Glavni izbornik">${[['home','Učenje','book'],['workshops','Vježbe','flask'],['free','<span><span class="longname">Slobodni </span>terminal</span>','term'],['exams','Provjere','cup']].map(([a,t,i])=>btn(a,t,i,at===a?'active':'')).join('')}</nav>
  <div class="actions">${xp(sum(lessons))}${btn('report','<span>Moj rad</span>','chart','report')}<button class="avatar" aria-label="Profil učenika" title="${esc(p.name)}" data-a="profile">${initials()}</button></div></div>`;
 }
-const foot=()=>`<footer class="foot"><span>Linux Akademija · v${version} · ${esc(p.name)} ${storageOK?'':'· Spremanje nedostupno'}</span><div class="row">${btn('about','O simulatoru','info','') }${btn('offline','Preuzmi za offline rad','download','')}</div></footer>`;
+const foot=()=>`<footer class="foot"><span>Linux Akademija · v${version} · ${esc(p.name)} ${storageOK?'':'· Spremanje nedostupno'}</span><div class="row">${screen==='lab'?'':btn('help','Priručnik','book','')}${btn('about','O simulatoru','info','') }${btn('offline','Preuzmi za offline rad','download','')}</div></footer>`;
 function tags(l){
  const commands=[...new Set(l.tasks.flatMap(t=>t.solution.map(x=>x.replace(/^sudo (?:-u \S+ )?/,'').split(' ')[0])))].slice(0,5);
  return commands.map(k=>`<code>${esc(k)}</code>`).join('');
@@ -149,20 +152,28 @@ function log(line,r,pre){
  else lines.push({line,pre,out:r.out?.slice(0,12000)+(r.out?.length>12000?'\n[Ispis je skraćen]':''),code:r.code});
  if(lines.length>100)lines.shift();
 }
-function simulate(s,e){
- if(e.length===2)return A.run(s,e[0]);
+function simulate(s,e,flow){
+ if(e.length===2)return A.run(s,e[0],undefined,flow);
  const path=e[2],user=e[3];
  if(!Object.hasOwn(s.users,user)||!path.startsWith('/')||A.path(s,path)!==path)throw Error('Neispravan zapis.');
  A.write(s,path,e[4],false,user);s.status=0;
  return {cmd:'nano',code:0,user,path,args:[path],saved:true,line:e[0],out:'Spremljeno u '+path+'\n'};
 }
+function observe(s,e){
+ const before=structuredClone(s),flow=[],r=simulate(s,e,flow);
+ audit.push(A.Inspector.measure(before,s,r,flow));
+ if(audit.length>A.Inspector.limit)audit.shift();
+ return r;
+}
 function correct(l,i,s,r){
  try{return !!l.tasks[i].check(s,r)}catch{return false}
 }
 function restore(){
- state=fresh(lesson);n=0;lines=[];history=[];
+ state=fresh(lesson);n=0;lines=[];history=[];audit=[];
+ const tracked=new Set(rec.log.filter(Array.isArray).slice(-A.Inspector.limit));
+ const replayAction=(s,e)=>tracked.has(e)?observe(s,e):simulate(s,e);
  if(isWork()){
-  const {s,z}=W.replay(lesson,rec,simulate,(s,e)=>{
+  const {s,z}=W.replay(lesson,rec,replayAction,(s,e)=>{
    const pre=prompt(s);
    if(e.length===2)history.push(e[0]);
    return r=>log(e[0],r,pre);
@@ -170,7 +181,7 @@ function restore(){
   ws=z;state=s;n=z.i;histIndex=history.length;draft='';return;
  }
  for(const e of rec.log){
-  const pre=prompt(state),r=simulate(state,e);
+  const pre=prompt(state),r=replayAction(state,e);
   if(e.length===2)history.push(e[0]);
   log(e[0],r,pre);
   if(isLab()&&!r.editor&&n<e[1]&&correct(lesson,n,state,r))n++;
@@ -199,7 +210,7 @@ function openLab(key){
   if(isWork()){
    const key=id;workList();ask('Vježba se ne može obnoviti','Zapis je sačuvan. U izborniku Moj rad možeš ga izvesti u JSON. Želiš li izbrisati samo tu vježbu i početi iznova?',()=>{delete p.work[key];openLab(key)},'Izbriši i kreni iznova');return;
   }
-  state=fresh(lesson);rec.log=[];n=rec.solved=0;lines=[];history=[];toast('Prethodnu sesiju nije moguće obnoviti. Osvojeni bodovi ostaju.')}
+  state=fresh(lesson);rec.log=[];n=rec.solved=0;lines=[];history=[];audit=[];toast('Prethodnu sesiju nije moguće obnoviti. Osvojeni bodovi ostaju.')}
  selected='';folder=state.cwd;view=defaultView();tip=0;choice=-1;wrong=false;notice='';expanded=false;
  theory=(isLab()&&!n||isWork()&&[0,2,4,6,10].includes(n))&&window.innerWidth>940;save();
  document.title=(lesson?.title||'Slobodni terminal')+' · Linux Akademija';
@@ -216,11 +227,11 @@ function renderLab(){
  <h1>${esc(lesson?.title||'Slobodni terminal')}</h1></div></div><div class="row">${isLab()?modeSelect():isWork()?btn('phases','Tijek vježbe','list')+btn('worksheet','Izvještaj','file'):exam&&rec.result&&rec.attempt?btn('worksheet','Izvještaj','file'):isPaper()?btn('paperQuestions','Pitanja i predaja','file'):''}${sq('reset','reset','Vrati početno stanje')}</div></div>
  <div class="lab ${!lesson?'free':''} ${expanded?'expanded':''}">
  ${lesson?'<section class="sheet guide" id="guide"></section>':''}
- <section class="console"><div class="between terminaltop"><div class="row"><i></i><i></i><i></i> <b>Ubuntu · Bash</b><span id="status" title="Izlazni status zadnje naredbe"></span></div><div class="row">${sq('help','info','Podržane naredbe')}${sq('expand',expanded?'shrink':'expand',expanded?'Smanji terminal':'Proširi terminal')}</div></div>
+ <section class="console"><div class="between terminaltop"><div class="row"><i></i><i></i><i></i> <b>Ubuntu · Bash</b><span id="status" title="Izlazni status zadnje naredbe"></span></div><div class="row">${btn('help','Priručnik','book','termHelp')}${sq('expand',expanded?'shrink':'expand',expanded?'Smanji terminal':'Proširi terminal')}</div></div>
  <div class="output" id="out" tabindex="0" aria-label="Ispis terminala"><div id="transcript" aria-live="polite"></div><form id="command">
  <span id="prompt"></span><input aria-label="Naredba" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="2048" id="line" enterkeyhint="send">
  <button aria-label="Izvrši naredbu" title="Izvrši naredbu">${icon('enter')}</button></form></div>
- <div class="termfoot"><div class="between"><span>Tab · dopuna</span><span>↑ ↓ · povijest</span>${btn('keys','Tipke','keyboard','')}</div><div id="keys" hidden></div></div></section>
+ <div class="termfoot"><div class="between">${btn('changes','Promjene <span id="delta"></span>','changes','auditOpen')}<span class="shortcuts">Tab · dopuna &nbsp; ↑ ↓ · povijest</span>${btn('keys','Tipke','keyboard','')}</div><div id="keys" hidden></div></div></section>
  <section class="sheet explorer" id="explorer"></section></div>${foot()}`;
  drawGuide();drawConsole();drawView();
  $('#command').onsubmit=e=>{e.preventDefault();run($('#line').value)};
@@ -232,6 +243,8 @@ function focusLine(){if($('#line'))$('#line').focus({preventScroll:true})}
 function drawConsole(){
  $('#line').disabled=!!rec.result||isWork()&&W.gate(ws)==='complete';
  $('#prompt').textContent=prompt(state);
+ const last=audit.at(-1);
+ $('#delta').textContent=last?.count?String(last.count):last?.flow.length>1?'|':'';
  $('#status').textContent=history.length?'$? = '+state.status:'';
  $('#transcript').innerHTML=`<div class="welcome">Simulirani Ubuntu · <b>help</b> za popis naredbi · <b>man ls</b> za primjer<br>Ne unosi lozinke ni osobne podatke.</div>`+lines.map(r=>`<div><span class="prompt">${esc(r.pre)}</span> ${esc(r.line)}</div><pre class="${r.code?'err':''}">${esc(r.out)}</pre>`).join('');
  $('#out').scrollTop=$('#out').scrollHeight;
@@ -239,7 +252,7 @@ function drawConsole(){
 
 
 function drawGuide(){
- const el=$('#guide');if(!el)return;
+ const el=$('#guide');if(!lesson||!el)return;
  if(isWork()){el.innerHTML=workUI.guide(ws,rec,notice,tip,theory);return}
  if(isPaper()){el.innerHTML=examUI.guide(lesson,rec);return}
  if(isExam()){
@@ -288,7 +301,7 @@ function run(raw,edit=null){
  if(isExam()&&rec.log.length>=450){toast('Dosegnuto je 450 radnji. Odgovori na pitanja i zaključi pokušaj.');return}
  if(!isWork()&&rec.log.length>=450){toast('Dostignuto je 450 radnji. Pokreni razinu iznova.');return}
  const event=[raw,isWork()?12:p.depth,...(edit||[])], pre=prompt(state);
- const r=simulate(state,event);
+ const r=observe(state,event);
  rec.log.push(event);log(raw,r,pre);
  if(!edit){history.push(raw);histIndex=history.length;$('#line').value='';draft=''}
  notice='';
@@ -325,7 +338,7 @@ function run(raw,edit=null){
   else if(['lsblk','df','mount','mkfs.ext4','umount','parted','findmnt'].includes(r.cmd))view='disk';
   else if(['groupadd','useradd','usermod','groups','id'].includes(r.cmd))view='users';
  }
- if(['klijent','curl','ssh','smbclient','ufw','ss'].includes(r.cmd)||r.cmd==='systemctl'&&id==='W4')view='network';
+ if(['klijent','curl','ssh','smbclient','ufw','ss','ip','ping'].includes(r.cmd)||r.cmd==='systemctl'&&lesson?.view==='network'||r.cmd==='getent'&&r.args[0]==='hosts')view='network';
  if(isWork()&&['lsblk','df','mount','mkfs.ext4','umount','parted','findmnt'].includes(r.cmd))view='disk';
  save();header();drawConsole();if(!isPaper())drawGuide();drawView();
  if(r.editor)nano(r.editor);else if(!edit)focusLine();
@@ -402,9 +415,10 @@ function popup(title,body,wide=false){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
-function closePopup(){
+function closePopup(keepHash=false){
  if(editing&&editing.text!==$('#pad')?.value&&!confirm('Zatvoriti uređivač i odbaciti nespremljene promjene?'))return;
- editing=null;waiting=null;confirmAction=null;modal.close();modal.innerHTML="";if(screen==='lab')focusLine();
+ if(!keepHash&&screen==='home'&&(window.location?.hash==='#prirucnik'||window.location?.hash.startsWith('#man/')))setHash('');
+ inspector.release();editing=null;waiting=null;confirmAction=null;modal.close();modal.innerHTML="";if(screen==='lab')focusLine();
 }
 modal.oncancel=e=>{e.preventDefault();closePopup()};
 function ask(title,body,fn,label='Potvrdi'){
@@ -561,18 +575,14 @@ function changeDepth(d){
  p.depth=d;save();
  if(screen==='lab'){tip=0;notice='';wrong=false;choice=-1;renderLab()}else home(true);
 }
-function help(){
- const listing=A.run(structuredClone(state),'help').out;
- popup('Naredbe terminala',`<p>Upiši naredbu i pritisni Enter. Tipkom Tab dopuni započetu riječ, a tipkama ↑ i ↓ pregledaj povijest. Za izlazak iz polja s tekstom upotrijebi Shift + Tab.</p>
- <pre class="sample">${esc(listing)}</pre>
- <p>Upiši <code>man ls</code> za opis naredbe i primjer. Pomoću <code>man -k dozvole</code> pronađi naredbe za određenu temu.</p>
- <p>Za primjer skripte upiši <code>bash --help</code>. Naredba <code>klijent</code> pokazuje kako u ovoj simulaciji provjeriti vezu s drugog računala. U kartici Mreža usporedi prolazak kroz vatrozid i stanje servisa.</p>
- <p>Podržan je dio sintakse Basha. Za svaku naredbu koristi jedan redak. U uređivaču nano spremi promjene i zasebno zatvori prozor. Sve se događa u simulaciji, bez pristupa tvojem sustavu.</p>`,true);
+function help(name){
+ inspector.manual(typeof name==='string'&&A.manual[name]?name:'');
 }
 function about(){
  popup('O Linux Akademiji',`<p>Od prve naredbe do sigurnosti sustava. Svaka razina ima vlastiti simulirani Ubuntu. Slobodni terminal čuva zaseban radni prostor.</p>
  <h3>Kako učiti</h3><p>Pročitaj cilj i pogledaj primjer u zasebnoj simulaciji. Zatim samostalno upiši naredbe. Stanje datoteka, računa, procesa i diskova možeš pratiti uz terminal. Za usporedbu na početnoj stranici pokreni pokus A/B za svaku putanju.</p>
  <p>Easy daje tri zadatka uz vođenje. Moderate dodaje četvrti zadatak i nudi pomoć na zahtjev. Hard dodaje peti zadatak i pomoć nakon prve naredbe. Svaki zadatak donosi 20 XP samo jednom. Točan završni odgovor potvrđuje razinu.</p>
+ <h3>Što se promijenilo?</h3><p>Gumb Promjene prikazuje posljednjih 25 radnji u odabranom terminalu. Usporedi stanje prije i poslije naredbe te pogledaj međuispise cjevovoda. U Priručniku možeš isprobati svaku naredbu u zasebnoj simulaciji.</p>
  <h3>Vježbe za dvosat</h3><p>Izvedi oba pokusa u vlastitom terminalu. Usporedi dokaze, primijeni postupak na novom primjeru i pronađi kvar. U izborniku Izvještaj dodaj zaključak i preuzmi rad za nastavnika u JSON obliku. Nastavnički pregled dostupan je na popisu vježbi. Bodovi za vježbe vode se odvojeno od XP-a.</p>
  <h3>Provjere</h3><p>Za jedan školski sat odaberi zadanu inačicu A ili B. Ponuđene oznake uz zadatke služe samo za praćenje. Zaključi pokušaj, pregledaj rezultat i preuzmi rad za nastavnika. Vrijeme predaje dogovaraš s nastavnikom. U terminalu možeš otvoriti priručnik naredbom <code>man ls</code>.</p>
  <h3>Granice simulacije</h3><p>Naredbe rade samo nad nastavnim podacima u pregledniku. Ovdje su prijave bez lozinke, promjene grupa vrijede odmah i dio se neuspjelih radnji poništava. Podržane su odabrane opcije, obične tekstualne datoteke i ograničene skripte. Mreža, servisi, arhive i šifriranje samo su modeli. Rezultati se mogu lokalno mijenjati.</p>
@@ -625,6 +635,13 @@ function workAnswer(){
  if(ok&&W.gate(ws)==='task'&&window.innerWidth>830)focusLine();
 }
 function networkPanel(s){
+ let hosts=[];
+ try{hosts=A.hostRows(s,s.user)}catch{}
+ const hostTable=`<details ${id==='W14'||['getent','ping','ip'].includes(audit.at(-1)?.cmd)?'open':''}><summary>Imena na poslužitelju</summary>
+ <p>Za naredbe <code>getent hosts</code> i <code>ping</code> poslužitelj traži ime u <code>/etc/hosts</code>. Ako se ime ponavlja, model uzima prvi zapis.</p>
+ ${hosts.slice(0,20).map(h=>val(h.address,h.names.join(' · '))).join('')||'<small>Nema dostupnih zapisa.</small>'}
+ ${hosts.length>20?'<small>Prvih 20 zapisa. U terminalu pročitaj cijelu datoteku.</small>':''}
+ <p>Usporedi s očekivanim adresama. Lokalna povratna adresa je <code>127.0.0.1</code>, poslužitelj je na <code>192.168.56.20</code>, a pristupnik na <code>192.168.56.1</code>. Virtualni klijent ima zasebno zadano ime poslužitelja.</p></details>`;
  const service=(name,label)=>{
   const t=A.networkCheck(s,name);
   return `<section class="port">
@@ -633,7 +650,7 @@ function networkPanel(s){
   </section>`;
  };
  return `<div class="lan"><span>${icon('term')}Klijent<small>192.168.56.10</small></span><i></i><span>${icon('shield')}UFW</span><i></i><span>${icon('term')}Ubuntu<small>192.168.56.20</small></span></div>
- <h4>Pristup s klijenta</h4>
+ ${hostTable}<h4>Pristup s klijenta</h4>
  ${service('apache2','HTTP')}${service('ssh','SSH')}${service('smbd','SMB')}
  <details open><summary>Provjera veze</summary><p>Usporedi što vidi sam poslužitelj i što vidi klijent s druge strane vatrozida.</p>
  <pre>curl http://localhost\nklijent curl http://ubuntu</pre>
@@ -730,7 +747,11 @@ function action(a,k){
  case 'view':view=k;drawView();break;
  case 'parent':folder=A.parent(folder);selected='';drawView();break;
  case 'node':if(!A.can(state,folder,1)){toast('Za prolazak kroz direktorij potrebna je dozvola x.');break}selected=nodes[+k];if(state.fs[selected].type==='dir')folder=selected;drawView();break;
+ case 'changes':inspector.history(audit);break;
  case 'help':help();break;
+ case 'manualPick':inspector.select(k);break;
+ case 'manualDemo':inspector.runExample();break;
+ case 'showChange':inspector.show(+k);break;
  case 'expand':{const text=$('#line').value;expanded=!expanded;renderLab();$('#line').value=text;focusLine();break}
  case 'saveNano':saveNano();break;
  case 'keys':keys();break;
@@ -769,13 +790,17 @@ function route(){
  const key=window.location?.hash.slice(1);
  if(key==='vjezbe'){filter='all';workList()}
  else if(key==='nastavnik')showTeacher();
+ else if(key==='prirucnik'||key?.startsWith('man/')){
+  const name=key.startsWith('man/')?key.slice(4):'';
+  home();setHash(key);help(name);
+ }
  else if(key==='provjere')exams();
  else if(E.find(key)||workshops.some(l=>l.id===key))openLab(key);
  else home();
 }
 window.addEventListener?.('hashchange',()=>{
  if(modal.open){
-  closePopup();
+  closePopup(true);
   if(modal.open){setHash(isWork()||isExam()?id:'');return}
  }
  route();

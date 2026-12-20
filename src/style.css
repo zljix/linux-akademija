@@ -497,3 +497,77 @@ dialog.wide{width:min(800px,95%)}
 .paperCard .prepare{font-size:.87rem;align-self:start;margin:12px 0 -6px;padding:5px;color:var(--deep)}.paperCard .prepare:hover{text-decoration:underline}.prepare .ico{width:17px}
 
 .intake .row{flex-wrap:wrap}
+
+/* Terminal, local command reference and command history. */
+.foot .row{flex-wrap:wrap;column-gap:18px;row-gap:0}
+.console{container-type:inline-size}
+.termHelp{font-size:.84rem;padding:8px 7px;gap:6px;color:#dedff4;border-radius:8px}
+.termHelp:hover{color:white;background:#434761}
+.termHelp .ico,.termfoot .ico{width:17px}
+.termfoot{padding:9px 14px}
+.termfoot .between{gap:7px;flex-wrap:wrap}
+.termfoot button{min-height:32px;gap:5px}
+.termfoot .auditOpen{color:#d9ceff}
+.shortcuts{font-size:.78rem}
+#delta:not(:empty){border-radius:8px;background:#d3c8ff;font:700 .77rem/1.5 var(--mono);color:#37296f;min-width:20px;padding:1px 5px}
+@container(max-width:465px){.shortcuts{display:none}.terminaltop{padding:6px 10px}.terminaltop b{margin-left:0}.terminaltop i{display:none}}
+@container(max-width:355px){.terminaltop .ico.book{display:none}.terminaltop .row{gap:4px}.terminaltop b,.termHelp,#status{font-size:.78rem}.terminaltop .square{width:30px}}
+@container(max-width:318px){.terminaltop b{font-size:0}.terminaltop b:before{content:'Bash';font-size:.8rem}}
+.manualBar{display:grid;grid-template-columns:1fr minmax(200px,33%);gap:12px;margin-bottom:16px}
+.manualBar label{position:relative}
+.manualBar .search{position:absolute;left:12px;top:13px;width:18px;color:var(--muted)}
+.inside .manualBar input[type=search],.manualBar select,.timeline select{
+ background:white;width:100%;min-width:0;height:45px;padding:9px 12px;border:1px solid #c8c9dc;border-radius:10px;font-size:.95rem;margin:0
+}
+.inside .manualBar input[type=search]{padding-left:39px}
+.manualContent{display:grid;grid-template-columns:172px minmax(0,1fr);gap:23px}
+#manualCount{font-weight:640;margin:1px 4px 8px}
+#manualList{display:flex;flex-direction:column;max-height:clamp(225px,46dvh,475px);overflow-y:auto;scrollbar-width:thin;padding:4px 8px 4px 4px;gap:4px;border-right:1px solid var(--line);overscroll-behavior:contain}
+#manualList button{padding:8px 10px;border-radius:8px;font:.92rem/1.3 var(--mono);justify-content:flex-start}
+#manualList button:hover{background:var(--bg)}
+#manualList button[aria-pressed=true]{background:var(--soft);color:var(--deep);font-weight:700}
+#manualPage h3{margin:0;font-size:1.55rem}
+#manualPage h3 code{color:var(--deep);background:none;padding:0}
+#manualPage h4{font-size:.93rem;margin:12px 0 7px}
+#manualPage details{margin-bottom:10px;font-size:.87rem}
+#manualPage details pre{margin-top:7px}
+#manualPage .syntax{background:#f1f1f9;padding:12px 14px;border-radius:10px;font-size:.91rem;line-height:1.53}
+.quickHelp{border-top:1px solid var(--line);padding-top:15px;margin-top:18px;font-size:.92rem}
+.inside .timeline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:15px}
+.timeline .square{background:var(--soft);color:var(--deep)}
+.timeline select{font-family:var(--mono);font-size:.92rem;text-overflow:ellipsis}
+.observation{padding-top:10px;border-top:1px solid var(--line)}
+.exitStatus{padding:4px 9px;border-radius:7px;font-size:.85rem}
+.observation .commandPreview{margin:10px 0 12px}
+.effect table{border:1px solid var(--line);border-radius:12px;border-spacing:0;table-layout:fixed;width:100%;overflow:hidden;font-size:.89rem}
+.effect td,.effect th{padding:12px 10px;overflow-wrap:anywhere;vertical-align:top;text-align:left}
+.effect thead th{background:#f4f4fa;color:var(--muted);font-size:.82rem}
+.effect th:first-child{width:38%}
+.effect tbody th,.effect tbody td{border-top:1px solid var(--line)}
+.effect tbody th{font-size:.87rem;font-weight:650}
+.effect th code{display:block;font-weight:450;background:transparent;padding:0;margin-top:4px}
+.effect td{font: .85rem/1.5 var(--mono);white-space:pre-wrap}
+.effect td:last-child,.effect thead th:last-child{background:#eef9f5;color:#14644d}
+.pipe article{border:1px solid #dcdff0;border-radius:12px;padding:13px 15px}
+.pipePath{font-size:.86rem;color:var(--muted);padding:4px 0}
+.pipe .stepTitle{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+.pipe .stepTitle strong{display:flex;gap:9px;align-items:center}
+.pipe .stepTitle code{padding:3px 7px;white-space:pre-wrap}
+.pipe .stepTitle i{font:600 .85rem/1.8 var(--mono);text-align:center;min-width:25px;height:25px;border-radius:50%;background:var(--deep);color:white}
+.pipe pre{padding:11px 14px;background:#f4f5f9;border-radius:8px;font-size:.88rem;margin:6px 0;max-height:165px;overflow:auto}
+.nextPipe{font-size:.86rem;color:var(--deep);padding:7px 0 7px 22px}
+@media(max-width:630px){
+ .foot .row{column-gap:12px}
+ .manualBar,.manualContent{grid-template-columns:minmax(0,1fr);gap:9px}
+ .manualBar{margin-bottom:8px}
+ #manualList{display:grid;grid-template-columns:repeat(auto-fill,minmax(91px,1fr));gap:4px;padding:4px;max-height:125px;border:1px solid var(--line);border-radius:10px}
+ #manualList button{font-size:.8rem;justify-content:center;padding:9px 4px}
+ .effect td,.effect th,.effect tbody th{font-size:.76rem;padding:8px 5px}
+ .effect th:first-child{width:34%}
+ .pipe article{padding:9px}
+ .pipe .stepTitle{align-items:flex-start}
+ .pipe .stepTitle code,.timeline select,.pipe pre,.nextPipe{font-size:.81rem}
+ .timeline select{padding-inline:7px}
+ .inside .timeline{gap:5px}
+}
+

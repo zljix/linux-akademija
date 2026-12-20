@@ -229,7 +229,7 @@
 
   A.parseScriptLine = parse;
 
-  function run(s, line, scope) {
+  function run(s, line, scope, flow) {
     line = String(line);
     let cmd='', args=[], user=s.user, backup, result={out:'',code:0};
     const pipeline=[];
@@ -268,6 +268,14 @@
         result=typeof rv==='string' ? {out:rv,code:0} : {out:'',code:0,...rv};
         if (typeof result.out!=='string') fail('Neispravan izlaz naredbe.');
         if (result.out.length>131072) limit('veličina ispisa');
+        // Optional transient teaching view. Observe the actual stage once,
+        // before any redirect consumes the output. Scripts remain opaque.
+        if(flow&&(stages.length>1||stage.from||stage.to)){
+          const cut=t=>t.length>520?t.slice(0,520)+'…':t;
+          flow.push({cmd,command:cut([cmd,...args.map(v=>/\s/.test(v)?JSON.stringify(v):v)].join(' ')),
+            code:result.code,user,from:stage.from,to:redirectedPath,append:stage.append,
+            text:cut(result.out),bytes:size(result.out)});
+        }
         pipeline.push({cmd,args,user,code:result.code});
         if (redirected) {
           // Keep the opened destination when a built-in changes the current directory or mode.
@@ -289,6 +297,9 @@
       }
       const code=Number.isInteger(e.code) ? e.code : 1;
       result={out:(e.message || 'Pogreška pri obradi naredbe.')+'\n', code};
+      if(flow){
+        flow.push({cmd,command:cmd||'Obrada retka',code,user,error:true,text:result.out.slice(0,520)});
+      }
       pipeline.push({cmd,args,user,code});
     }
     s.status=result.code;

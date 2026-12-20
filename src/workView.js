@@ -3,7 +3,7 @@
  'use strict';
  const A=globalThis.LA, W=A.Work;
  A.workView=({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo})=>{
-  const order=['W7','W11','W8','W5','W1','W2','W9','W3','W6','W10','W4','W12'];
+  const order=['W7','W11','W13','W8','W5','W1','W2','W15','W14','W9','W16','W3','W6','W17','W10','W4','W18','W12'];
   const catalog=(lookup,filter='all')=>{
    const available=A.workshops.map(l=>({l,z:lookup(l)}));
    const active=available.filter(({z})=>z&&W.gate(z)!=='complete');

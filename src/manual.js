@@ -59,8 +59,8 @@
     'uniq [-c] [DATOTEKA]', 'echo -e "bor\\nbor\\nhrast" | uniq -c');
 
   // Korisnici, grupe i dozvole
-  page('getent', 'Prikazuje zapise o korisnicima (passwd) ili grupama (group).',
-    'getent passwd|group [IME]', 'getent passwd ana');
+  page('getent', 'Prikazuje korisnike (passwd), grupe (group) ili adresu imena iz /etc/hosts. Ako traženog imena nema, vraća status 2.',
+    'getent passwd|group [IME]\ngetent hosts IME', 'getent passwd ana');
   page('whoami', 'Ispisuje ime korisnika koji izvršava naredbu.',
     'whoami', 'whoami');
   page('groups', 'Prikazuje kojim grupama pripada korisnik.',
@@ -145,8 +145,8 @@
   // Mreža, dnevnik i sigurnost
   page('ip', 'Prikazuje kako je postavljena mreža. Radnja addr prikazuje adrese sučelja, a route mrežne putove.',
     'ip addr|route', 'ip addr');
-  page('ping', 'Provjerava dostupnost pripremljenog mrežnog cilja. Opcija -c zadaje od jednog do pet pokušaja.',
-    'ping [-c BROJ] CILJ', 'ping -c 2 localhost');
+  page('ping', 'Šalje simulirani odjek na jednu od tri pripremljene adrese. Ime traži u /etc/hosts. Opcija -c zadaje od jednog do pet pokušaja.',
+    'ping [-c BROJ] IME|ADRESA', 'ping -c 2 localhost');
   page('ssh', 'Pokreće jednu od tri naredbe kao korisnik ucenik na simuliranom računalu. Servis ssh mora biti aktivan.',
     'ssh ucenik@localhost hostname|whoami|pwd', 'ssh ucenik@localhost whoami');
   page('smbclient', 'Prikazuje dijeljene mape ili sadržaj mape razmjena. Potrebni su aktivan servis smbd i račun ucenik.',
@@ -177,16 +177,20 @@
     'Za popis naredbi upiši help.\n';
   const fold = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('đ', 'd');
   const names = Object.keys(manual).sort();
+  A.manualSearch=query=>{
+    const term=fold(query.trim());
+    return names.filter(key=>{
+      const {purpose,usage}=manual[key];
+      return fold(key+' '+purpose+' '+usage).includes(term);
+    });
+  };
   A.commands.man = ({args}) => {
     if (!args.length || (args.length === 1 && args[0] === '--help')) return intro;
     const [name, ...rest] = args;
     if (name === '-k') {
       const term = fold(rest.join(' ').trim());
       if (!term) return {code:2, out:intro};
-      const found = names.filter(key => {
-        const {purpose, usage} = manual[key];
-        return fold(key + ' ' + purpose + ' ' + usage).includes(term);
-      });
+      const found = A.manualSearch(term);
       if (!found.length) return {code:1, out:'Nema podudaranja. Pokušaj s kraćim izrazom ili upiši help.\n'};
       return found.map(key => key + ' · ' + manual[key].purpose + '\n').join('');
     }
