@@ -12,7 +12,7 @@ function build(){
  const box=vm.createContext({document:doc,window:{innerWidth:1000},TextEncoder,TextDecoder,structuredClone,console,
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},scrollTo(){},clearTimeout(){},setTimeout(){}});
  modules.forEach((source,i)=>{
-  if(i===modules.length-1)source=source.replace(/\}\)\(\);\s*$/, 'globalThis.ui={openLab,action,run,changeDepth,saveNano,load,validate,report,workUI,read:()=>({p,state,n,rec,ws})};})();');
+  if(i===modules.length-1)source=source.replace(/\}\)\(\);\s*$/, 'globalThis.ui={openLab,action,run,changeDepth,saveNano,load,validate,report,workUI,teacher,simulate,read:()=>({p,state,n,rec,ws})};})();');
   vm.runInContext(source,box);
  });
  return {...box,$};
@@ -126,9 +126,9 @@ test('SIS06 · nastavak i bodovi iz profila LA1 verzije 0.1.0 na sve tri težine
  }
 });
 
-test('Šest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja',()=>{
+test('Dvanaest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja',()=>{
  const {ui,LA,$}=build(), W=LA.Work;
- assert.equal(LA.workshops.length,6);
+ assert.equal(LA.workshops.length,12);
  ui.action('workshops');
  for(const l of LA.workshops){
   assert.match($('#main').innerHTML,new RegExp('open:'+l.id));
@@ -171,10 +171,11 @@ test('Šest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja',()
   answer(wrong(l.finish));assert.equal(W.gate(ui.read().ws),'finish');
   answer(l.finish.answer);
   const {rec,ws}=ui.read();assert.equal(W.score(ws),100);
+  const checked=LA.Submissions.evaluate(LA.Submissions.serialize(l.id,rec,'OS-2','0.3.0'),ui.simulate);assert.equal(checked.score,100);assert.equal(checked.z.trail.length,12);
   const count=rec.log.length;ui.run('echo ponavljanje');assert.equal(rec.log.length,count);
   assert.ok($('#line').disabled);
   ui.action('worksheet');$('#notes').value='<img src=x> moj zaključak';$('#notes').oninput();ui.action('close');
-  const doc=ui.workUI.documentFor(ws,rec,'</h1><script>x','0.2.0');
+  const doc=ui.workUI.documentFor(ws,rec,'</h1><script>x','0.3.0');
   assert.doesNotMatch(doc,/<script|<img|<textarea|<button/);
   assert.match(doc,/moj zaključak/);assert.match(doc,/100 \/ 100/);
   assert.equal(doc.match(/<section>/g).length,12);
@@ -182,7 +183,7 @@ test('Šest dvosata od prve naredbe do izvještaja, bez dvostrukog bodovanja',()
   ui.action('workshops');
  }
  const saved=ui.validate(JSON.parse(JSON.stringify(ui.read().p)));
- assert.equal(Object.keys(saved.work).length,6);
+ assert.equal(Object.keys(saved.work).length,12);
  assert.equal(Object.keys(saved.levels).length,0);
  ui.openLab('W4');ui.action('reset');ui.action('confirm');assert.equal(ui.read().n,0);
  assert.equal(ui.read().rec.resets,1);
@@ -194,7 +195,7 @@ test('Uvoz odbija neispravan tijek, tuđu vježbu i nevaljanu bilješku',()=>{
  const copy=()=>JSON.parse(JSON.stringify(ui.read().p));
  const a=copy();a.work.W1.log=[{step:'finish',choice:0}];assert.throws(()=>ui.validate(a));
  const b=copy();b.work.W1.note='x'.repeat(1201);assert.throws(()=>ui.validate(b));
- const c=copy();c.work.W8=c.work.W1;assert.throws(()=>ui.validate(c));
+ const c=copy();c.work.W99=c.work.W1;assert.throws(()=>ui.validate(c));
  const d=copy();delete d.work;assert.equal(Object.keys(ui.validate(d).work).length,0);
 });
 test('Poveznica na dvosat ostaje aktivna nakon odabira profila, bez prijenosa tuđih podataka',()=>{
@@ -210,4 +211,89 @@ test('Poveznica na dvosat ostaje aktivna nakon odabira profila, bez prijenosa tu
  assert.equal(ui.read().rec.note,'Rad gosta');
  assert.ok(!ui.read().state.fs['/home/ucenik/skolska.txt']);
  assert.equal(LA.Work.score(ui.read().ws),5);
+});
+
+function upload(text,name='Rad_W7_XX.json'){
+ return {name,size:Buffer.byteLength(text),text:async()=>text};
+}
+test('Predaja šalje samo jedan dvosat, provjerava nano i ponovno izračunava rezultat',()=>{
+ const {ui,LA,$}=build(),S=LA.Submissions;
+ ui.openLab('W4');ui.run('echo drugi-rad');
+ ui.openLab('W7');ui.run('pwd');ui.run('nano proba.txt');
+ $('#pad').value='Školski radio';ui.saveNano();$('#pad').value='Program';ui.saveNano();ui.action('close');
+ const r=ui.read().rec;
+ assert.throws(()=>S.serialize('W7',r,' Gost ','0.3.0'),/oznaku/);
+ const source=S.serialize('W7',r,'  skupina  2 ','0.3.0');
+ assert.doesNotMatch(source,/drugi-rad|levels|profile|work":|W4|score|Gost/);
+ assert.equal(JSON.parse(source).student,'skupina 2');
+ const fake=JSON.parse(source);
+ fake.score=100;fake.record.score=100;fake.record.solved=12;
+ const checked=S.evaluate(JSON.stringify(fake),ui.simulate);
+ assert.equal(checked.score,5);assert.equal(checked.done,false);assert.equal(checked.z.i,1);
+ fake.record.log[2][3]='root';
+ assert.throws(()=>S.evaluate(JSON.stringify(fake),ui.simulate));
+ fake.record.log.splice(1,1);
+ assert.throws(()=>S.evaluate(JSON.stringify(fake),ui.simulate));
+ assert.throws(()=>S.evaluate('{"format":"LA1"}',ui.simulate),/kopija profila/);
+ assert.throws(()=>S.evaluate('{"format":"LA-RAD-1","workshop":"X"}',ui.simulate),/Nepoznata vježba/);
+});
+test('Nastavnički pregled radi bez promjene profila i skriva duplikate iz sažetka i CSV-a',async()=>{
+ const {ui,LA,$}=build(),S=LA.Submissions;
+ ui.openLab('W7');ui.run('pwd');
+ const r=ui.read().rec, one=S.serialize('W7',r,'Razred 1','0.3.0');
+ ui.run('cd Radio');ui.run('ls');r.note='Usporedba <img src=x>';
+ const two=S.serialize('W7',r,'razred   1','0.3.0');
+ const other=S.serialize('W7',r,'Razred 2','0.3.0');
+ const local=JSON.stringify(ui.read().p);
+ ui.action('teacher');
+ await ui.teacher.read([upload(one),upload(one),upload(two),upload(other),upload('nečitljivo'),upload(local),upload('<img src=x>','<img src=x>.txt')]);
+ const d=ui.teacher.overview();
+ assert.equal(d.conflicts,1);assert.equal(d.visible.length,3);assert.equal(d.accepted.length,1);assert.equal(d.average,10);
+ assert.match($('#main').innerHTML,/Neučitane datoteke · 3/);assert.match($('#main').innerHTML,/istovjetne kopije · 1/);
+ assert.doesNotMatch($('#main').innerHTML,/<img|<script/);
+ assert.doesNotMatch(S.csv(d.accepted),/Razred 1|razred 1|<img|Radio/);
+ ui.action('inspect','1');assert.match($('#modal').innerHTML,/&lt;img/);ui.action('close');
+ $('#chooseStatus').onchange({target:{value:'conflict'}});
+ assert.equal(ui.teacher.overview().visible.length,2);
+ ui.action('dismiss','0');ui.action('confirm');
+ assert.equal(ui.teacher.overview().conflicts,0);assert.equal(ui.teacher.overview().accepted.length,2);
+ assert.equal(JSON.stringify(ui.read().p),local);
+ ui.action('workshops');assert.equal(ui.teacher.overview().visible.length,0);
+ ui.openLab('W7');assert.equal(ui.read().n,2);
+});
+test('Ogledni razred, filtri i prekid čitanja pri odlasku iz pregleda',async()=>{
+ const {ui,$}=build();
+ ui.action('teacher');ui.action('sampleClass');
+ const summary=ui.teacher.overview();
+ assert.equal(summary.done,1);assert.equal(summary.accepted.length,3);
+ assert.deepEqual(Array.from(summary.accepted,r=>r.score),[100,30,55]);
+ assert.match($('#main').innerHTML,/Pregled po zadacima/);
+ $('#chooseStatus').onchange({target:{value:'complete'}});
+ assert.equal(ui.teacher.overview().average,100);
+ ui.action('clearClass');assert.equal(ui.teacher.overview().accepted.length,0);
+ let finish;
+ const wait=new Promise(resolve=>finish=resolve);
+ const request=ui.teacher.read([{name:'Rad.json',size:10,text:()=>wait}]);
+ ui.action('home');finish('nije rad');await request;
+ assert.match($('#main').innerHTML,/Putanje učenja/);
+ assert.equal(ui.teacher.overview().visible.length,0);
+});
+test('CSV čuva hrvatske znakove, razdjelnike i doslovne oznake učenika',()=>{
+ const {LA,ui}=build(),S=LA.Submissions;
+ ui.openLab('W7');ui.run('pwd');
+ const rows=['Željka "Č"; 1','=1+1','+1','-1','@SIS','007'].map(n=>S.evaluate(S.serialize('W7',ui.read().rec,n,'0.3.0'),ui.simulate));
+ const csv=S.csv(rows);
+ assert.equal(csv[0],'\uFEFF');
+ assert.match(csv,/"Željka ""Č""; 1";/);
+ assert.equal(csv.split('\r\n').length,8);
+ for(const n of ["'=1+1","'+1","'-1","'@SIS","'007"])assert.ok(csv.includes('"'+n+'";'));
+});
+test('Filtri prikazuju šest vježbi po predmetu i odvajaju nedovršene radove',()=>{
+ const {ui,$}=build();
+ ui.action('workshops');const count=()=>($('#main').innerHTML.match(/data-a="open:W/g)||[]).length;
+ assert.equal(count(),12);
+ ui.action('filterLab','OS');assert.equal(count(),6);assert.match($('#main').innerHTML,/open:W7/);
+ ui.action('filterLab','SIS');assert.equal(count(),6);assert.doesNotMatch($('#main').innerHTML,/open:W7/);
+ ui.openLab('W10');ui.run('pwd');ui.action('workshops');ui.action('filterLab','current');
+ assert.equal(count(),1);assert.match($('#main').innerHTML,/open:W10/);
 });

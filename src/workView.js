@@ -3,19 +3,27 @@
  'use strict';
  const A=globalThis.LA, W=A.Work;
  A.workView=({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo})=>{
-  const catalog=(lookup)=>{
-   const card=l=>{
-    const z=lookup(l), done=z&&W.gate(z)==='complete';
+  const order=['W7','W11','W8','W5','W1','W2','W9','W3','W6','W10','W4','W12'];
+  const catalog=(lookup,filter='all')=>{
+   const available=A.workshops.map(l=>({l,z:lookup(l)}));
+   const active=available.filter(({z})=>z&&W.gate(z)!=='complete');
+   const visible=filter==='current'?active:available.filter(({l})=>filter==='all'||filter===l.subject);
+   const card=({l,z})=>{
+    const done=z&&W.gate(z)==='complete';
     return `<article class="sheet challenge practical">
-    <div class="between"><span class="kicker">${l.ref}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
+    <div class="between"><span class="kicker">${l.id} · ${l.ref}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
     <h3>${esc(l.title)}</h3><p>${rich(l.intro)}</p>
     <div class="small">${z?bar(W.score(z),100)+W.score(z)+' / 100 bodova':'Priprema · '+l.prerequisites.join(' · ')}</div>
     ${btn('open:'+l.id,done?'Pregledaj rad':z?'Nastavi vježbu':'Započni vježbu',done?'file':'play',done?'secondary':'primary')}</article>`;
    };
-   const group=(subject,index,title)=>`<div class="row bar">${badge(index)}<h2>${title}</h2></div>
-    <div class="three">${A.workshops.filter(l=>l.subject===subject).sort((a,b)=>a.ref.localeCompare(b.ref)).map(card).join('')}</div>`;
-   return `<div class="pagehead"><h1>Laboratorijske vježbe</h1>
-   <p>Za svaki dvosat imaš vlastiti Ubuntu. Predvidi ishod, izvedi pokuse A i B, usporedi ispise pa riješi novi problem. U izvještaju možeš zapisati zaključak i preuzeti svoj rad.</p></div>
+   const group=(subject,index,title)=>{
+    const cards=visible.filter(({l})=>l.subject===subject).sort((a,b)=>order.indexOf(a.l.id)-order.indexOf(b.l.id));
+    return cards.length?`<div class="row bar">${badge(index)}<h2>${title}</h2></div><div class="three">${cards.map(card).join('')}</div>`:'';
+   };
+   return `<div class="between catalogHead"><div class="pagehead"><h1>Laboratorijske vježbe</h1>
+   <p>Za svaki dvosat imaš vlastiti Ubuntu. Predvidi ishod, izvedi pokuse A i B, usporedi ispise pa riješi novi problem. U izvještaju možeš zapisati zaključak i preuzeti svoj rad.</p></div>${btn('teacher','Nastavnički pregled','chart')}</div>
+   <div class="catalogTabs" role="group" aria-label="Prikaži vježbe">${[['all','Sve vježbe'],['OS','OS · 3. razred'],['SIS','SIS · 4. razred'],['current','U tijeku ('+active.length+')']].map(([key,label])=>`<button aria-pressed="${filter===key}" data-a="filterLab:${key}">${label}</button>`).join('')}</div>
+   ${visible.length?'':'<p class="bar">Nema započetih vježbi. Odaberi predmet i otvori prvu vježbu.</p>'}
    ${group('OS',1,'Operacijski sustavi · 3. razred')}
    ${group('SIS',2,'Sigurnost informacijskih sustava · 4. razred')}`;
   };
@@ -83,11 +91,15 @@
     return `<section><h4>${i+1}. ${rich(W.problem(l,i).goal)}</h4><p>${e?'Riješeno':'Nedovršeno'} · broj naredbi ${z.attempts[i]}${r.helps[i]&1?' · natuknica':''}${r.helps[i]&2?' · postupak':''}</p>
     ${e?evidence(e):''}</section>`;
    };
-   return `<article class="proof"><div class="between"><b>${esc(name)} · ${l.subject} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
+   return `<article class="proof"><div class="between"><b>${esc(name)} · ${l.subject} · ${l.id} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
     <h2>${esc(l.title)}</h2><p>${done?'Završeno':'U tijeku'} · ${z.i} / 12 zadataka · povrataka na korak ${r.backtracks} · ponovnih početaka ${r.resets}</p>
     <p>Zadaci ${5*z.i}/60 · usporedba ${z.compare.at(-1)===l.predict.answer?10:0}/10 · stanje ${10*z.final.filter(Boolean).length}/20 · završno pitanje ${done?10:0}/10</p>
     <h3>Zaključak učenika</h3>
-    ${editable?'<label for="notes">Što se promijenilo u pokusu B? Kojim ispisom ili statusom to možeš dokazati?</label><textarea id="notes" rows="4" maxlength="1200"></textarea><p class="small">Bilješka se sprema uz profil. Nastavnik je pregledava zasebno. Koristi samo nastavne podatke.</p>'+btn('saveSheet','Preuzmi izvještaj (.html)','download','primary'):`<p class="note">${esc(r.note||'Nije upisan.')}</p>`}
+    ${editable?'<label for="notes">Što se promijenilo u pokusu B? Kojim ispisom ili statusom to možeš dokazati?</label><textarea id="notes" rows="4" maxlength="1200"></textarea><p class="small">Bilješka se sprema uz profil. Nastavnik je pregledava zasebno. Koristi samo nastavne podatke.</p>'+`<section class="submission"><label for="studentMark">Oznaka učenika za predaju</label>
+    <input id="studentMark" maxlength="54" autocomplete="off" placeholder="Oznaka koju ti je dodijelio nastavnik" value="${esc(name==='Gost'?'':name)}">
+    <div class="row">${btn('saveForClass','Preuzmi rad za nastavnika (.json)','download','primary')}${btn('saveSheet','Preuzmi izvještaj (.html)','file')}</div>
+    <p class="small">JSON sadrži oznaku, naredbe, spremljene izmjene iz uređivača, odgovore i bilješku samo ove vježbe. Preuzetu datoteku predaj prema uputama nastavnika. Simulator je nikome ne šalje.</p>
+    <div id="saveResult" role="status"></div></section>`:`<p class="note">${esc(r.note||'Nije upisan.')}</p>`}
     <h3>Pokusi A i B</h3><p>${rich(l.predict.q)}</p><p>Predviđanje · ${z.pred===null?'Bez odgovora':rich(l.predict.options[z.pred])}</p>
     <p>Usporedba · ${answers(l.predict,z.compare)}</p>
     <h3>Provjera stanja</h3>${checks(z)}

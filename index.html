@@ -351,6 +351,93 @@ dialog.wide{width:min(800px,95%)}
 }
 @media(max-width:375px){.nav nav button{font-size:.78rem}}
 
+/* Workshop catalogue and offline class review */
+.catalogHead .pagehead{margin-bottom:18px}
+.catalogHead button,.teacherNav button{flex:none}
+.catalogHead .secondary{color:var(--deep);border-color:#d6cdf6;margin-bottom:16px}
+.catalogTabs,.stoplist{display:flex;flex-wrap:wrap;gap:7px}
+.catalogTabs button,.stoplist span,.duplicate{border-radius:8px;color:var(--muted);background:#eceef5;font-size:.88rem;padding:9px 14px}
+.catalogTabs button[aria-pressed=true]{color:white;background:var(--purple)}
+.catalogTabs button:hover:not([aria-pressed=true]){color:var(--deep);background:#e5e0fb}
+.practical .between{gap:7px;align-items:flex-start}
+.practical .kicker{letter-spacing:.025em;line-height:1.35}
+.practical .between small{flex:none;font-size:.8rem;margin-top:3px}
+.submission{background:var(--bg);border-radius:12px;padding:17px;margin:12px 0}
+.proof .submission{border:0}
+.submission .small{margin:8px 0 0}.proof .note{white-space:pre-wrap}
+.submission label{font-weight:620}
+#saveResult{font-size:.92rem;font-weight:600;margin-top:7px}
+.teacherNav{height:74px;display:flex;align-items:center;justify-content:space-between}
+.teacherNav .quiet{color:var(--deep)}
+.teacher{margin:38px auto 55px}
+.teacher .row{flex-wrap:wrap}.classTop{margin-bottom:24px;flex-wrap:wrap}
+.classTop .kicker{margin-bottom:6px}
+.intake{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:45px 32px;margin:16px 0}
+.intake h2{font-size:clamp(1.35rem,2.1vw,1.65rem)}
+.intake p{max-width:620px;line-height:1.65;color:#494d68}
+.intake .row{justify-content:center;margin:5px 0 0}
+.intakeicon{background:var(--soft);color:var(--purple);width:65px;height:65px;border-radius:20px;display:grid;place-items:center}
+.intakeicon svg{width:32px;height:32px}
+.teacher .small,.teacher li,.diagnostic p,.instructions p{line-height:1.65;margin:10px 0}
+.teacher .instructions{font-size:.98rem;border:0;padding:14px 0 2px}
+.teacher .instructions summary,.diagnostic summary{color:var(--deep)}
+.classStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}
+.classStats>div{border:1px solid var(--line);border-radius:14px;padding:17px 20px;display:flex;flex-direction:column;background:#fff}
+.classStats b{font-size:1.55rem;letter-spacing:-.03em}.classStats span{color:var(--muted);font-size:.9rem}
+.classStats>div:first-child{background:var(--soft);border-color:#e0dafa}.classStats>div:first-child b{color:var(--deep)}
+.filters{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:17px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted);font-weight:550;min-width:0}
+.filters select{color:var(--ink);font-weight:550;font-size:.93rem;border:1px solid #dcdcea;border-radius:10px;padding:10px 12px;min-height:44px;background:white;max-width:100%}
+.filters label:first-child{flex:1}
+.filters button{color:var(--deep);border-color:#d6cdf6}
+.results,.diagnostic{padding:20px 24px}
+.results .small{margin:14px 0 0}
+.tablebox{overflow:auto;max-height:62dvh;scrollbar-width:thin}
+.tablebox table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:.91rem;line-height:1.5}
+.tablebox th,.tablebox td{padding:12px 11px;border-bottom:1px solid var(--line);font-weight:500;vertical-align:middle}
+.tablebox th{font-weight:670;overflow-wrap:anywhere;min-width:130px}
+.tablebox thead th{background:#f5f5fb;color:var(--muted);font-size:.83rem;position:sticky;top:0;white-space:nowrap;min-width:0}
+.tablebox tbody tr:hover{background:#fcfbff}
+.tablebox td{white-space:nowrap}
+.tablebox small{font-weight:400;font-size:.8rem;white-space:normal;display:block;max-width:215px;min-width:88px;overflow-wrap:anywhere}
+.tablebox .row{gap:1px;flex-wrap:nowrap}
+.tablebox .quiet{color:var(--deep);font-size:.9rem}
+.warning,.duplicate,.stoplist span{color:#82410b;background:#fff4dc;border-radius:9px}
+.warning{padding:12px 16px;margin:14px 0;border:none;font-size:.91rem;overflow-wrap:anywhere}
+.duplicate{display:block;width:fit-content;font-size:.76rem;padding:2px 6px;margin:2px 0;font-weight:600}
+.stoplist span{background:var(--soft);color:var(--deep);font-weight:600}
+.diagnostic .tablebox tbody th{font-weight:500}
+.diagnostic .tablebox{max-height:52dvh}
+@media(max-width:840px){
+ .catalogHead{display:block}.catalogHead .pagehead{margin-top:22px}
+ .classStats{grid-template-columns:1fr 1fr;gap:10px}.classStats>div{padding:14px}
+ .filters label:first-child{flex-basis:100%}.filters label:nth-child(2){flex:1}
+ .results,.diagnostic{padding:15px}
+}
+@media(max-width:600px){
+ .teacher{margin:22px auto 36px}.teacherNav{height:62px}.teacherNav .wordmark{font-size:1.1rem;gap:6px}.teacherNav .wordmark>svg{width:32px;height:34px}
+ .teacherNav .quiet{font-size:.86rem}
+ .catalogTabs{display:grid;grid-template-columns:repeat(2,1fr)}
+ .catalogTabs button{padding:9px 6px;font-size:.83rem}
+ .intake{padding:27px 15px;gap:14px}
+ .intake .row,.intake .row button,.filters label,.filters button{width:100%}
+ .classStats b{font-size:1.26rem}.classStats span{font-size:.8rem}
+ .classTop .row{gap:6px;flex-wrap:nowrap}.classTop button{padding:9px;font-size:.85rem}
+ .filters select{font-size:.87rem}.submission{padding:11px}
+ .submission .row button{width:100%;font-size:.87rem;padding:10px 6px}
+ .results .tablebox{max-height:none;overflow:visible}
+ .results table,.results tbody,.results tr{display:block}
+ .results thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .results tbody tr{background:#fafafe;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+ .results tbody th,.results tbody td{display:flex;align-items:center;padding:4px 0;gap:7px;border:0;flex-wrap:wrap;white-space:normal}
+ .results tbody th{font-size:1.01rem;line-height:1.3}
+ .results tbody td:nth-child(3):before{content:'Zadaci'}.results tbody td:nth-child(4):before{content:'Bodovi'}.results tbody td:nth-child(5):before{content:'Pomoć'}.results tbody td:nth-child(6):before{content:'Zaključak'}
+ .results small{width:100%;max-width:none;min-width:0}
+ .results tbody td:nth-child(3) small{width:auto}
+ .results .row{width:100%;justify-content:space-between}
+ .results .quiet{background:var(--soft);flex:1}
+}
+
 </style>
 </head>
 <body>
@@ -4722,24 +4809,981 @@ SHA256.prototype._digest = function digest(enc) {
 
 </script>
 <script>
+/* Prvi dvosat. Usporedba dviju putanja u dvjema radnim mapama. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const home='/home/ucenik', radio=home+'/Radio';
+  const draft=radio+'/Nacrt', approved=radio+'/Odobreno', name='/najava.txt';
+  const studio=radio+'/Studio/program.txt', archive=radio+'/Arhiva', show=radio+'/Emisija';
+  const saved=archive+'/nacrt.txt', reading=show+'/za_citanje.txt';
+  const early='Susret s književnicom u 10 sati.\n', current='Susret s književnicom u 11 sati.\n';
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[].concat(solution),check});
+  const file=(s,path,text)=>s.fs[path]?.type==='file'&&s.fs[path].text===text&&A.can(s,path,4,'ucenik');
+  const originals=s=>file(s,draft+name,early)&&file(s,approved+name,current);
+  const untouched=s=>originals(s)&&file(s,studio,early);
+  const preserved=s=>originals(s)&&file(s,saved,early);
+  const ready=s=>file(s,reading,current)&&!s.fs[show+name];
+  const published=s=>ready(s)&&file(s,studio,current);
+  const ok=(r,cmd)=>r.code===0&&r.cmd===cmd&&r.user==='ucenik'&&!r.redirect&&r.pipeline.length===1;
+  const read=(s,r,dir,absolute)=>{
+    if(!untouched(s)||!ok(r,'cat')||s.cwd!==dir||r.args.length!==1)return false;
+    const arg=r.args[0];
+    if(absolute)return arg.startsWith('/')&&A.path(s,arg)===approved+name&&r.out===current;
+    return /^(\.\/)*najava\.txt$/.test(arg)&&r.out===(dir===draft?early:current);
+  };
+  // Mapa kao odredište zadržava naziv izvorne datoteke.
+  const transfer=(s,r,cmd,src,dst)=>{
+    if(!ok(r,cmd))return false;
+    const paths=r.args.filter(arg=>!arg.startsWith('-'));
+    if(paths.length!==2||A.path(s,paths[0])!==src)return false;
+    const dest=A.path(s,paths[1]);
+    return (s.fs[dest]?.type==='dir'?dest+'/'+A.base(src):dest)===dst;
+  };
+
+  A.workshops.push({
+    id:'W7',subject:'OS',ref:'Terminal',title:'Koja najava ide u eter?',view:'files',
+    intro:'Školski radio ima dvije najave istog imena. Provjeri sat susreta s književnicom, sačuvaj nacrt i pripremi odobreni tekst za voditelja.',
+    prerequisites:['L01','L02','L03','L04','L05'],
+    setup(s){
+      for(const path of [radio,draft,approved,radio+'/Studio'])A.put(s,path);
+      A.put(s,draft+name,early);
+      A.put(s,approved+name,current);
+      A.put(s,studio,early);
+    },
+    phases:[
+      {
+        title:'Priprema · gdje radim?',minutes:15,
+        theory:'U terminal upiši jednu naredbu iza znaka `$` i pritisni Enter. Znak `$` ne prepisuj. Direktorij je mapa. Radna mapa je ona u kojoj se trenutačno nalaziš. `pwd` ispisuje njezinu punu putanju, a `ls` popisuje što se u njoj nalazi.\nZa ulazak u mapu napiši `cd`, razmak i naziv mape. Velika i mala slova su važna. `cd ..` vraća te u nadređenu mapu, a `cd ~` u osobnu mapu. Naredba `cat` i naziv datoteke prikazuju njezin tekst.',
+        example:['pwd','ls','cd Dokumenti','pwd','cd ~','cat pozdrav.txt'],
+        explain:'Nakon `cd Dokumenti` nema poruke. Promjenu vidiš u sljedećem ispisu naredbe `pwd`. Nakon povratka u osobnu mapu možeš pročitati pozdrav. Punom putanjom `/home/ucenik/pozdrav.txt` možeš navesti i sve mape koje vode do datoteke.',
+        tasks:[
+          task('Ispiši putanju svoje osobne mape. U njoj počinješ rad.',
+            'Upiši `pwd` malim slovima. Ako si već otišao u drugu mapu, najprije se vrati naredbom `cd ~`.',
+            'pwd',(s,r)=>ok(r,'pwd')&&s.cwd===home&&r.out===home+'\n'&&untouched(s)),
+          task('Uđi u mapu `Radio` i prikaži njezin sadržaj. Pronađi mape `Nacrt`, `Odobreno` i `Studio`.',
+            'S `cd Radio` uđi u mapu pa naredbom `ls` prikaži sadržaj. U mapi Nacrt i mapi Odobreno nalazi se po jedna datoteka najava.txt.',
+            ['cd Radio','ls'],(s,r)=>ok(r,'ls')&&s.cwd===radio&&untouched(s)&&
+              r.args.filter(arg=>!arg.startsWith('-')).every(arg=>A.path(s,arg)===radio)&&
+              ['Nacrt','Odobreno','Studio'].every(dir=>r.out.split('\n').some(line=>line===dir||line.endsWith(' '+dir))))
+        ]
+      },
+      {
+        title:'Pokus A · u mapi Nacrt',minutes:15,
+        theory:'Putanja je zapis mjesta datoteke ili mape. Kosa crta `/` razdvaja imena mapa. Relativnu putanju čitaš od radne mape. Najkraći je primjer sam naziv datoteke. Apsolutna putanja počinje od korijena `/`. Na primjer, `/home/ucenik/pozdrav.txt` vodi do pozdrava iz tvoje osobne mape.',
+        example:['cd Nacrt','pwd','ls','cat /home/ucenik/pozdrav.txt','pwd'],
+        explain:'Pozdrav je izvan mape Nacrt. Ispis naredbe `pwd` prije i poslije čitanja potvrđuje da `cat` ne mijenja radnu mapu.',
+        tasks:[
+          task('Iz mape `Radio` uđi u `Nacrt`. Pročitaj `najava.txt` pomoću samog naziva. Zapamti sat susreta.',
+            'Nakon ulaska u Nacrt upiši `cat`, razmak i ime datoteke. Ako se izgubiš, `cd ~/Radio/Nacrt` vodi do radne mape za pokus A.',
+            ['cd Nacrt','cat najava.txt'],(s,r)=>read(s,r,draft,false)),
+          task('Ostani u mapi `Nacrt` i pročitaj istoimenu najavu iz mape `Odobreno` apsolutnom putanjom od `/`.',
+            'Iza `cat` navedi redom /home/ucenik, mapu Radio, mapu Odobreno i naziv datoteke. Poveži dijelove kosim crtama.',
+            'cat /home/ucenik/Radio/Odobreno/najava.txt',(s,r)=>read(s,r,draft,true))
+        ]
+      },
+      {
+        title:'Pokus B · u mapi Odobreno',minutes:15,
+        theory:'Promijeni samo radnu mapu. Iz `Nacrt` se s `..` vraćaš u `Radio`, pa `../Odobreno` vodi u susjednu mapu. Ponovi obje naredbe za čitanje iz pokusa A. Tipkom ↑ možeš pronaći prethodnu naredbu.',
+        example:['pwd','ls ..','cd ../Odobreno','pwd','ls'],
+        explain:'U obje mape vidiš naziv najava.txt. Za usporedbu trebaš pročitati i sadržaj. Zabilježi uz koju se od dvije naredbe promijenio ispis.',
+        tasks:[
+          task('Prijeđi u mapu `Odobreno`. Kao u pokusu A, pročitaj `najava.txt` pomoću samog naziva.',
+            'Upotrijebi `cd ../Odobreno` i provjeri radnu mapu s `pwd`. Ponovi prvo čitanje.',
+            ['cd ../Odobreno','cat najava.txt'],(s,r)=>read(s,r,approved,false)),
+          task('Ostani u mapi `Odobreno`. Ponovi čitanje iz pokusa A apsolutnom putanjom do odobrene najave.',
+            'Ponovi naredbu `cat` s punom putanjom koja počinje znakom `/`. Usporedi sat s drugim ispisom iz pokusa A.',
+            'cat /home/ucenik/Radio/Odobreno/najava.txt',(s,r)=>read(s,r,approved,true))
+        ]
+      },
+      {
+        title:'Samostalna primjena · priprema emisije',minutes:25,
+        theory:'Naredba `mkdir` stvara mapu. Uz opciju `-p` možeš navesti i mapu koja već postoji. Razmakom odvoji više naziva. `cp izvor odredište` stvara kopiju i ostavlja izvornik. Ako je odredište mapa, kopija zadržava staro ime. Ako navedeš i novi naziv datoteke, kopija dobiva taj naziv.\nNaredbom `mv staro novo` mijenjaš naziv datoteke ili je premještaš. Prije izvođenja provjeri putanje jer `cp` i `mv` mogu zamijeniti postojeću datoteku.',
+        example:['cd ..','mkdir Proba','cp Nacrt/najava.txt Proba/','ls Proba','mv Proba/najava.txt Proba/test.txt','ls Proba','ls Nacrt'],
+        explain:'U mapi Proba sad je test.txt. Izvorna najava u mapi Nacrt ostala je na mjestu. Primjer se izvodi zasebno pa u svojem terminalu kreni iz mape Odobreno.',
+        tasks:[
+          task('Vrati se u `Radio`. U njoj stvori dvije mape, `Arhiva` i `Emisija`. Za sljedeće zadatke ostani u mapi `Radio`.',
+            'Iz mape Odobreno vrati se naredbom `cd ..`. Sada pomoću `mkdir -p` navedi dvije mape odvojene razmakom.',
+            ['cd ..','mkdir -p Arhiva Emisija'],(s,r)=>ok(r,'mkdir')&&s.cwd===radio&&untouched(s)&&
+              [archive,show].every(dir=>s.fs[dir]?.type==='dir'&&A.can(s,dir,7,'ucenik'))&&
+              r.args.some(arg=>[archive,show].includes(A.path(s,arg)))),
+          task('Kopiraj najavu iz mape `Nacrt` u `Arhiva` pod imenom `nacrt.txt`. Sačuvaj oba izvornika.',
+            'Iza `cp` navedi najprije putanju do izvornika, potom putanju kopije s novim imenom.',
+            'cp Nacrt/najava.txt Arhiva/nacrt.txt',(s,r)=>transfer(s,r,'cp',draft+name,saved)&&untouched(s)&&preserved(s)),
+          task('Kopiraj odobrenu najavu u `Emisija` pod istim imenom `najava.txt`.',
+            'Zadaj datoteku iz mape Odobreno kao izvor. Kao odredište navedi postojeću mapu `Emisija/`.',
+            'cp Odobreno/najava.txt Emisija/',(s,r)=>transfer(s,r,'cp',approved+name,show+name)&&untouched(s)&&preserved(s)&&file(s,show+name,current)),
+          task('Preimenuj kopiju u mapi `Emisija` iz `najava.txt` u `za_citanje.txt`. Zadrži arhivu i izvornike.',
+            'Naredbi `mv` navedi dvije putanje. Obje počinju s `Emisija/`.',
+            'mv Emisija/najava.txt Emisija/za_citanje.txt',(s,r)=>transfer(s,r,'mv',show+name,reading)&&untouched(s)&&preserved(s)&&ready(s))
+        ]
+      },
+      {
+        title:'Dijagnostika · što čita voditelj?',minutes:20,
+        theory:'Voditelj čita `Studio/program.txt`. Naredbi `cat` možeš dati dvije putanje odvojene razmakom. Sadržaji se ispisuju redom kojim si naveo putanje. Provjeri vrijeme susreta u oba retka. Ako zamijeniš izvor i odredište pri kopiranju, možeš izgubiti ispravnu verziju.',
+        example:['cd ~/Radio','pwd','ls Studio','ls Emisija','cat Nacrt/najava.txt Odobreno/najava.txt'],
+        explain:'Prvi redak dolazi iz nacrta, drugi iz odobrenog teksta. Sada isti postupak primijeni na datoteke voditelja i redakcije.',
+        tasks:[
+          task('Jednom naredbom pročitaj prvo `Studio/program.txt`, zatim `Emisija/za_citanje.txt`. Koji je termin ostao u studiju?',
+            'Iz mape Radio navedi obje datoteke iza `cat`. Redak iz studija mora biti prvi.',
+            'cat Studio/program.txt Emisija/za_citanje.txt',(s,r)=>ok(r,'cat')&&r.args.length===2&&A.path(s,r.args[0])===studio&&
+              A.path(s,r.args[1])===reading&&r.out===early+current&&untouched(s)&&preserved(s)&&ready(s)),
+          task('Kopiraj `Emisija/za_citanje.txt` preko zastarjelog teksta `Studio/program.txt`. Zadrži kopiju u mapi Emisija i oba izvornika.',
+            'Nakon `cp` prvo navedi točan tekst, a zatim datoteku voditelja. Poslije kopiranja sadržaj možeš provjeriti i naredbom `cat Studio/program.txt`.',
+            'cp Emisija/za_citanje.txt Studio/program.txt',(s,r)=>transfer(s,r,'cp',reading,studio)&&preserved(s)&&published(s))
+        ]
+      }
+    ],
+    predict:{
+      q:'U mapama Nacrt i Odobreno nalaze se različiti tekstovi pod imenom najava.txt. Što će se promijeniti kad iz mape Nacrt prijeđeš u Odobreno i ponoviš naredbe `cat najava.txt` i `cat /home/ucenik/Radio/Odobreno/najava.txt`?',
+      options:['Promijenit će se samo ispis pri čitanju po imenu.','Promijenit će se samo ispis pri čitanju punom putanjom.','Promijenit će se oba ispisa.'],
+      answer:0,why:'Samo ime najava.txt vodi do datoteke u radnoj mapi. Zato se termin promijenio s 10 na 11 sati. Punom putanjom u oba si pokusa došao do odobrene najave u 11 sati.'
+    },
+    finish:{
+      q:'Radiš u mapi `/home/ucenik/Novine/Tisak`. Kako ćeš datoteku `/home/ucenik/Novine/Tekst/clanak.txt` kopirati u radnu mapu pod imenom `naslovnica.txt` i sačuvati izvornik?',
+      options:['`mv ../Tekst/clanak.txt naslovnica.txt`','`cp Tekst/clanak.txt naslovnica.txt`','`cp ../Tekst/clanak.txt naslovnica.txt`'],
+      answer:2,why:'Dio putanje `..` vodi jednu razinu prema gore, do mape Novine. Odatle putanja vodi u Tekst. Naredba `cp` ostavlja izvornik i daje kopiji ime naslovnica.txt u radnoj mapi Tisak.'
+    },
+    verify:[
+      {label:'Obje izvorne najave su sačuvane, a Arhiva/nacrt.txt sadrži termin u 10 sati.',check:preserved},
+      {label:'Emisija/za_citanje.txt i Studio/program.txt sadrže termin u 11 sati. Staro ime Emisija/najava.txt uklonjeno je preimenovanjem.',check:published}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Dvosat OS-a • dva nastavna servisa zvjezdarnice i obrada snimki. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[].concat(solution),check});
+  const unit=(s,key,active,enabled)=>s.services[key]?.active===active && s.services[key].enabled===enabled;
+  const untouched=s=>unit(s,'cron',true,true) && unit(s,'ssh',false,false) && unit(s,'smbd',false,false) &&
+    (!s.services.apache2 || unit(s,'apache2',false,false));
+  const jobs=(s,ni)=>s.processes.some(p=>p.pid===421 && p.user==='ucenik' && p.name==='render' && p.ni===ni) &&
+    s.processes.some(p=>p.pid===425 && p.user==='ucenik' && p.name==='indeks' && p.ni===5);
+  const stage=(s,enabled,ni=0,capturing=true)=>untouched(s) && jobs(s,ni) &&
+    unit(s,'snimanje',capturing,enabled) && unit(s,'prijenos',false,true);
+  const ready=s=>untouched(s) && unit(s,'snimanje',true,true) && unit(s,'prijenos',true,true);
+
+  // Check the command and its result. Both "disabled" and "inactive" are expected observations.
+  const call=(r,op,name)=>r.cmd==='systemctl' && r.args.filter(v=>v!=='--no-pager' && v!=='--type=service')
+    .map(v=>v.replace(/\.service$/,'')).join(' ')===op+' '+name;
+  const enabled=(r,value)=>call(r,'is-enabled','snimanje') && r.code===(value?0:1) &&
+    r.out===(value?'enabled\n':'disabled\n');
+  const active=r=>call(r,'is-active','snimanje') && r.code===0 && r.out==='active\n';
+  const status=(r,name,running)=>call(r,'status',name) && r.code===(running?0:3) &&
+    r.out.includes(name+'.service\n') && r.out.includes('Loaded: loaded (enabled)') &&
+    r.out.includes(running?'Active: active (running)':'Active: inactive (dead)');
+  const memory=(s,r)=>r.cmd==='free' && r.code===0 && r.args[0]==='-m' && r.out===A.commands.free({s,args:['-m']});
+  const processes=(r,all)=>{
+    if(r.cmd!=='ps'||r.code!==0)return false;
+    const [header,...rows]=r.out.trimEnd().split('\n');
+    const labels=header.split('\t');
+    const fields=(all?['PID','USER','NI','RSS','COMM']:['PID','NI','RSS','COMM']);
+    if(!fields.every(key=>labels.includes(key)))return false;
+    return all?['systemd','cron','snimanje','render','indeks'].every(name=>
+      rows.some(row=>row.split('\t')[labels.indexOf('COMM')]===name)):
+      rows.length===1 && rows[0].split('\t')[labels.indexOf('COMM')]==='render';
+  };
+  const runningList=r=>r.cmd==='systemctl' && r.code===0 &&
+    r.args.filter(a=>!['--type=service','--no-pager','--state=running'].includes(a)).join(' ')==='list-units' &&
+    r.out.includes('snimanje.service loaded active running') && r.out.includes('cron.service loaded active running') &&
+    !r.out.includes('prijenos.service');
+  const checkEnable='systemctl is-enabled snimanje',checkActive='systemctl is-active snimanje';
+
+  A.workshops.push({
+    id:'W8',subject:'OS',ref:'Procesi i servisi',title:'Zašto prijenos snimki čeka?',
+    intro:'Školska zvjezdarnica obrađuje fotografije neba. Pripremi automatsko pokretanje snimanja, smanji prioritet obrade i istraži zašto prijenos snimki čeka. Sačuvaj ostale procese i servise.',
+    prerequisites:['OS03','OS04','OS05'],view:'system',
+    setup(s){
+      s.services.snimanje={active:true,enabled:false,pid:318};
+      s.services.prijenos={active:false,enabled:true,pid:319};
+    },
+    phases:[
+      {
+        title:'Priprema · računalo zvjezdarnice',minutes:15,
+        theory:'Proces je pokrenuti primjerak programa. Naredba `ps -e` obuhvaća procese svih korisnika. Opcija `-o pid,user,ni,rss,comm` bira broj procesa, vlasnika, vrijednost nice za raspoređivanje procesorskog vremena, zauzeće radne memorije u KiB i ime programa. Broj procesa zovemo PID.\nNaredba `free -m` u MiB prikazuje radnu memoriju (RAM) i prostor na disku za privremeni smještaj memorijskih stranica (swap). Jedan MiB ima 1024 KiB. U retku `Mem` stupac `available` procjenjuje koliko se još RAM-a može dati programima. Stupac `free` prikazuje trenutačno slobodan RAM.',
+        example:['ps -p 412 -o pid,user,ni,rss,comm','free -h'],
+        explain:'Opcija `-p 412` odabire samo ljusku Bash. Njezinih 12 288 KiB iz stupca RSS odgovara 12 MiB. Za usporedbu tijekom vježbe koristi `free -m` jer `-h` zaokružuje velike količine.',
+        tasks:[
+          task('Prikaži sve procese sa stupcima PID, USER, NI, RSS i COMM. Pronađi PID programa `render` koji obrađuje slike. Usporedi njegov RSS s onim procesa `snimanje`.',
+            'Uz `ps` odaberi sve korisnike i popis stupaca odvojen zarezima.',
+            'ps -e -o pid,user,ni,rss,comm',(s,r)=>stage(s,false) && processes(r,true)),
+          task('Prikaži RAM i swap u MiB. Zabilježi vrijednost `available` na retku `Mem`. Trebat će ti nakon promjene prioriteta.',
+            'Iza `free` dodaj opciju za MiB. Stanje računala zasad ostavi nepromijenjeno.',
+            'free -m',(s,r)=>stage(s,false) && memory(s,r))
+        ]
+      },
+      {
+        title:'Pokus A · ručno pokrenuto snimanje',minutes:15,
+        theory:'Servis obavlja posao u pozadini. Na ovom simuliranom Ubuntuu njime upravlja systemd. Servisi `snimanje` i `prijenos` pripremljeni su samo za ovu vježbu. Prvi prikuplja slike, drugi je zadužen za njihov prijenos. Simulator prikazuje njihova stanja bez stvarnog rada s kamerom ili mrežom.\nUpit `systemctl is-enabled IME` ispituje postavku automatskog pokretanja. Za ovdašnje servise `enabled` znači uključeno, `disabled` isključeno. Upit `systemctl is-active IME` ispituje trenutačni rad. Odgovor `active` znači da servis radi.',
+        example:['systemctl is-enabled cron','systemctl is-active cron'],
+        explain:'Servis `cron` ima uključeno automatsko pokretanje i trenutačno radi. Pri provjeri isključenog automatskog pokretanja očekuj status naredbe 1 i riječ `disabled`. To je koristan rezultat provjere.',
+        tasks:[
+          task('Za `snimanje` samostalnim upitom `is-enabled` utvrdi postavku automatskog pokretanja. Zasad ništa ne mijenjaj.',
+            'Upotrijebi prvi upit iz primjera s imenom servisa za snimanje.',
+            checkEnable,(s,r)=>stage(s,false) && enabled(r,false)),
+          task('Za isti servis provjeri `is-active`. Usporedi odgovor s procesom koji si pronašao na početku.',
+            'Provjeri trenutačni rad bez pokretanja ili zaustavljanja servisa.',
+            checkActive,(s,r)=>stage(s,false) && active(r))
+        ]
+      },
+      {
+        title:'Pokus B · automatsko pokretanje',minutes:15,
+        theory:'Naredba `sudo systemctl enable IME` uključuje automatsko pokretanje servisa pri podizanju ovog sustava. `sudo` poziva jednu naredbu s administratorskim ovlastima. U ovom pokusu promijeni samo tu postavku. Računalo ostaje uključeno.',
+        example:['systemctl status snimanje'],
+        explain:'Zajednički pregled `status` prikazuje postavku u retku `Loaded` i sadašnje stanje u retku `Active`. Usporedit ćeš ista dva kratka upita kao u pokusu A.',
+        tasks:[
+          task('Uključi automatsko pokretanje servisa `snimanje` pa ponovi provjeru `is-enabled`. Ostale servise i procese ostavi kako jesu.',
+            'Za promjenu koristi `enable` uz `sudo`. Zatim provjeri novu postavku zasebnim upitom.',
+            ['sudo systemctl enable snimanje',checkEnable],(s,r)=>stage(s,true) && enabled(r,true)),
+          task('Ponovi `is-active` za `snimanje`. Koji se od dva odgovora promijenio između A i B?',
+            'Upotrijebi isti upit za trenutačni rad kao u pokusu A.',
+            checkActive,(s,r)=>stage(s,true) && active(r))
+        ]
+      },
+      {
+        title:'Samostalna primjena · obrada i stanka',minutes:25,
+        theory:'Pri natjecanju za procesor veća vrijednost nice obično znači manji udio procesorskog vremena. Naredba `renice -n VRIJEDNOST -p PID` postavlja novu vrijednost. Prije zahvata provjeri PID i vlasnika. U simulatoru promjena nice sama po sebi ostavlja zauzeće memorije istim.\nZa vrijeme stanke trenutačni rad servisa mijenjaš naredbama `sudo systemctl stop IME` i `sudo systemctl start IME`. Upit `systemctl list-units --type=service` u modelu prikazuje pokrenute servise.',
+        example:['ps -p 425 -o pid,ni,rss,comm','systemctl list-units --type=service'],
+        explain:'Ostavi vrijednost NI procesa `indeks` na 5. Na popisu servisa potraži `cron` i `snimanje`. Za servis koji nedostaje zatraži pojedinačni pregled prije izmjene.',
+        tasks:[
+          task('Nastavi obradu slika uz manji prioritet. Postavi NI procesa `render` na 12. Zasebno prikaži njegov PID, NI, RSS i COMM. Očuvaj proces `indeks`.',
+            'Pronađi broj procesa u pripremi. Tu vrijednost upotrijebi uz `-p` i kod promjene i kod provjere.',
+            ['renice -n 12 -p 421','ps -p 421 -o pid,ni,rss,comm'],(s,r)=>stage(s,true,12) && processes(r,false)),
+          task('Ponovi mjerenje RAM-a u MiB prije stanke u snimanju. Usporedi `available` s početnim ispisom. Je li promjena NI oslobodila memoriju?',
+            'Upotrijebi istu naredbu kao u drugom zadatku. Usporedi i RSS obrade prije i poslije promjene prioriteta.',
+            'free -m',(s,r)=>stage(s,true,12) && memory(s,r)),
+          task('Na početku stanke zaustavi samo `snimanje`. Prikaži njegov `status` i provjeri da je automatsko pokretanje ostalo uključeno.',
+            'Upotrijebi `stop`. Za zaustavljeni servis očekuj `inactive (dead)` i izlazni status 3 pri provjeri.',
+            ['sudo systemctl stop snimanje','systemctl status snimanje'],(s,r)=>stage(s,true,12,false) && status(r,'snimanje',false)),
+          task('Stanka je završila. Ponovno pokreni `snimanje` pa prikaži popis aktivnih servisa naredbom `systemctl list-units`. Uoči koji servis zvjezdarnice nedostaje.',
+            'Nakon `start` prikaži jedinice vrste `service`. Pričekaj s promjenama na servisu za prijenos.',
+            ['sudo systemctl start snimanje','systemctl list-units --type=service'],(s,r)=>stage(s,true,12) && runningList(r))
+        ]
+      },
+      {
+        title:'Dijagnostika · prijenos snimki',minutes:20,
+        theory:'Servis može imati uključeno automatsko pokretanje i sada biti zaustavljen. Upit `systemctl status IME` razlikuje zaustavljeni servis od nepoznatog imena. Za postojeći zaustavljeni servis u simulaciji dobivaš retke `Loaded` i `Active` te izlazni status 3. Iz samog stanja ne možeš zaključiti tko ga je zaustavio.\nRadnja `disable` isključuje automatsko pokretanje. Uz `--now` ujedno zaustavlja servis. Za nastavak prijenosa sačuvaj postojeću postavku pokretanja.',
+        example:['systemctl status snimanje'],
+        explain:'Za snimanje vidiš `enabled` i `active (running)`. Iste dvije informacije traži za prijenos. U ovoj vježbi uspjeh se odnosi na stanje servisa. Provjera jesu li slike stvarno prenesene tražila bi dodatne dokaze.',
+        tasks:[
+          task('Ispitaj `prijenos` jednim upitom `status` prije promjene. Koji redak objašnjava zašto trenutačno nema prijenosa?',
+            'Usporedi retke `Loaded` i `Active`. Provjeri točan naziv servisa.',
+            'systemctl status prijenos',(s,r)=>stage(s,true,12) && status(r,'prijenos',false)),
+          task('Pokreni `prijenos` odmah, uz zadržavanje automatskog pokretanja. Zajedničkim upitom `status` potvrdi obje postavke za prijenos. Zadrži snimanje, obradu uz NI 12 i ostale servise.',
+            'Upotrijebi `start` pa zatraži `status` za isti servis. Očekuješ `active (running)` i `enabled`.',
+            ['sudo systemctl start prijenos','systemctl status prijenos'],(s,r)=>ready(s) && jobs(s,12) && status(r,'prijenos',true))
+        ]
+      }
+    ],
+    predict:{
+      q:'Snimanje je pokrenuto ručno, a automatsko pokretanje je isključeno. U B uključuješ samo automatsko pokretanje. Koje odgovore očekuješ za taj servis?',
+      options:['Snimanje radi u oba pokusa. Samo je u B uključeno automatsko pokretanje.','Snimanje će raditi tek u B.','U B će snimanje biti zaustavljeno do sljedećeg podizanja sustava.'],
+      answer:0,why:'Odgovor na `is-enabled` promijenio se iz `disabled` u `enabled`. Upit `is-active` oba puta daje `active`. Snimanje je već radilo prije promjene postavke.'
+    },
+    finish:{
+      q:'Školski servis za ispis sada radi i ima uključeno automatsko pokretanje. Treba ga zaustaviti do kraja održavanja i sačuvati tu postavku. Kojom radnjom dobivaš traženo stanje?',
+      options:['`disable` bez opcije `--now`','`stop`','`enable`'],
+      answer:1,why:'Radnja `stop` zaustavlja servis i čuva postojeću postavku pokretanja. Radnja `disable` sama isključuje automatsko pokretanje, a servis koji radi ostaje aktivan.'
+    },
+    verify:[
+      {label:'Snimanje i prijenos rade uz automatsko pokretanje. Cron ostaje aktivan i omogućen, a ostali servisi isključeni.',check:ready},
+      {label:'Obrada render traje uz NI 12. Proces indeks zadržava NI 5.',check:s=>jobs(s,12)}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Redakcija školskih novina · usporedba prava nad sadržajem i imenom. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[].concat(solution),check});
+  const office='/srv/novine', sample=office+'/proba.txt', moved=office+'/oglas.txt';
+  const issue='/srv/izdanje', cover=issue+'/broj.txt', lead=issue+'/uvod.txt', extra=issue+'/nova.txt';
+  const draft='Probni oglas.\n', title='Školske novine, broj 4.\n', text='U petak otvaramo izložbu.\n';
+  const file=(s,path,group,body)=>{
+    const node=s.fs[path];
+    return node?.type==='file' && node.owner==='ana' && node.group===group &&
+      node.mode===0o640 && !Object.keys(node.acl).length && node.text===body;
+  };
+  const directory=(s,path,group,mode)=>{
+    const node=s.fs[path];
+    return node?.type==='dir' && node.owner==='ana' && node.group===group &&
+      node.mode===mode && !Object.keys(node.acl).length && A.can(s,path,7,'ana');
+  };
+  const onlyMembers=(s,group,names)=>names.every(name=>s.users[name]?.groups.includes(group)) &&
+    Object.keys(s.users).every(name=>!s.users[name].groups.includes(group)||names.includes(name));
+  const editorial=(s,mode=0o750,path=sample)=>directory(s,office,'projekt',mode) &&
+    onlyMembers(s,'projekt',['ana','marko']) && !s.users.marko.groups.includes('sudo') &&
+    file(s,path,'projekt',draft) && !s.fs[path===sample?moved:sample] &&
+    A.can(s,path,4,'marko') && !A.can(s,path,2,'marko') && !A.can(s,'/srv',2,'marko');
+  const account=s=>s.users.nina?.groups.length===1 && onlyMembers(s,'nina',['nina']) &&
+    s.users.nina.home==='/home/nina' && s.fs['/home/nina']?.type==='dir' &&
+    s.fs['/home/nina'].owner==='nina' && A.can(s,'/home/nina',7,'nina') &&
+    !A.can(s,'/srv',2,'nina') && !A.can(s,office,1,'nina');
+  const opened=s=>account(s) && directory(s,issue,'nina',0o750) && A.can(s,issue,5,'nina') &&
+    !A.can(s,issue,2,'nina') && !s.fs[extra];
+  const first=s=>opened(s) && file(s,cover,'nina',title) && A.can(s,cover,4,'nina') && !A.can(s,cover,2,'nina');
+  const second=s=>first(s) && file(s,lead,'nina',text) && A.can(s,lead,4,'nina') && !A.can(s,lead,2,'nina');
+  const pathIs=(s,arg,path)=>!!arg && A.path(s,arg)===path;
+  const action=(r,user,cmd,code=0)=>r.cmd===cmd && r.user===user && r.code===code;
+  const single=(s,r,path)=>r.args.length===1 && pathIs(s,r.args[0],path);
+  const identity=(s,r,name)=>action(r,name,'id') && r.out.startsWith('uid='+s.users[name].uid+'('+name+') ') && r.out.includes(' groups=');
+  const listing=(s,r,path)=>r.args.some(a=>pathIs(s,a,path)) &&
+    r.out.split('\n').some(row=>row.startsWith(A.mode(s.fs[path])+' 1 ana projekt ') && pathIs(s,row.split(' ').at(-1),path));
+  const noWrite=(s,r)=>action(r,'marko','test',1) && r.args.length===2 &&
+    r.args[0]==='-w' && pathIs(s,r.args[1],sample) && r.out==='';
+  const rename=(s,r,code)=>action(r,'marko','mv',code) && r.args.length===2 &&
+    pathIs(s,r.args[0],sample) && pathIs(s,r.args[1],moved);
+  const refused=(r,path)=>r.out.startsWith(path+': Permission denied') && !/[<>]/.test(r.line);
+  const writeTest='sudo -u marko test -w '+sample;
+  const changeName='sudo -u marko mv '+sample+' '+moved;
+  const readLead='sudo -u nina cat '+lead;
+
+  A.workshops.push({
+    id:'W9',subject:'SIS',ref:'Ovlasti računa',title:'Tko smije preimenovati članak?',
+    intro:'Ana uređuje školske novine. Marko smije čitati probni oglas. Provjeri može li mu promijeniti ime, a zatim lektorici Nini omogući samo čitanje novog izdanja.',
+    prerequisites:['SIS01','SIS02','SIS03'],view:'files',
+    setup(s){
+      A.put(s,office,null,0o770,'ana','projekt');
+      A.put(s,sample,draft,0o640,'ana','projekt');
+      A.put(s,issue,null,0o700,'ana','ana');
+      A.put(s,cover,title,0o640,'ana','ana');
+      A.put(s,lead,text,0o640,'ana','ana');
+    },
+    phases:[
+      {
+        title:'Priprema · čiji pristup ispitujemo?',minutes:15,
+        theory:'Početni je račun `ucenik`. Naredbom `whoami` provjeri kako se zove račun koji izvodi naredbu. U ovom simulatoru `sudo -u IME NAREDBA` pokreće jednu naredbu s ovlastima odabranog računa. Naredba `id` prikazuje broj i ime korisnika te njegove grupe.\nNaredbom `ls -ld PUTANJA` vidiš pojedinosti o samoj stavci. Nakon prvog znaka pročitaj tri trojke dozvola, redom za vlasnika, grupu i ostale. Slova `r` i `w` označuju čitanje i pisanje, a `-` označuje izostanak prava. Na direktoriju `r` omogućuje popis imena, `x` prolazak, a `w` uz `x` promjenu popisa imena.',
+        example:['whoami','sudo -u ana id','sudo -u ana ls -ld /srv/novine'],
+        explain:'Vlasnica je Ana. Druga trojka u ispisu odnosi se na grupu projekt. Utvrdi pripada li Marko toj grupi.',
+        tasks:[
+          task('Pokreni `id` kao `marko`. U ispisu pronađi njegov UID i grupu `projekt`.',
+            'Nakon sudo -u navedi ime računa pa naredbu id bez argumenata.',
+            'sudo -u marko id',(s,r)=>identity(s,r,'marko') && r.out.includes('(projekt)') && editorial(s,0o770)),
+          task('Kao Marko prikaži u jednoj naredbi `ls` detalje direktorija `/srv/novine` i datoteke `/srv/novine/proba.txt`. Usporedi njihove grupne dozvole.',
+            'Nakon ls -ld navedi obje putanje odvojene razmakom. Opcija d prikazuje sam direktorij.',
+            'sudo -u marko ls -ld '+office+' '+sample,(s,r)=>action(r,'marko','ls') && editorial(s,0o770) &&
+              listing(s,r,office) && listing(s,r,sample))
+        ]
+      },
+      {
+        title:'Pokus A · direktorij s grupnim pisanjem',minutes:15,
+        theory:'Naredba `cat PUTANJA` prikazuje sadržaj datoteke. Naredba `test -w PUTANJA` provjerava pravo pisanja bez izmjene sadržaja. Nema ispisa. Pročitaj izlazni status `$?` iznad terminala. Vrijednost 0 znači da je uvjet ispunjen, a 1 da nije.\nNaredba `mv STARO NOVO` mijenja ime datoteke unutar istog direktorija ako su oba imena u njemu i novo ime ne postoji. Radi samo s probnim oglasom. Uspješna naredba obično ne ispisuje ništa.',
+        example:['sudo -u marko cat /srv/novine/proba.txt','sudo -u marko ls -l /srv/novine'],
+        explain:'Oglas je čitljiv. Uoči tko je vlasnik datoteke i provjeri da ime oglas.txt još nije zauzeto.',
+        tasks:[
+          task('Kao Marko naredbom `test` provjeri pravo pisanja u `/srv/novine/proba.txt`. Zabilježi status.',
+            'Provjeri samu datoteku opcijom -w. Status 1 ovdje je valjan rezultat.',
+            writeTest,(s,r)=>editorial(s,0o770) && noWrite(s,r)),
+          task('Kao Marko pokušaj preimenovati `/srv/novine/proba.txt` u `/srv/novine/oglas.txt`. Usporedi status s prethodnim.',
+            'Upotrijebi mv i pune putanje pod računom marko. Prava ostavi nepromijenjena.',
+            changeName,(s,r)=>rename(s,r,0) && editorial(s,0o770,moved))
+        ]
+      },
+      {
+        title:'Pokus B · direktorij bez grupnog pisanja',minutes:15,
+        theory:'Prvo kao vlasnica vrati početno ime. Naredbom `chmod g-w DIREKTORIJ` zatim oduzmi samo pravo pisanja grupi na direktoriju. Zadržavaš pravo na popis i prolazak. U oba pokusa jednaki su datoteka, njezin sadržaj i prava, Markov račun i naredbe kojima ispituješ pristup.',
+        example:['sudo -u ana ls -ld /srv/novine /srv/novine/oglas.txt'],
+        explain:'Usporedi vlasnika, grupu i prava oglasa s početnim ispisom. Za oba zahvata kao Ana koristi prefiks sudo -u ana.',
+        tasks:[
+          task('Kao Ana vrati ime `proba.txt` pa na `/srv/novine` ukloni grupno pisanje. Kao Marko ponovi provjeru pisanja u datoteku iz pokusa A.',
+            'Zamijeni redoslijed putanja u mv. Izvedi chmod g-w samo na direktoriju. Nakon toga vrati se na Markov test -w.',
+            ['sudo -u ana mv '+moved+' '+sample,'sudo -u ana chmod g-w '+office,writeTest],
+            (s,r)=>editorial(s) && noWrite(s,r)),
+          task('Kao Marko ponovno pokušaj preimenovati `/srv/novine/proba.txt` u `/srv/novine/oglas.txt`. Koja je provjera promijenila ishod?',
+            'Ponovi isti mv kao u A. Utvrdi koju putanju spominje poruka Permission denied.',
+            changeName,(s,r)=>editorial(s) && rename(s,r,1) && refused(r,office))
+        ]
+      },
+      {
+        title:'Samostalna primjena · lektorski račun',minutes:25,
+        theory:'Nina treba moći pročitati samo dokumente za lekturu. Načelo najmanjih ovlasti traži da dobije samo prava potrebna za taj posao. `sudo useradd -m -U IME` stvara račun, osobni direktorij i istoimenu grupu. `sudo chgrp GRUPA PUTANJA` mijenja grupu stavke.\nU zapisu prava zbroji `r=4`, `w=2` i `x=1` za svaku trojku. `sudo chmod 750 PUTANJA` na direktoriju daje vlasniku sva prava, grupi popis i prolazak, ostalima ništa. Datoteka s pravima 640 dopušta vlasniku čitanje i pisanje, a grupi čitanje. `touch` s novim imenom pokušava stvoriti praznu datoteku.',
+        example:['sudo -u ana ls -ld /srv/izdanje','sudo -u ana ls -l /srv/izdanje'],
+        explain:'U direktoriju su dva izvorna dokumenta. Ana je vlasnica obiju datoteka. Obje pripadaju grupi ana. Ne mijenjaj tekst ni vlasnicu. Ninu nemoj dodavati u grupe projekt ili sudo.',
+        tasks:[
+          task('Stvori račun `nina` s osobnim direktorijem i vlastitom grupom, bez drugih grupa. Pokreni `id` kao Nina.',
+            'Ime nove grupe neka bude nina. Ako je račun već stvoren, preskoči ponovni useradd.',
+            ['sudo useradd -m -U nina','sudo -u nina id'],(s,r)=>account(s) && identity(s,r,'nina')),
+          task('Direktoriju `/srv/izdanje` dodijeli grupu `nina` i prava 750. Kao Nina prikaži dugi popis sadržaja. Usporedi grupu na dokumentima s grupom direktorija.',
+            'Primijeni chgrp pa chmod na direktoriju. Kao nina zatraži ls -l bez opcije d.',
+            ['sudo chgrp nina '+issue,'sudo chmod 750 '+issue,'sudo -u nina ls -l '+issue],
+            (s,r)=>opened(s) && action(r,'nina','ls') && file(s,cover,'ana',title) && file(s,lead,'ana',text) &&
+              (r.args.some(a=>pathIs(s,a,issue)) || s.cwd===issue && r.args.every(a=>a.startsWith('-'))) &&
+              ['broj.txt','uvod.txt'].every(name=>r.out.split('\n').some(row=>row.startsWith('-rw-r----- 1 ana ana ') && row.endsWith(' '+name)))),
+          task('Promijeni samo grupu na `/srv/izdanje/broj.txt` da Nina može čitati. Kao Nina prikaži taj dokument naredbom `cat`.',
+            'Primijeni chgrp nina na broj.txt. Datoteka već ima prava 640.',
+            ['sudo chgrp nina '+cover,'sudo -u nina cat '+cover],
+            (s,r)=>first(s) && action(r,'nina','cat') && single(s,r,cover) && r.out===title),
+          task('Kao Nina pokušaj stvoriti `/srv/izdanje/nova.txt` naredbom `touch`. Potvrdi da direktorij ostaje zaštićen.',
+            'Neka touch radi kao nina. Ako su prava direktorija 750 i grupa nina, očekuj odbijanje.',
+            'sudo -u nina touch '+extra,(s,r)=>first(s) && action(r,'nina','touch',1) && single(s,r,extra) && refused(r,issue))
+        ]
+      },
+      {
+        title:'Dijagnostika · vidi ime, ne može čitati',minutes:20,
+        theory:'Mogućnost prikaza imena u direktoriju i čitanje teksta provjeravaju se zasebno. Pročitaj redak za svaki dokument. Najprije usporedi prava, a zatim provjeri na koju se grupu odnosi srednja trojka i pripada li joj Nina.',
+        example:['sudo -u nina id','sudo -u nina ls -l /srv/izdanje'],
+        explain:'Obje datoteke imaju prava 640. Usporedi stupac grupe za broj.txt i uvod.txt s grupom iz ispisa id.',
+        tasks:[
+          task('Kao Nina zatraži sadržaj `/srv/izdanje/uvod.txt` s pomoću `cat`. Potvrdi odbijanje čitanja postojećeg dokumenta i utvrdi uzrok.',
+            'Ne mijenjaj direktorij. Usporedi grupe u dugačkom ispisu datoteka.',
+            readLead,(s,r)=>first(s) && file(s,lead,'ana',text) && !A.can(s,lead,4,'nina') &&
+              action(r,'nina','cat',1) && single(s,r,lead) && refused(r,lead)),
+          task('Ispravi samo grupu druge datoteke. Ponovi Nininu provjeru čitanja `/srv/izdanje/uvod.txt`. Sadržaj i dozvole obaju dokumenata moraju ostati isti.',
+            'Dodijeli uvod.txt istoj grupi kao broj.txt pa ponovi cat kao nina.',
+            ['sudo chgrp nina '+lead,readLead],(s,r)=>second(s) && action(r,'nina','cat') && single(s,r,lead) && r.out===text)
+        ]
+      }
+    ],
+    predict:{
+      q:'Marko je u grupi projekt. Oglas grupi dopušta samo čitanje. Direktorij grupi daje rwx u A i r-x u B. Kada će Marko moći preimenovati oglas u istom direktoriju?',
+      options:['Samo u A.','U oba pokusa.','Ni u jednom pokusu.'],answer:0,
+      why:'U oba je pokusa izravno pisanje u oglas odbijeno. U A Marko može preimenovati stavku jer na direktoriju ima i w i x. U B mu na direktoriju nedostaje w.'
+    },
+    finish:{
+      q:'U drugom timu Luka može čitati i pisati u postojeću datoteku. Na njezinu direktoriju ima r-x. Putanja je prohodna i nema dodatnih ograničenja. Što može učiniti?',
+      options:['Preimenovati datoteku bez promjene teksta.','Stvoriti novu datoteku uz postojeću.','Izravno dopisati redak u postojeću datoteku.'],answer:2,
+      why:'Izravno dopisivanje traži pravo pisanja u datoteku i prolazak kroz direktorije na putu. Za preimenovanje ili stvaranje stavke u tom direktoriju Luki nedostaje w.'
+    },
+    verify:[
+      {label:'Ana zadržava probni oglas /srv/novine/proba.txt. Marko ga čita, bez pisanja u oglas ili direktorij.',check:s=>editorial(s)},
+      {label:'Nina ima osobni direktorij i samo grupu nina. Može čitati oba sačuvana dokumenta u /srv/izdanje, bez pisanja i dodavanja stavki.',check:second}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Školski red za ispis. Dnevnik događaja i snimka reda dva su odvojena izvora. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[solution],check});
+  const queue='/srv/red.txt', proof='/home/ucenik/cekanje.log';
+  const status='09:01  P17 CEKA\n09:01  P18 ZAVRSENO\n09:01  P19 ZAVRSENO\n';
+  const captured={journal:[]};
+  for(const [tag,message,priority] of [
+    ['systemd','Pokrenut je školski poslužitelj.',6],
+    ['ispis','P17 [info] Zahtjev je zaprimljen.',6],
+    ['ispis','P18 [info] Zahtjev je zaprimljen.',6],
+    ['ispis','P17 [warning] Odgovor pisača kasni.',4],
+    ['skener','S23 [err] Prekinut je prijenos slike.',3],
+    ['ispis','P18 [err] Prvi pokušaj nije uspio.',3],
+    ['ispis','P18 [info] Ponovljeni ispis je potvrđen.',6],
+    ['ispis','P19 [info] Zahtjev je zaprimljen.',6],
+    ['ispis','P19 [info] Ispis je potvrđen.',6]
+  ])A.logEvent(captured,tag,message,priority);
+  const reference=(...args)=>A.commands.journalctl({s:captured,args});
+  const all=reference('-t','ispis'), alerts=reference('-t','ispis','-p','warning');
+  const job=id=>all.split('\n').filter(line=>line.includes(' '+id+' ')).join('\n')+'\n';
+  const matches=(s,path,data)=>s.fs[path]?.type==='file'&&s.fs[path].text===data&&A.can(s,path,4,'ucenik');
+  const evidence=s=>matches(s,proof,job('P17'))&&matches(s,queue,status);
+  const note='P17 treba provjeriti';
+  const noted=s=>{
+    const last=s.journal.filter(e=>e.tag==='dezurstvo').at(-1);
+    return !!last&&last.priority===4&&last.user==='ucenik'&&last.message===note;
+  };
+
+  // Read the effective filters as well as the actual output. A count from another
+  // file or a manually copied line must not count as a journal query.
+  function query(r,tag,priority,limit,pipe){
+    if(r.code!==0||r.pipeline?.length!==(pipe?2:1))return false;
+    const first=r.pipeline[0];
+    if(first.cmd!=='journalctl'||first.code!==0||pipe&&r.cmd!==pipe)return false;
+    const opts={};
+    for(let i=0;i<first.args.length;i++){
+      const key=first.args[i];
+      if(key==='--no-pager'||key==='-b')continue;
+      if(!['-n','-p','-t'].includes(key)||Object.hasOwn(opts,key))return false;
+      opts[key]=first.args[++i];
+    }
+    const p=opts['-p'];
+    const level=p==='err'?'3':p==='warning'?'4':p;
+    return opts['-t']===tag&&level===priority&&opts['-n']===limit;
+  }
+  const count=(r,priority,data)=>query(r,'ispis',priority,undefined,'wc')&&
+    r.args.length===1&&r.args[0]==='-l'&&r.out===data.trimEnd().split('\n').length+'\n';
+  const select=(r,id)=>query(r,'ispis',undefined,undefined,'grep')&&
+    r.args.at(-1)?.toUpperCase()===id&&r.args.slice(0,-1).every(opt=>/^-[Fi]+$/.test(opt));
+  const byTag='journalctl -t ispis', warnings=byTag+' -p warning';
+  A.workshops.push({
+    id:'W10',subject:'SIS',ref:'Dnevnici',title:'Koja potvrda još čeka ispis?',
+    intro:'U tajništvu su zatražili tri ispisa. Istraži zašto se prijavljena pogreška i stanje reda razlikuju. Sačuvaj dokaze i zabilježi što treba provjeriti.',
+    prerequisites:['L07','L08','SIS10'],view:'files',
+    setup(s){
+      s.journal=captured.journal.map(e=>({...e}));
+      A.put(s,queue,status,0o444,'root','root');
+    },
+    phases:[
+      {
+        title:'Priprema · čitanje zapisa',minutes:15,
+        theory:'Dnevnik bilježi događaje po vremenu. `journalctl -b` prikazuje zapise od zadnjeg pokretanja. Iza vremena i imena računala čitaj oznaku izvora, primjerice `ispis` ili `skener`. U porukama o ispisu slovo P i broj označavaju posao. Isti se broj pojavljuje tijekom obrade tog posla.\nOpcija `-t OZNAKA` izdvaja jedan izvor, a `-n BROJ` uzima toliko posljednjih zapisa nakon filtriranja. U ovoj simulaciji pregledavaš jedan ciklus pokretanja.',
+        example:['journalctl -t skener -n 1'],
+        explain:'Poruka skenera pripada drugom poslu. U dnevniku potraži tri razine ozbiljnosti, od informacije `info` preko upozorenja `warning` do pogreške `err`. Usporedit ćeš prikaz svih razina s prikazom od praga upozorenja.',
+        tasks:[
+          task('Prikaži sve zapise od zadnjeg pokretanja opcijom `-b`. Pronađi oznake za skeniranje i ispis.',
+            'Pokreni journalctl s opcijom za trenutačno pokretanje, bez ograničenja broja redaka.',
+            'journalctl -b',(s,r)=>query(r)&&r.args.includes('-b')&&r.out===reference()),
+          task('Izdvoji samo posljednja dva zapisa s oznakom `ispis`. Odnose li se na isti posao?',
+            'Spoji odabir oznake i ograničenje broja zapisa.',
+            byTag+' -n 2',(s,r)=>query(r,'ispis',undefined,'2')&&r.out===reference('-t','ispis','-n','2'))
+        ]
+      },
+      {
+        title:'Pokus A · sve razine ozbiljnosti',minutes:15,
+        theory:'Prioritet zapisa opisuje ozbiljnost događaja. U primjeru su informacije `info` (6), upozorenja `warning` (4) i pogreške `err` (3). Manji broj znači veću ozbiljnost. Školski program ispisuje naziv prioriteta i u tekstu poruke radi lakše usporedbe.\nNaredbom `wc -l` brojiš retke. Okomita crta `|` šalje ispis prethodne naredbe sljedećoj naredbi. Svaki je događaj ovdje zapisan u jednom retku.',
+        example:['journalctl -t skener','journalctl -t skener | wc -l'],
+        explain:'Rezultat 1 znači jedan zapis za taj izvor. Jedan posao može imati više zapisa, od zaprimanja do potvrde.',
+        tasks:[
+          task('Prikaži sve događaje s oznakom `ispis`. Ukloni ograničenje broja redaka iz pripreme.',
+            'Zadrži samo filtar po oznaci. Ako si slučajno dodao poruku među školske zapise, odaberi Vrati zadnji korak.',
+            byTag,(s,r)=>query(r,'ispis')&&r.out===all),
+          task('Cjevovodom prebroji sve prikazane zapise o ispisu.',
+            'Nakon iste naredbe dodaj `| wc -l`.',
+            byTag+' | wc -l',(s,r)=>count(r,undefined,all))
+        ]
+      },
+      {
+        title:'Pokus B · prag upozorenja',minutes:15,
+        theory:'Promijeni samo prag ozbiljnosti. U naredbi `journalctl` opcija `-p warning` prikazuje upozorenja i sve ozbiljnije događaje. Filtar čita prioritet iz podataka zapisa. Usporedi oznake poslova i redoslijed događaja s ispisom iz pokusa A.',
+        example:['journalctl -t skener -p warning'],
+        explain:'Pogreška skenera ima prioritet 3 pa prolazi kroz prag 4. U oba pokusa za ispis zadrži istu oznaku izvora.',
+        tasks:[
+          task('Za oznaku `ispis` prikaži upozorenja i ozbiljnije događaje. Pronađi brojeve poslova.',
+            'Upotrijebi `-t` za izvor i `-p` za prag. Prihvati i pogreške.',
+            warnings,(s,r)=>query(r,'ispis','4')&&r.out===alerts),
+          task('Istim cjevovodom kao u A prebroji događaje uz novi prag. Usporedi broj i sadržaj zapisa.',
+            'Zadrži oba filtra iz prethodnog zadatka i proslijedi izlaz u wc.',
+            warnings+' | wc -l',(s,r)=>count(r,'4',alerts))
+        ]
+      },
+      {
+        title:'Samostalna primjena · provjera ishoda',minutes:25,
+        theory:'Opcija `-p err` izdvaja pogreške i ozbiljnije događaje. Za praćenje cijelog posla ukloni prag pa u cjevovodu izdvoji njegov broj pomoću `grep -F BROJ`. Opcija `-F` traži zadani tekst doslovno.\nZnakom `>` preusmjeravaš izlaz u datoteku i zamjenjuješ prethodni sadržaj. `cat PRVA DRUGA` ispisuje dvije datoteke redom. U `/srv/red.txt` nalazi se zasebna snimka reda za ispis iz 09:01, nakon događaja iz školskog dnevnika.',
+        example:['journalctl -t ispis | grep -F P19'],
+        explain:'Za P19 vidiš početak i potvrdu ispisa. Ista dva koraka potraži za preostale poslove. Redoslijed zapisa može promijeniti zaključak o tome što treba prijaviti.',
+        tasks:[
+          task('Za izvor `ispis` postavi prag pogreške. Zabilježi broj posla u dobivenom retku.',
+            'Uz oznaku ispisa koristi `-p err`. Broj posla nalazi se ispred oznake ozbiljnosti u poruci.',
+            byTag+' -p err',(s,r)=>query(r,'ispis','3')&&r.out===reference('-t','ispis','-p','err')),
+          task('Za posao iz prethodnog retka prikaži cijeli slijed poruka iz izvora `ispis`. Upotrijebi cjevovod s naredbom `grep`. Kako je prošao ponovljeni pokušaj?',
+            'Vrati prikaz iz pokusa A, zatim izdvoji retke koji sadrže P18.',
+            byTag+' | grep -F P18',(s,r)=>select(r,'P18')&&r.out===job('P18')),
+          task('Za posao s upozorenjem o kašnjenju izdvoji cijeli slijed iz izvora `ispis`. Pomoću `grep` i preusmjeravanja spremi ga u `~/cekanje.log`.',
+            'Usporedi poruke iz pokusa B. Za P17 spremi i zaprimanje i upozorenje. Upotrijebi jedan znak `>`.',
+            byTag+' | grep -F P17 > ~/cekanje.log',(s,r)=>select(r,'P17')&&r.redirect===proof&&matches(s,proof,job('P17'))),
+          task('Naredbom `cat` zajedno prikaži `~/cekanje.log` i `/srv/red.txt`. Za koji posao nedostaje potvrda ispisa, a snimka kaže `CEKA`?',
+            'Navedi obje putanje u istoj naredbi. Usporedi broj posla iz izdvojenih redaka sa stanjem u 09:01.',
+            'cat ~/cekanje.log /srv/red.txt',(s,r)=>r.cmd==='cat'&&r.code===0&&evidence(s)&&
+              r.args.length===2&&[queue,proof].every(p=>r.args.some(a=>A.path(s,a)===p))&&
+              [job('P17')+status,status+job('P17')].includes(r.out))
+        ]
+      },
+      {
+        title:'Dijagnostika · bilješka za dežurstvo',minutes:20,
+        theory:'Naredba `logger -t OZNAKA -p PRIORITET "poruka"` dodaje poruku u simulirani dnevnik. Opcija `-p` ovdje postavlja prioritet nove poruke. Uz `journalctl` ista opcija odabire prag za čitanje. Za vlastite zaključke koristi zasebnu oznaku. Poruka u dnevniku sama po sebi ne mijenja stanje reda niti pokreće pisač.',
+        example:['journalctl -t dezurstvo','journalctl -t ispis -n 1'],
+        explain:'Poruka `No entries` znači da nema zapisa za tu oznaku. Najnoviji zapis ispisa govori samo o posljednjem poslu. Za prijavu se osloni na sačuvane retke i snimku reda.',
+        tasks:[
+          task('Kao `ucenik` dodaj upozorenje s oznakom `dezurstvo` i tekstom `BROJ treba provjeriti`. Umjesto BROJ upiši oznaku posla koji još čeka, zajedno sa slovom P.',
+            'Pregledaj red s oznakom CEKA. Uz logger navedi oznaku dezurstvo i prioritet warning. Dovoljno je zapisati broj posla i zadani tekst.',
+            'logger -t dezurstvo -p warning "'+note+'"',(s,r)=>r.cmd==='logger'&&r.code===0&&r.user==='ucenik'&&
+               s.journal.at(-1)?.tag==='dezurstvo'&&noted(s)&&evidence(s)),
+          task('Prikaži samo posljednje upozorenje ili ozbiljniji zapis s oznakom `dezurstvo`. Provjeri broj posla u vlastitoj prijavi.',
+            'Spoji tri opcije naredbe journalctl. Ako je broj pogrešan, novom porukom pod istom oznakom ispravi prijavu.',
+            'journalctl -t dezurstvo -p warning -n 1',(s,r)=>query(r,'dezurstvo','4','1')&&noted(s)&&
+              r.out.endsWith(': '+note+'\n'))
+        ]
+      }
+    ],
+    predict:{
+      q:'U A vidiš sve zapise ispisa. U B dodaješ prag upozorenja. Koji će zapisi među `info`, `warning` i `err` ostati vidljivi u B?',
+      options:['Samo `warning`','`warning` i `err`','`info` i `warning`'],answer:1,
+      why:'U A je sedam zapisa. U B ostaju upozorenje i pogreška. Filtar skriva i kasniju potvrdu uspjeha pa iz ta dva retka još ne možeš zaključiti koji posao čeka.'
+    },
+    finish:{
+      q:'U drugoj učionici pregled pogrešaka pokazuje da je prekinut prijenos dokumenta. Kako provjeriti je li dokument ipak stigao primatelju?',
+      options:['Ponoviti pregled samo s istim pragom','Upisati poruku o uspjehu pomoću loggera','Pregledati i kasnije informacije za taj posao te provjeriti potvrdu primitka'],answer:2,
+      why:'Poruka o prekidu opisuje jedan pokušaj. Kasniji zapis i potvrda primatelja daju podatke o ishodu prijenosa.'
+    },
+    verify:[
+      {label:'U ~/cekanje.log sačuvana su oba izvorna retka za P17, a snimka /srv/red.txt ostala je neizmijenjena',check:evidence},
+      {label:'Račun ucenik pod oznakom dezurstvo zadnji je zapisao upozorenje „P17 treba provjeriti”',check:noted}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* Školska knjižnica · od zapisa o posudbama do popisa čitatelja. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[solution],check});
+  const home='/home/ucenik/';
+  const source='posudbe.txt', draft='nacrt.txt', group='3a.txt', ranking='poredak.txt', print='za_ispis.txt';
+  const events=['3A-07','3B-03','3A-07','3A-07','3A-02','3B-09','3B-03','3B-03','3A-02','3A-07','3A-11','3C-04'];
+  const adjacent=events.filter((key,i)=>events[i-1]!==key);
+  const oldList=[...adjacent].sort(), all=[...new Set(events)].sort();
+  const classA=events.filter(key=>key.startsWith('3A-'));
+  const uniqueA=all.filter(key=>key.startsWith('3A-'));
+  const lines=rows=>rows.join('\n')+'\n';
+  const frequency=items=>all.map(key=>items.filter(item=>item===key).length+' '+key);
+  const totals=frequency(events);
+  const data=(s,name)=>s.fs[home+name]?.type==='file' && A.can(s,home+name,4,'ucenik') ?
+    s.fs[home+name].text : '';
+  const originals=s=>data(s,source)===lines(events) && data(s,draft)===lines(oldList);
+  // Tied results are valid in any order. Ignore padding around counts.
+  const unpad=text=>text.trim().split('\n').map(line=>line.trim().replace(/[ \t]+/g,' '));
+  function ranked(s){
+    const rows=unpad(data(s,ranking));
+    return rows.every((row,i)=>!i || parseInt(rows[i-1],10)>=parseInt(row,10)) &&
+      lines([...rows].sort())===lines(totals.slice().sort());
+  }
+  // Inspect the shell's actual stages, including which file feeds the first
+  // command. A stage reading a second file would discard its pipe input.
+  function flow(s,r,input=source,to){
+    if(!originals(s) || !r.pipeline?.length || r.code!==0 ||
+       r.redirect!==(to ? home+to : undefined))return '';
+    const stages=A.parseScriptLine(s,r.line);
+    const ops=[];
+    for(const [i,p] of r.pipeline.entries()){
+      if(p.code!==0 || !['cat','wc','sort','uniq','grep'].includes(p.cmd))return '';
+      let options=true,flags='';
+      const args=[];
+      for(const token of p.args){
+        if(options && token==='--') options=false;
+        else if(options && token.startsWith('-') && token!=='-')flags+=token.slice(1);
+        else args.push(token);
+      }
+      flags=[...new Set(flags)].sort().join('');
+      if(p.cmd==='grep'){
+        const pattern=args.shift();
+        if(!pattern || !['3A','3A-'].includes(flags.includes('i') ? pattern.toUpperCase() : pattern) ||
+            /[^Fhi]/.test(flags))return '';
+        flags='';
+      }
+      if(args.length>1)return '';
+      const named=args[0]!=='-' && args[0];
+      if(i===0){
+        const path=named || stages[0].from;
+        if(!path || A.path(s,path)!==home+input)return '';
+        if(p.cmd==='cat' && !flags && r.pipeline.length>1)continue;
+      }else if(named)return '';
+      ops.push(p.cmd+(flags?'-'+flags:''));
+    }
+    return ops.join('|');
+  }
+  function count(s,r,recipe,number){
+    return flow(s,r)===recipe && r.out.trim().split(/\s+/)[0]===String(number);
+  }
+  const shown=(recipe,rows)=>(s,r)=>flow(s,r)===recipe && r.out===lines(rows);
+  const onePerReader=(s,r,to,filter='')=>{
+    const f=flow(s,r,source,to);
+    return (f===filter+'sort|uniq'||f===filter+'sort-u') &&
+      data(s,to)===lines(to===group?uniqueA:all);
+  };
+
+  A.workshops.push({
+    id:'W11',subject:'OS',ref:'Obrada teksta',title:'Koliko straničnika treba knjižnici?',
+    intro:'Školska knjižnica poklanja po jedan straničnik svakom čitatelju. Na popisu je po jedan redak za svaku posuđenu knjigu. Otkrij zašto je nacrt za ispis predug i pripremi točan popis.',
+    prerequisites:['L06','L07','L08'],view:'files',
+    setup(s){
+      A.put(s,home+source,lines(events),0o444,'root');
+      A.put(s,home+draft,lines(oldList),0o444,'root');
+      A.put(s,home+'uzorak.txt','4A-01\n4A-01\n4B-08\n4A-01\n',0o444,'root');
+    },
+    phases:[
+      {
+        title:'Priprema · što predstavlja redak?',minutes:15,
+        theory:'Radi u osobnom direktoriju `~`. U `posudbe.txt` svaka oznaka predstavlja čitatelja, a svako pojavljivanje te oznake jednu posudbu. U oznaci `3A-07` dio `3A` označava razred, a `07` broj čitatelja u njemu.\n`cat -n` privremeno dodaje brojeve redaka na ispis. `wc -l` broji znakove kraja retka. Ovdje svaki redak ima takav završetak. `uniq` spaja uzastopna ponavljanja u jedan redak, a `sort` razvrstava retke.',
+        example:['cat -n uzorak.txt','wc -l uzorak.txt'],
+        explain:'Vidiš četiri posudbe u oglednoj datoteci. Oznaka `4A-01` javlja se dvaput zaredom pa još jednom nakon druge oznake. Brojevi ispred oznaka postoje samo na ispisu naredbe `cat -n`.',
+        tasks:[
+          task('Prikaži `posudbe.txt` s brojevima redaka. Pronađi dva uzastopna retka s oznakom `3A-07` i još jedan udaljeni redak s istom oznakom.',
+            'Dodaj opciju `-n` naredbi za čitanje teksta.',
+            'cat -n posudbe.txt',shown('cat-n',events.map((key,i)=>(i+1)+'\t'+key))),
+          task('Pomoću `wc` prebroji sve posudbe u `posudbe.txt`. Sačuvaj izvorni redoslijed i sve zapise.',
+            'Odaberi opciju za brojanje redaka. Iza crtice je malo slovo L.',
+            'wc -l posudbe.txt',(s,r)=>count(s,r,'wc-l',events.length))
+        ]
+      },
+      {
+        title:'Pokus A · redoslijed posudbe',minutes:15,
+        theory:'`uniq DATOTEKA` ispisuje prvi redak svake skupine uzastopno jednakih redaka. Između dviju različitih oznaka počinje nova skupina. Cjevovod `|` šalje ispis lijeve naredbe desnoj kao ulaz. U `NAREDBA | wc -l` brojiš retke ispisa lijeve naredbe.',
+        example:['uniq uzorak.txt','uniq uzorak.txt | wc -l'],
+        explain:'U uzorku prva dva susjedna retka daju jedan redak. Posljednji se redak s oznakom `4A-01` ipak ponovno ispisuje.',
+        tasks:[
+          task('Na `posudbe.txt` primijeni samo `uniq`. Pogledaj koliko je puta još vidljiva oznaka `3A-07`.',
+            'Zadrži redoslijed iz datoteke. Brojevi redaka promijenili bi usporedbu.',
+            'uniq posudbe.txt',shown('uniq',adjacent)),
+          task('Prebroji retke iz prethodnog ispisa dodavanjem `wc -l` na kraj cjevovoda. Ostavi broj na zaslonu.',
+            'Iza `wc -l` izostavi naziv datoteke kako bi se brojao ispis iz cjevovoda.',
+            'uniq posudbe.txt | wc -l',(s,r)=>count(s,r,'uniq|wc-l',adjacent.length))
+        ]
+      },
+      {
+        title:'Pokus B · razvrstaj prije usporedbe',minutes:15,
+        theory:'Upotrijebi isti izvor i istu naredbu `uniq`. Ovaj put prije nje umetni `sort`. Jednake oznake tako dolaze jedna do druge. `sort` bez preusmjeravanja ostavlja izvornu datoteku nepromijenjenom.',
+        example:['sort uzorak.txt','sort uzorak.txt | uniq'],
+        explain:'Tri pojavljivanja oznake `4A-01` sada su susjedna. Provjeri koliko oznaka ostaje nakon usporedbe.',
+        tasks:[
+          task('Pošalji razvrstani sadržaj `posudbe.txt` naredbi `uniq`. Ispiši popis pa potraži `3A-07`.',
+            'Prva naredba treba pročitati datoteku. Drugoj ostavi ulaz iz cjevovoda.',
+            'sort posudbe.txt | uniq',shown('sort|uniq',all)),
+          task('Na kraj cjevovoda iz pokusa B dodaj `wc -l`. Usporedi broj potrebnih straničnika s brojem iz pokusa A.',
+            'Trebat će ti tri naredbe povezane s dva znaka `|`.',
+            'sort posudbe.txt | uniq | wc -l',(s,r)=>count(s,r,'sort|uniq|wc-l',all.length))
+        ]
+      },
+      {
+        title:'Samostalna primjena · razred i poredak čitatelja',minutes:25,
+        theory:'`grep -F TEKST` propušta retke koji sadrže zadani niz znakova. Znak `>` na kraju cjevovoda preusmjerava ispis u datoteku i zamjenjuje njezin sadržaj. Kao odredište odaberi drugo ime od izvora. Nakon spremanja rezultat možeš pročitati naredbom `cat`.\n`uniq -c` ispred svake skupine ispisuje njezinu veličinu. Za poredak po broju s početka retka dodaj `sort -nr`. Opcija `-n` uspoređuje brojeve, a `-r` stavlja veće ispred manjih.',
+        example:['grep -F 4A- uzorak.txt','sort uzorak.txt | uniq -c | sort -nr > proba.txt','cat proba.txt'],
+        explain:'U prvom ispisu ostaju sve posudbe razreda 4A. U datoteci `proba.txt` svaki čitatelj ima po jedan redak s brojem svojih posudbi. Za brojanje moraš zadržati sva ponavljanja do naredbe `uniq -c`.',
+        tasks:[
+          task('Iz `posudbe.txt` izdvoji pomoću `grep` i prikaži sve posudbe razreda 3A izvornim redoslijedom.',
+            'Sve njihove oznake sadrže `3A-`. Zadrži ponavljanja.',
+            'grep -F 3A- posudbe.txt',shown('grep',classA)),
+          task('U jednom cjevovodu izdvoji iz `posudbe.txt` razred 3A pa razvrstaj oznake i ukloni ponavljanja. Rezultat preusmjeri u `3a.txt`.',
+            'Počni kao u prošlom zadatku. Dodaj razvrstavanje i spajanje jednakih redaka prije znaka `>`.',
+            'grep -F 3A- posudbe.txt | sort | uniq > 3a.txt',(s,r)=>onePerReader(s,r,group,'grep|')),
+          task('Za sve razrede prikaži koliko je knjiga posudio svaki čitatelj. Razvrstaj `posudbe.txt` po oznaci pa upotrijebi `uniq` s brojanjem.',
+            'Kreni od pune datoteke. Opciju `-c` dodaj naredbi koja spaja susjedne retke.',
+            'sort posudbe.txt | uniq -c',(s,r)=>flow(s,r)==='sort|uniq-c' && lines(unpad(r.out))===lines(totals)),
+          task('Prethodnom cjevovodu dodaj brojčano razvrstavanje od najvećeg broja posudbi do najmanjeg. Spremi rezultat u `poredak.txt`.',
+            'Posljednja naredba treba obje opcije `-n` i `-r`. Preusmjeri njezin izlaz.',
+            'sort posudbe.txt | uniq -c | sort -nr > poredak.txt',(s,r)=>flow(s,r,source,ranking)==='sort|uniq-c|sort-nr' && ranked(s))
+        ]
+      },
+      {
+        title:'Dijagnostika · višak na nacrtu',minutes:20,
+        theory:'Kolega je izradio `nacrt.txt` naredbom `uniq posudbe.txt | sort`. Na nacrtu svaka oznaka znači jedan primjerak za ispis. Poredak djeluje uredno, ali kako možeš utvrditi pojavljuje li se svaka oznaka točno jednom?',
+        example:['cat nacrt.txt','cat poredak.txt'],
+        explain:'Broj u poretku označava posuđene knjige. U nacrtu se svako ponavljanje iste oznake pretvara u još jedan straničnik za istog čitatelja.',
+        tasks:[
+          task('Nacrt je već razvrstan. Pokreni `uniq` s brojanjem izravno nad `nacrt.txt`. Pronađi oznake uz koje stoji broj veći od jedan.',
+            'Primijeni samo `uniq -c` na nacrt. Usporedi broj uz `3A-07` s brojem knjiga u poretku.',
+            'uniq -c nacrt.txt',(s,r)=>flow(s,r,draft)==='uniq-c' && lines(unpad(r.out))===lines(frequency(oldList))),
+          task('Iz izvornih `posudbe.txt` pripremi ispravljeni popis svih razreda. Razvrstaj oznake, svaku zadrži samo jednom i preusmjeri ih u `za_ispis.txt` bez brojeva posudbi.',
+            'Ponovi prvi cjevovod iz pokusa B i na kraju mu dodaj `> za_ispis.txt`. Sačuvaj i stari nacrt.',
+            'sort posudbe.txt | uniq > za_ispis.txt',(s,r)=>onePerReader(s,r,print))
+        ]
+      }
+    ],
+    predict:{
+      q:'Na istom popisu u A koristimo `uniq`, a u B prije njega dodajemo `sort`. Koji će postupak ostaviti po jedan redak za svakog čitatelja?',
+      options:['Samo A, jer treba sačuvati redoslijed posudbi.','Oba, jer se u oba poziva uniq.','Samo B, jer su neke jednake oznake međusobno udaljene.'],
+      answer:2,why:'U A ostaje deset skupina. U B razvrstavanje okuplja jednake oznake pa dobivamo šest čitatelja. Za dvanaest posudbi treba šest straničnika.'
+    },
+    finish:{
+      q:'Svaki redak u `ulazi.txt` sadrži oznaku jedne ekipe pri ulasku u dvoranu. Koji postupak daje broj ulazaka svake ekipe ako su ekipe ulazile više puta, različitim redoslijedom?',
+      options:['`sort ulazi.txt | uniq -c`','`uniq -c ulazi.txt | sort`','`sort ulazi.txt | uniq | wc -l`'],
+      answer:0,why:'Razvrstavanjem sve retke jedne ekipe dovodimo zajedno. Opcija `-c` zatim prebroji sve ulaske u svakoj skupini. Posljednja ponuđena naredba prebrojila bi ekipe.'
+    },
+    verify:[
+      {label:'Izvorne posudbe i nacrt su očuvani, a `za_ispis.txt` sadrži šest različitih oznaka po redu.',check:s=>originals(s) && data(s,print)===lines(all)},
+      {label:'`3a.txt` sadrži samo čitatelje razreda 3A bez ponavljanja. `poredak.txt` navodi sve čitatelje po broju posudbi, silazno.',check:s=>data(s,group)===lines(uniqueA) && ranked(s)}
+    ]
+  });
+})();
+
+</script>
+<script>
+/* SIS · kraj privremenog dijeljenja na školskom poslužitelju. */
+(() => {
+  'use strict';
+  const A=globalThis.LA;
+  const task=(goal,hint,solution,check)=>({goal,hint,solution:[].concat(solution),check});
+  const home='/home/ucenik', share='/srv/razmjena', original=share+'/info.txt';
+  const copy=home+'/info.txt', manifest='/opt/jutro.sha256', report=home+'/predaja.txt';
+  const notice='Proba školskog zbora u 17 sati.\n';
+  const reference=()=>A.sha256(notice)+'  '+copy+'\n';
+  const list='smbclient -L localhost', get='smbclient //localhost/razmjena -c "get info.txt"';
+  const ports='sudo ss -ltnp', firewall='sudo ufw status verbose';
+  const snapshot=s=>A.commands.ss({s,user:'root',args:['-ltnp']})+
+    A.commands.ufw({s,user:'root',args:['status','verbose']});
+  const pathIs=(s,arg,path)=>{try{return A.path(s,arg)===path}catch{return false}};
+  const file=(s,path,owner,mode,text)=>{
+    const f=s.fs[path];
+    return !!f && f.type==='file' && f.owner===owner && f.group===owner &&
+      f.mode===mode && !Object.keys(f.acl).length && f.text===text && A.can(s,path,4,owner);
+  };
+  const morning=s=>file(s,manifest,'root',0o444,reference()) && A.can(s,manifest,4,'ucenik');
+  const local=s=>file(s,copy,'ucenik',0o600,notice);
+  const source=(s,mode)=>file(s,original,'root',mode,notice) &&
+    A.can(s,share,5,'ucenik') && !A.can(s,share,2,'ucenik') &&
+    A.can(s,original,4,'ucenik')===(mode===0o644);
+  const running=(s,unit,on)=>s.services[unit].active===on && s.services[unit].enabled===on;
+  const services=(s,samba)=>running(s,'ssh',true) && running(s,'smbd',samba) &&
+    running(s,'apache2',false) && running(s,'cron',true);
+  const rules=(s,samba)=>s.ufw.active && s.ufw.policy==='deny' &&
+    s.ufw.rules.length===(samba?2:1) && (samba?[22,445]:[22]).every(port=>
+      s.ufw.rules.some(r=>r.port===port && r.action==='allow'));
+  const experiment=(s,mode)=>s.user==='ucenik' && s.cwd===home && services(s,true) && rules(s,true) &&
+    morning(s) && local(s) && source(s,mode);
+  const protectedFiles=s=>morning(s) && source(s,0o600) && !s.fs[copy];
+  const handedOver=s=>services(s,false) && rules(s,false) && A.networkCheck(s,'ssh').reachable;
+  const recordReady=s=>handedOver(s) && file(s,report,'ucenik',0o600,snapshot(s));
+  const ok=(r,cmd,user='ucenik')=>r.cmd===cmd && r.user===user && r.code===0 && !!r.out;
+  const visible=r=>ok(r,'smbclient') && r.out.includes('razmjena') && r.out.includes('Disk');
+  const request=r=>r.cmd==='smbclient' && r.user==='ucenik' && r.args.includes('//localhost/razmjena') &&
+    r.args.includes('get info.txt');
+  const start=s=>experiment(s,0o644);
+  const limited=s=>experiment(s,0o600);
+
+  A.workshops.push({
+    id:'W12',subject:'SIS',ref:'Provjera poslužitelja',title:'Što ostaje nakon ukidanja dijeljenja?',
+    intro:'Proba školskog zbora je završila. Tehničaru treba ostati pristup preko SSH-a. Provjeri što se događa s najavom na poslužitelju i s njezinom jutarnjom kopijom, zatvori privremeno dijeljenje i pripremi zapis za primopredaju.',
+    prerequisites:['OS14','SIS05','SIS11','SIS12'],view:'network',
+    setup(s){
+      for(const k of ['ssh','smbd'])Object.assign(s.services[k],{active:true,enabled:true});
+      s.ufw={active:true,policy:'deny',rules:[{port:22,action:'allow'},{port:445,action:'allow'}]};
+      A.put(s,original,notice,0o644,'root');
+      A.put(s,copy,notice,0o600);
+      A.put(s,manifest,reference(),0o444,'root');
+      A.put(s,report,snapshot(s),0o600);
+    },
+    phases:[
+      {
+        title:'Priprema · dvije datoteke i dva servisa',minutes:15,
+        theory:'Radi na lokalnoj konzoli simulatora kao `ucenik` iz osobne mape `~`. Samba dijeli mapu `/srv/razmjena` pod imenom `razmjena`. U njoj je izvornik. U `~/info.txt` već postoji jutarnja kopija. Naredba `ls -l PUTANJA` pokazuje prava, vlasnika i grupu. Uz prava `644` vlasnik čita i piše, a svi drugi mogu čitati. Uz `600` smije čitati i pisati samo vlasnik.\nServis za udaljeni rad SSH koristi TCP priključak 22, a Samba u modelu 445. Naredba `sudo ss -ltnp` prikazuje TCP priključke koji slušaju, njihove brojeve i imena procesa.',
+        example:['pwd','ls -l ~/info.txt','cat ~/info.txt'],
+        explain:'Vlasnik ove kopije je ucenik. Na izvorniku provjeri zasebno tko je vlasnik i tko još smije čitati.',
+        tasks:[
+          task('Prikaži dugi ispis za izvornik `/srv/razmjena/info.txt`. Pronađi ime vlasnika i prava ostalih.',
+            'Uz ls upotrijebi -l i navedi cijelu putanju do datoteke.',
+            'ls -l '+original,(s,r)=>start(s) && ok(r,'ls') && r.args.some(a=>pathIs(s,a,original)) &&
+              r.out.includes('-rw-r--r--') && r.out.includes('root root') && r.out.includes('info.txt')),
+          task('Prikaži brojčani popis TCP priključaka koji slušaju s imenima procesa. Poveži `sshd` i `smbd` s brojevima.',
+            'Dodaj -p i pokreni ss uz sudo kako bi se vidjela imena procesa drugih korisnika.',
+            ports,(s,r)=>start(s) && ok(r,'ss','root') && ['t','n'].every(f=>r.args.join('').includes(f)) &&
+              /:22 .*sshd/.test(r.out) && /:445 .*smbd/.test(r.out))
+        ]
+      },
+      {
+        title:'Pokus A · izvornik s pravima 644',minutes:15,
+        theory:'`smbclient -L localhost` traži popis dijeljenja na istom računalu. `smbclient //localhost/razmjena -c "get info.txt"` traži prijenos jedne datoteke. Navodnici povezuju radnju i naziv u jedan argument. Prijenos obavljaš kao `ucenik` bez sudo. U simulatoru nakon odbijanja ostaje prethodna lokalna datoteka. Uspješno preuzimanje zamijenit će istoimenu lokalnu kopiju jednakim sadržajem.',
+        example:['smbclient //localhost/razmjena -c ls'],
+        explain:'Ovdje vidiš ime datoteke unutar dijeljenja. Za pokus zabilježi zasebno ime dijeljenja i rezultat preuzimanja.',
+        tasks:[
+          task('Kao `ucenik` prikaži popis dijeljenja na `localhost`. Pronađi `razmjena`.',
+            'Veliko L označava popis dijeljenja na poslužitelju.',
+            list,(s,r)=>start(s) && visible(r)),
+          task('Preuzmi `info.txt` preko Sambe iz dijeljenja `razmjena` u svoju osobnu mapu. Ostavi lokalnu kopiju na mjestu.',
+            'Radnju "get info.txt" zadaj nakon -c. Prijenos radi iz mape ~.',
+            get,(s,r)=>start(s) && request(r) && r.code===0 && r.out.includes('getting file info.txt') &&
+              s.smbDownload===copy)
+        ]
+      },
+      {
+        title:'Pokus B · izvornik s pravima 600',minutes:15,
+        theory:'Promijeni samo prava izvornika. `sudo chmod 600 PUTANJA` daje čitanje i pisanje samo vlasniku, ovdje računu root. Pravo na izmjenu postavke koristiš samo za chmod. Za ponovljena mjerenja vrati se običnom računu `ucenik`. U ovom modelu dijeljenje ostaje konfigurirano dok radi servis smbd.',
+        example:['ls -l /srv/razmjena/info.txt ~/info.txt'],
+        explain:'Putanje vode do različitih datoteka. Za oba pokusa zadrži iste servise, vatrozid, korisnika i radnu mapu.',
+        tasks:[
+          task('Postavi `600` samo na `/srv/razmjena/info.txt`. Ponovi prikaz popisa dijeljenja kao u pokusu A.',
+            'Vlasnik izvornika je root pa za chmod koristi sudo. Potom izvedi smbclient bez sudo.',
+            ['sudo chmod 600 '+original,list],(s,r)=>limited(s) && visible(r)),
+          task('Ponovi potpuno isti zahtjev za preuzimanje kao u A. Usporedi ispis i status s prethodnim pokušajem.',
+            'Potraži putanju na kojoj je pristup odbijen. Pogrešan naziv dijeljenja ne dokazuje da prava rade.',
+            get,(s,r)=>limited(s) && request(r) && r.code===1 && r.out.includes(original+': Permission denied'))
+        ]
+      },
+      {
+        title:'Samostalna primjena · kraj dijeljenja',minutes:25,
+        theory:'U `/opt/jutro.sha256` tehničar je ostavio pouzdan sažetak jutarnje kopije. Naredba `sha256sum -c POPIS` provjerava sadržaj na putanji iz popisa. Rezultat OK potvrđuje da je provjereni sadržaj jednak jutarnjem.\n`rm PUTANJA` uklanja odabranu datoteku. `test -e PUTANJA` ne ispisuje tekst. U dostupnoj mapi status 0 znači da stavka postoji, 1 da je nema.\nZa ukidanje servisa `sudo systemctl disable --now IME` zaustavlja rad i isključuje automatsko pokretanje. Stanje provjeri s `systemctl status IME`. UFW je vatrozid. `sudo ufw delete allow BROJ/tcp` uklanja iznimku, a `sudo ufw status verbose` prikazuje i zadano pravilo za ulazni promet.',
+        example:['cat /opt/jutro.sha256','sudo ufw status verbose'],
+        explain:'Putanja u popisu odnosi se na lokalnu kopiju. UFW ima dvije iznimke. U nastavku sačuvaj samo pristup tehničara preko SSH-a. Sve izvodi u simulatoru.',
+        tasks:[
+          task('Provjeri `~/info.txt` kao `ucenik` prema tehničarevu popisu `/opt/jutro.sha256`. U zaključku izvještaja objasni kako je nakon odbijenog preuzimanja još moguće dobiti OK.',
+            'Upotrijebi -c s gotovim popisom. Kopija je nastala prije promjene prava izvornika.',
+            'sha256sum -c '+manifest,(s,r)=>limited(s) && ok(r,'sha256sum') && pathIs(s,r.args[1],manifest) &&
+              r.results?.length===1 && r.results[0].path===copy && r.results[0].ok),
+          task('Ukloni lokalnu kopiju `~/info.txt` iz simulatora. Naredbom `test` provjeri da više ne postoji. Sačuvaj izvornik i tehničarev popis.',
+            'Pazi na putanju uz rm. Nakon uklanjanja očekuj status 1 za test -e u osobnoj mapi.',
+            ['rm ~/info.txt','test -e ~/info.txt'],(s,r)=>protectedFiles(s) && services(s,true) && rules(s,true) &&
+              r.cmd==='test' && r.user==='ucenik' && r.code===1 && r.out==='' && r.args[0]==='-e' &&
+              pathIs(s,r.args[1],copy) && A.can(s,home,5,'ucenik')),
+          task('Zaustavi Sambu (`smbd`) i isključi njezino automatsko pokretanje. Prikaži njezin status. Zadrži SSH i zasad ne mijenjaj UFW.',
+            'Potvrdi oznake disabled i inactive. Status naredbe 3 očekuje se za neaktivan servis.',
+            ['sudo systemctl disable --now smbd','systemctl status smbd'],
+            (s,r)=>protectedFiles(s) && services(s,false) && rules(s,true) && r.cmd==='systemctl' && r.code===3 &&
+              r.out.includes('smbd.service') && r.out.includes('inactive') && r.out.includes('disabled')),
+          task('Ukloni iznimku za `445/tcp` pa detaljnim statusom UFW-a potvrdi zadanu zabranu i jedinu iznimku za `22/tcp`. SSH mora ostati aktivan i uključen za automatsko pokretanje.',
+            'Ostavi zadano pravilo deny. Ukloni staro dopuštenje s delete allow pa provjeri status uz verbose.',
+            ['sudo ufw delete allow 445/tcp',firewall],(s,r)=>protectedFiles(s) && handedOver(s) && ok(r,'ufw','root') &&
+              r.out.includes('Default: deny (incoming)') && /22\/tcp\s+ALLOW/.test(r.out))
+        ]
+      },
+      {
+        title:'Dijagnostika · zastarjeli zapis',minutes:20,
+        theory:'U `~/predaja.txt` tehničar još vidi priključak 445. Datoteka je snimka stanja u trenutku izrade. Usporedi je sa svježim ispisom. Za provjeru s drugog virtualnog računala u simulatoru služi `klijent ssh ucenik@ubuntu hostname`. Odgovor mora biti ime poslužitelja.\nZnak `>` zamjenjuje sadržaj zapisom iz naredbe, a `>>` dodaje na kraj. U zapis najprije spremi cijeli prikaz priključaka i procesa, zatim dopiši detaljan status vatrozida.',
+        example:['cat ~/predaja.txt','sudo ss -ltnp'],
+        explain:'Stara datoteka pokazuje prijašnje stanje. Svježim ispisom utvrdi što sada sluša, a zasebnom provjerom potvrdi pristup klijenta.',
+        tasks:[
+          task('Provjeri pristup s virtualnog klijenta preko SSH-a. Zatraži ime računala i potvrdi odgovor `ubuntu`.',
+            'Ispred ssh dodaj oznaku klijent. Odredište je ucenik@ubuntu, a naredba je hostname.',
+            'klijent ssh ucenik@ubuntu hostname',(s,r)=>protectedFiles(s) && handedOver(s) && ok(r,'klijent') &&
+              r.network?.service==='ssh' && r.network.reachable && r.args.at(-1)==='hostname' && r.out.endsWith('\nubuntu\n')),
+          task('Osvježi `~/predaja.txt`. Spremi izlaz `sudo ss -ltnp` pa dopiši izlaz `sudo ufw status verbose`. Zadrži vlasnika `ucenik` i prava `600`. Naredbom `cat` prikaži cijeli novi zapis.',
+            'Prvi izlaz usmjeri s >, drugi s >>. Ako si stvorio novu datoteku, provjeri prava i po potrebi postavi 600.',
+            [ports+' > ~/predaja.txt',firewall+' >> ~/predaja.txt','cat ~/predaja.txt'],
+            (s,r)=>recordReady(s) && ok(r,'cat') && r.args.some(a=>pathIs(s,a,report)) && r.out===snapshot(s))
+        ]
+      }
+    ],
+    predict:{
+      q:'U A datoteka vlasnika root ima prava 644, a u B prava 600. Samba u oba pokusa prikazuje dijeljenje razmjena. Što očekuješ pri ponovnom preuzimanju kao ucenik?',
+      options:['Preuzimanje uspijeva samo u A.','Preuzimanje uspijeva u oba pokusa jer se vidi ime dijeljenja.','Preuzimanje uspijeva samo u B.'],
+      answer:0,why:'Popis prikazuje ime dijeljenja. Pri preuzimanju simulator dodatno provjerava pristup izvorniku. Nakon promjene na 600 može ga pročitati samo vlasnik root. Već preuzeta kopija ima zasebna prava.'
+    },
+    finish:{
+      q:'U drugoj učionici jučerašnji izvještaj pokazuje da SSH radi. Kako ćeš provjeriti može li ovlašteno računalo sada doći do poslužitelja preko SSH-a?',
+      options:['Na poslužitelju ću provjeriti je li za SSH uključeno automatsko pokretanje.','Na poslužitelju ću prikazati TCP priključke koji slušaju.','S ovlaštenog klijenta zatražit ću ime računala preko SSH-a i provjeriti odgovor.'],
+      answer:2,why:'Stari izvještaj vrijedi za trenutak izrade. Na poslužitelju možeš provjeriti postavke i slušanje. Uspješan zahtjev s klijenta dodatno potvrđuje prolazak kroz vatrozid i odgovor preko SSH-a.'
+    },
+    verify:[
+      {label:'Izvornik u /srv/razmjena pripada računu root s pravima 600. Tehničarev popis ostao je sačuvan, a ~/info.txt uklonjen.',check:protectedFiles},
+      {label:'SSH radi i pokreće se automatski, Samba je isključena, UFW dopušta samo 22/tcp i ~/predaja.txt s pravima 600 sadrži oba aktualna ispisa.',check:recordReady}
+    ]
+  });
+})();
+
+</script>
+<script>
 /* Present the workshop evidence from the replayed session. No stored grades. */
 (() => {
  'use strict';
  const A=globalThis.LA, W=A.Work;
  A.workView=({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo})=>{
-  const catalog=(lookup)=>{
-   const card=l=>{
-    const z=lookup(l), done=z&&W.gate(z)==='complete';
+  const order=['W7','W11','W8','W5','W1','W2','W9','W3','W6','W10','W4','W12'];
+  const catalog=(lookup,filter='all')=>{
+   const available=A.workshops.map(l=>({l,z:lookup(l)}));
+   const active=available.filter(({z})=>z&&W.gate(z)!=='complete');
+   const visible=filter==='current'?active:available.filter(({l})=>filter==='all'||filter===l.subject);
+   const card=({l,z})=>{
+    const done=z&&W.gate(z)==='complete';
     return `<article class="sheet challenge practical">
-    <div class="between"><span class="kicker">${l.ref}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
+    <div class="between"><span class="kicker">${l.id} · ${l.ref}</span><small>${done?'Završeno':z?z.i+' / 12 zadataka':'90 min · 12 zadataka'}</small></div>
     <h3>${esc(l.title)}</h3><p>${rich(l.intro)}</p>
     <div class="small">${z?bar(W.score(z),100)+W.score(z)+' / 100 bodova':'Priprema · '+l.prerequisites.join(' · ')}</div>
     ${btn('open:'+l.id,done?'Pregledaj rad':z?'Nastavi vježbu':'Započni vježbu',done?'file':'play',done?'secondary':'primary')}</article>`;
    };
-   const group=(subject,index,title)=>`<div class="row bar">${badge(index)}<h2>${title}</h2></div>
-    <div class="three">${A.workshops.filter(l=>l.subject===subject).sort((a,b)=>a.ref.localeCompare(b.ref)).map(card).join('')}</div>`;
-   return `<div class="pagehead"><h1>Laboratorijske vježbe</h1>
-   <p>Za svaki dvosat imaš vlastiti Ubuntu. Predvidi ishod, izvedi pokuse A i B, usporedi ispise pa riješi novi problem. U izvještaju možeš zapisati zaključak i preuzeti svoj rad.</p></div>
+   const group=(subject,index,title)=>{
+    const cards=visible.filter(({l})=>l.subject===subject).sort((a,b)=>order.indexOf(a.l.id)-order.indexOf(b.l.id));
+    return cards.length?`<div class="row bar">${badge(index)}<h2>${title}</h2></div><div class="three">${cards.map(card).join('')}</div>`:'';
+   };
+   return `<div class="between catalogHead"><div class="pagehead"><h1>Laboratorijske vježbe</h1>
+   <p>Za svaki dvosat imaš vlastiti Ubuntu. Predvidi ishod, izvedi pokuse A i B, usporedi ispise pa riješi novi problem. U izvještaju možeš zapisati zaključak i preuzeti svoj rad.</p></div>${btn('teacher','Nastavnički pregled','chart')}</div>
+   <div class="catalogTabs" role="group" aria-label="Prikaži vježbe">${[['all','Sve vježbe'],['OS','OS · 3. razred'],['SIS','SIS · 4. razred'],['current','U tijeku ('+active.length+')']].map(([key,label])=>`<button aria-pressed="${filter===key}" data-a="filterLab:${key}">${label}</button>`).join('')}</div>
+   ${visible.length?'':'<p class="bar">Nema započetih vježbi. Odaberi predmet i otvori prvu vježbu.</p>'}
    ${group('OS',1,'Operacijski sustavi · 3. razred')}
    ${group('SIS',2,'Sigurnost informacijskih sustava · 4. razred')}`;
   };
@@ -4807,11 +5851,15 @@ SHA256.prototype._digest = function digest(enc) {
     return `<section><h4>${i+1}. ${rich(W.problem(l,i).goal)}</h4><p>${e?'Riješeno':'Nedovršeno'} · broj naredbi ${z.attempts[i]}${r.helps[i]&1?' · natuknica':''}${r.helps[i]&2?' · postupak':''}</p>
     ${e?evidence(e):''}</section>`;
    };
-   return `<article class="proof"><div class="between"><b>${esc(name)} · ${l.subject} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
+   return `<article class="proof"><div class="between"><b>${esc(name)} · ${l.subject} · ${l.id} · ${l.ref}</b><b>${W.score(z)} / 100</b></div>
     <h2>${esc(l.title)}</h2><p>${done?'Završeno':'U tijeku'} · ${z.i} / 12 zadataka · povrataka na korak ${r.backtracks} · ponovnih početaka ${r.resets}</p>
     <p>Zadaci ${5*z.i}/60 · usporedba ${z.compare.at(-1)===l.predict.answer?10:0}/10 · stanje ${10*z.final.filter(Boolean).length}/20 · završno pitanje ${done?10:0}/10</p>
     <h3>Zaključak učenika</h3>
-    ${editable?'<label for="notes">Što se promijenilo u pokusu B? Kojim ispisom ili statusom to možeš dokazati?</label><textarea id="notes" rows="4" maxlength="1200"></textarea><p class="small">Bilješka se sprema uz profil. Nastavnik je pregledava zasebno. Koristi samo nastavne podatke.</p>'+btn('saveSheet','Preuzmi izvještaj (.html)','download','primary'):`<p class="note">${esc(r.note||'Nije upisan.')}</p>`}
+    ${editable?'<label for="notes">Što se promijenilo u pokusu B? Kojim ispisom ili statusom to možeš dokazati?</label><textarea id="notes" rows="4" maxlength="1200"></textarea><p class="small">Bilješka se sprema uz profil. Nastavnik je pregledava zasebno. Koristi samo nastavne podatke.</p>'+`<section class="submission"><label for="studentMark">Oznaka učenika za predaju</label>
+    <input id="studentMark" maxlength="54" autocomplete="off" placeholder="Oznaka koju ti je dodijelio nastavnik" value="${esc(name==='Gost'?'':name)}">
+    <div class="row">${btn('saveForClass','Preuzmi rad za nastavnika (.json)','download','primary')}${btn('saveSheet','Preuzmi izvještaj (.html)','file')}</div>
+    <p class="small">JSON sadrži oznaku, naredbe, spremljene izmjene iz uređivača, odgovore i bilješku samo ove vježbe. Preuzetu datoteku predaj prema uputama nastavnika. Simulator je nikome ne šalje.</p>
+    <div id="saveResult" role="status"></div></section>`:`<p class="note">${esc(r.note||'Nije upisan.')}</p>`}
     <h3>Pokusi A i B</h3><p>${rich(l.predict.q)}</p><p>Predviđanje · ${z.pred===null?'Bez odgovora':rich(l.predict.options[z.pred])}</p>
     <p>Usporedba · ${answers(l.predict,z.compare)}</p>
     <h3>Provjera stanja</h3>${checks(z)}
@@ -4830,6 +5878,292 @@ SHA256.prototype._digest = function digest(enc) {
 
 </script>
 <script>
+/* One-workshop submissions. A teacher opens an isolated replay, never a profile.
+ * The record is evidence for review, not proof of identity. */
+(() => {
+ 'use strict';
+ const A=globalThis.LA, W=A.Work, FORMAT='LA-RAD-1', maxSize=5000000;
+ const nameKey=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('hr');
+ const ensure=(ok,msg='Neispravan zapis vježbe.')=>{if(!ok)throw Error(msg)};
+ const cleanName=s=>{
+  ensure(typeof s==='string'&&s.trim()&&s.length<=54&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(s),'Provjeri oznaku učenika (1–54 znaka).');
+  ensure(nameKey(s)!=='gost','Umjesto oznake Gost upiši svoju školsku oznaku.');
+  return s.trim().replace(/\s+/g,' ').normalize('NFC');
+ };
+ const item=id=>A.workshops.find(l=>l.id===id);
+ function payload(id,rec,student,version){
+  ensure(item(id),'Nepoznata vježba. Provjeri verziju simulatora.');
+  W.validate(rec,ensure);
+  ensure(typeof version==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version),'Nepoznata verzija zapisa.');
+  const {log,helps,note,resets,backtracks}=rec;
+  ensure(log.length>0,'Prvo izvedi barem jednu naredbu u vježbi.');
+  const record={log:log.map((e,i)=>{
+   if(Array.isArray(e)){
+    ensure(i<500&&e[0].trim()&&!e[0].includes('\0'));
+    return e.slice();
+   }
+   return {step:e.step,choice:e.choice};
+  }),helps:Array.from(helps,v=>v||0),note,resets,backtracks};
+  return {format:FORMAT,version,student:cleanName(student),workshop:id,record};
+ }
+ function serialize(id,rec,name,version){
+  const text=JSON.stringify(payload(id,rec,name,version));
+  ensure(A.size(text)<=maxSize,'Rad je veći od 5 MB. Preuzmi izvještaj u HTML-u.');
+  return text;
+ }
+ function evaluate(text,simulate){
+  ensure(typeof text==='string'&&A.size(text)<=maxSize,'Datoteka je veća od 5 MB.');
+  let obj;
+  try{obj=JSON.parse(text.replace(/^\uFEFF/,''))}catch{throw Error('Nije čitljiva JSON datoteka.')}
+  ensure(obj?.format!=='LA1','To je kopija profila. Učenik treba odabrati Izvještaj → Preuzmi rad za nastavnika.');
+  ensure(obj?.format===FORMAT,'Očekujem rad iz izbornika Izvještaj (.json).');
+  const data=payload(obj.workshop,obj.record,obj.student,obj.version);
+  const rec=data.record,lesson=item(data.workshop);
+  // A save can only follow the corresponding simulated editor. A subsequent
+  // save to that same file is possible while the dialog remains open.
+  let editor,z;
+  try{
+   ({z}=W.replay(lesson,rec,(s,e)=>{
+    if(e.length===5)ensure(editor?.path===e[2]&&editor?.user===e[3]);
+    const r=simulate(s,e);
+    if(e.length===2)editor=r.editor;
+    return r;
+   }));
+  }catch{throw Error('Tijek rada nije moguće ponoviti. Provjeri datoteku i verziju simulatora.')}
+  z.snapshots=[];
+  const id=data.workshop,student=data.student;
+  return {student,version:data.version,id,z,rec,key:id+' '+nameKey(student),
+   score:W.score(z),done:W.gate(z)==='complete',hints:rec.helps.filter(m=>m&1).length,
+   solutions:rec.helps.filter(m=>m&2).length,note:!!rec.note.trim(),commands:rec.log.filter(Array.isArray).length};
+ }
+ function ingest(rows,row){
+  const same=rows.filter(r=>r.key===row.key);
+  if(same.some(r=>JSON.stringify(r.rec)===JSON.stringify(row.rec)))return false;
+  rows.push(row);
+  return true;
+ }
+ function overview(rows,workshop='',status=''){
+  const group=rows.filter(r=>!workshop||r.id===workshop);
+  const counts=new Map();
+  for(const r of group)counts.set(r.key,1+(counts.get(r.key)||0));
+  const conflict=r=>counts.get(r.key)>1;
+  const visible=group.filter(r=>!status||(status==='conflict'?conflict(r):status==='complete'?r.done:status==='partial'?!r.done:!r.note))
+   .sort((a,b)=>a.student.localeCompare(b.student,'hr',{numeric:true})||a.id.localeCompare(b.id,'hr',{numeric:true}));
+  const accepted=visible.filter(r=>!conflict(r));
+  const done=accepted.filter(r=>r.done).length;
+  const average=accepted.length?accepted.reduce((t,r)=>t+r.score,0)/accepted.length:null;
+  const conflicts=[...counts.values()].filter(n=>n>1).length;
+  const pending=new Map();
+  for(const row of accepted.filter(r=>!r.done)){
+   const g=W.gate(row.z),i=row.z.i;
+   const label=g==='task'?'Zadatak '+(i+1):({prediction:'Predviđanje',compare:'Usporedba A i B',repair:'Popravak stanja',finish:'Završno pitanje'})[g];
+   pending.set(label,(pending.get(label)||0)+1);
+  }
+  return {visible,accepted,conflicts,conflict,done,average,pending};
+ }
+ const firstAnswer=(list,q)=>list.length?list[0]===q.answer?'točno':'netočno':'bez odgovora';
+ // Quoting handles delimiters. Prefix formula-like text before spreadsheet import.
+ const cell=value=>{
+  let s=String(value).replace(/[\r\n\t\u0000]/g,' ');
+  if(/^[\s\u200B-\u200F\uFEFF]*[=+\-@＝＋－＠]/u.test(s)||/^0\d/.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+ };
+ function csv(rows){
+  const header=['Oznaka učenika','Predmet','Vježba','Naziv','Stanje','Zadaci od 12','Bodovi za zadatke','Usporedba','Provjera stanja','Završno pitanje','Ukupno od 100','Prva usporedba','Prvi završni odgovor','Zadaci s natuknicom','Zadaci s postupkom','Broj naredbi','Vraćanja','Ponovni počeci','Upisan zaključak','Verzija'];
+  const body=rows.map(({student,id,z,rec,score,done,hints,solutions,commands,note,version})=>{
+   const l=z.lesson;
+   return [student,l.subject,id,l.title,done?'Završeno':'U tijeku',z.i,5*z.i,
+    z.compare.at(-1)===l.predict.answer?10:0,z.final.filter(Boolean).length*10,done?10:0,score,
+    firstAnswer(z.compare,l.predict),firstAnswer(z.finish,l.finish),hints,solutions,commands,rec.backtracks,rec.resets,note?'da':'ne',version];
+  });
+  return '\uFEFF'+[header,...body].map(a=>a.map(cell).join(';')).join('\r\n')+'\r\n';
+ }
+ A.Submissions={serialize,evaluate,ingest,overview,csv,maxSize};
+})();
+
+</script>
+<script>
+/* Offline teacher review. No access to local profiles or browser storage. */
+(() => {
+ 'use strict';
+ const A=globalThis.LA,W=A.Work,S=A.Submissions;
+ A.teacherView=({main,$,esc,btn,sq,icon,workUI,simulate,version,popup,ask,download,toast})=>{
+  const limit=120,bytes=30000000;
+  let rows=[],failures=[],workshop='',status='',demo=false,token=0,busy=false,repeated=0;
+  const clear=()=>{token++;rows=[];failures=[];workshop='';status='';demo=false;busy=false;repeated=0};
+  const overview=()=>S.overview(rows,workshop,status);
+  const title=l=>l.subject+' · '+l.id+' · '+l.title;
+  const option=(id,t,selected)=>`<option value="${id}" ${selected===id?'selected':''}>${esc(t)}</option>`;
+  const stat=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
+  const files=()=>`<input type="file" id="classFiles" multiple hidden accept=".json,application/json">
+    ${btn('readFiles',rows.length?'Dodaj radove':'Učitaj radove','upload','primary')}`;
+  const notes=()=>`<details class="instructions"><summary>Kako podijeliti vježbu i prikupiti radove</summary>
+   <ol><li>Na popisu vježbi otvori dvosat i podijeli njegovu poveznicu s učenicima. Svaki učenik na zajedničkom računalu treba odabrati svoju oznaku profila.</li>
+   <li>Učenik otvara <b>Izvještaj</b>, zapisuje zaključak i odabire <b>Preuzmi rad za nastavnika</b>. Spremljenu datoteku, primjerice <code>Rad_W7_3A07.json</code>, predaje dogovorenim putem, primjerice u Loomenu.</li>
+   <li>Spremi predaje na računalo i po potrebi raspakiraj ZIP. Odaberi više JSON datoteka odjednom. Za svaku se provjere izvode ispočetka na zasebnom virtualnom računalu. Kopije cijelog profila i HTML izvještaji ne uvoze se u ovaj pregled.</li>
+   <li>Otvori pojedini rad za provjeru naredbi i obrazloženja. Po potrebi izvezi sažetak u CSV. Učitavaj jedan razred odjednom.</li></ol>
+   <p>Za pregled vrijedi ograničenje od ${limit} radova, najviše 5 MB po datoteci i 30 MB ukupno. Za lokalne datoteke možeš učenicima zadati oznaku vježbe iz popisa umjesto poveznice.</p></details>`;
+  const empty=()=>`<section class="sheet intake">
+    <div class="intakeicon">${icon('upload')}</div><h2>Učitaj predaje jednog razreda</h2>
+    <p>Odaberi učeničke radove u formatu JSON. Primjer imena datoteke je <b>Rad_W7_3A07.json</b>. Pregledat ćeš zadatke, korištenu pomoć i zaključke, a bodovi će se izračunati ponovnim izvođenjem svake vježbe.</p>
+    <div class="row">${files()}${btn('sampleClass','Isprobaj na primjeru','play')}</div>
+    <small>Datoteke se obrađuju samo u ovoj kartici. Ne mijenjaju učeničke profile.</small></section>`;
+  const summary=(d)=>{
+   const len=d.accepted.length;
+   return `<div class="classStats">
+    ${stat(len,'U sažetku') }${stat(d.done+' / '+len,'Završeno')}
+    ${stat(len?d.average.toLocaleString('hr',{maximumFractionDigits:1})+' / 100':'—','Prosjek bodova')}
+    ${stat(d.accepted.filter(r=>!r.note).length,'Bez zaključka')}</div>`;
+  };
+  const diagnostics=d=>{
+   if(!workshop||!d.accepted.length)return '';
+   const l=A.workshops.find(l=>l.id===workshop);
+   const detail=(a,b)=>a+' / '+b;
+   const compare=d.accepted.filter(r=>r.z.compare.length);
+   const last=d.accepted.filter(r=>r.z.finish.length);
+   const attempts=d.accepted.map(r=>r.z);
+   return `<details class="sheet diagnostic"><summary>Pregled po zadacima · ${esc(l.title)}</summary>
+    <p>Točna prva usporedba <b>${detail(compare.filter(r=>r.z.compare[0]===l.predict.answer).length,compare.length)}</b> · Točan prvi završni odgovor <b>${detail(last.filter(r=>r.z.finish[0]===l.finish.answer).length,last.length)}</b>. Uključeni su samo radovi s odgovorom na to pitanje.</p>
+    ${d.pending.size?`<p>Posljednji otvoreni koraci u nedovršenim radovima</p><div class="stoplist">${[...d.pending.entries()].map(([k,v])=>`<span>${esc(k)} · ${v}</span>`).join('')}</div>`:''}
+    <p class="small">Brojčani pregled prikazuje radove iz odabranog sažetka. Jedan rad može uključivati i natuknicu i postupak za isti zadatak.</p>
+    <div class="tablebox"><table><thead><tr><th>Zadatak</th><th>Riješeno</th><th>Natuknica</th><th>Postupak</th></tr></thead><tbody>
+    ${Array.from({length:12},(_,i)=>`<tr><th scope="row">${i+1}. ${esc(W.problem(l,i).goal).replaceAll(String.fromCharCode(96),'')}</th>
+      <td>${attempts.filter(z=>z.i>i).length} / ${attempts.length}</td>
+      <td>${d.accepted.filter(r=>r.rec.helps[i]&1).length}</td>
+      <td>${d.accepted.filter(r=>r.rec.helps[i]&2).length}</td></tr>`).join('')}
+    </tbody></table></div></details>`;
+  };
+  const table=d=>`<div class="sheet results"><div class="filters">
+   <label>Vježba<select id="chooseLab">${option('','Sve vježbe',workshop)}
+    ${A.workshops.filter(l=>rows.some(r=>r.id===l.id)).map(l=>option(l.id,title(l),workshop)).join('')}</select></label>
+   <label>Radovi<select id="chooseStatus">${[['','Svi radovi'],['partial','U tijeku'],['complete','Završeni'],['noNote','Bez zaključka'],['conflict','Više verzija']].map(([id,t])=>option(id,t,status)).join('')}</select></label>
+   <button class="secondary" data-a="classCsv" ${d.accepted.length?'':'disabled'}>${icon('download')}Izvezi CSV (${d.accepted.length})</button></div>
+   ${d.conflicts?`<div class="warning">Više verzija za istu oznaku i vježbu · ${d.conflicts}. Izostavljene su iz sažetka i CSV-a. Pregledaj ih pa ukloni višak iz prikaza. Izvorne datoteke ostaju sačuvane.</div>`:''}
+   ${d.visible.length?`<div class="tablebox"><table aria-label="Učitani radovi"><thead><tr><th>Oznaka učenika</th><th>Vježba</th><th>Zadaci</th><th>Bodovi</th><th>Pomoć</th><th>Zaključak</th><th>Rad</th></tr></thead>
+    <tbody>${d.visible.map(r=>{
+     const i=rows.indexOf(r);
+     return `<tr><th scope="row">${esc(r.student)}${d.conflict(r)?'<span class="duplicate">Više verzija</span>':''}<small>${esc(r.file)}</small></th>
+      <td><b>${r.id} · ${r.z.lesson.subject}</b><small>${esc(r.z.lesson.title)}</small></td>
+      <td>${r.z.i} / 12<small class="${r.done?'ok':''}">${r.done?'Završeno':'U tijeku'}</small></td><td><b class="points">${r.score} / 100</b></td>
+      <td>N ${r.hints} · P ${r.solutions}</td><td>${r.note?'Upisan':'Nedostaje'}</td>
+      <td><div class="row">${btn('inspect:'+i,'Pregledaj','','quiet')}${sq('dismiss:'+i,'cross','Ukloni rad iz prikaza')}</div></td></tr>`;
+     }).join('')}</tbody></table></div>`:'<p>Nema radova za odabrane filtre.</p>'}
+   <p class="small">N označava broj zadataka s natuknicom, P broj zadataka s prikazanim postupkom. Pomoć i ponavljanja vode se prema učenikovu zapisu. Zaključak pregledava nastavnik.</p></div>`;
+  function render(){
+   const d=overview();
+   main.innerHTML=`<div class="teacher">
+    <div class="between classTop"><div><div class="kicker">Linux Akademija · ${version}</div><h1>Nastavnički pregled</h1></div>
+    ${rows.length?`<div class="row">${demo?'':files()}${btn('clearClass',demo?'Zatvori primjer':'Očisti pregled','reset')}</div>`:''}</div>
+    ${demo?'<div class="success">Primjer s izmišljenim podacima. Zatvori primjer prije učitavanja učeničkih radova.</div>':''}
+    ${failures.length?`<details class="warning" open><summary>Neučitane datoteke · ${failures.length}</summary>${failures.map(v=>`<div>${esc(v)}</div>`).join('')}</details>`:''}
+    ${repeated?`<p class="small">Preskočene istovjetne kopije · ${repeated}</p>`:''}
+    ${rows.length?summary(d)+table(d)+diagnostics(d)+`<p class="small">${workshop?'':'Odaberi pojedinu vježbu za analizu po zadacima. '}CSV obuhvaća odabrane radove iz sažetka. Rezultati uključuju i nedovršene radove ako ih prikazuješ.</p>`:empty()}
+    ${notes()}<p class="small">Zapisi se mogu uređivati. Provjeri učenikovo obrazloženje i izvođenje prije ocjenjivanja. Odlaskom iz pregleda briše se ovaj popis iz memorije kartice. Datoteke ostaju na računalu.</p>
+    </div>`;
+   if(rows.length){
+    $('#chooseLab').onchange=e=>{workshop=e.target.value;render()};
+    $('#chooseStatus').onchange=e=>{status=e.target.value;render()};
+   }
+   if(!demo)$('#classFiles').onchange=e=>read(Array.from(e.target.files));
+  }
+  function insert(text,file,size){
+   const row=S.evaluate(text,simulate);row.file=file;row.size=size;
+   if(!S.ingest(rows,row)){repeated++;return false}
+   return true;
+  }
+  async function read(files){
+   if(busy||demo||!files.length)return;
+   failures=[];repeated=0;
+   if(files.length>limit){failures.push('Odaberi najviše '+limit+' datoteka odjednom.');render();return}
+   const mark=++token;
+   busy=true;
+   // Hide prior controls during reads. Leaving the page invalidates mark.
+   main.innerHTML='<section class="sheet intake"><h2>Provjera predaja</h2><p id="classLoading" role="status"></p></section>';
+   let used=rows.reduce((n,r)=>n+r.size,0);
+   for(const [i,f] of files.entries()){
+    if(token!==mark)return;
+    $('#classLoading').textContent='Provjeravam rad '+(i+1)+' od '+files.length;
+    try{
+     if(!/\.json$/i.test(f.name))throw Error('Odaberi JSON rad.');
+     if(f.size>S.maxSize)throw Error('Datoteka je veća od 5 MB.');
+     if(rows.length>=limit||f.size+used>bytes)throw Error('Ograničenje pregleda je 120 radova i 30 MB ukupno.');
+     const raw=await f.text();
+     if(token!==mark)return;
+     if(insert(raw,f.name,f.size))used+=f.size;
+    }catch(err){
+     if(token!==mark)return;
+     failures.push(f.name+' · '+err.message);
+    }
+   }
+   if(token!==mark)return;
+   workshop='';status='';busy=false;render();
+  }
+  function samples(){
+   const l=A.workshops.find(l=>l.id==='W7');
+   clear();demo=true;workshop=l.id;
+   for(const [j,end] of [12,6,9].entries()){
+    const r=W.record(),name='Primjer '+(j+1);
+    const pick=(step,choice)=>r.log.push({step,choice});
+    for(let i=0;i<end;i++){
+     if(i===2)pick('prediction',(l.predict.answer+1)%3);
+     if(i===6){
+      if(j===2)pick('compare',(l.predict.answer+1)%3);
+      pick('compare',l.predict.answer);
+     }
+     if(j===2&&i===4){r.log.push(['pwd',12]);r.helps[i]=3}
+     for(const s of W.problem(l,i).solution)r.log.push([s,12]);
+    }
+    if(end===12){
+     pick('finish',l.finish.answer);
+     r.note='Nakon promjene mape naredba cat najava.txt prikazala je 11 umjesto 10 sati. Apsolutna putanja do odobrene najave u oba je pokusa dala 11 sati.';
+    }
+    insert(S.serialize(l.id,r,name,version),'Rad_W7_Primjer_'+(j+1)+'.json',0);
+   }
+   render();
+  }
+  function inspect(row){
+   const all=row.rec.log.map((e,i)=>{
+    const line=Array.isArray(e)?e[0]+(e.length===5?' [spremljeno]':''):
+     ({prediction:'Predviđanje',compare:'Usporedba',finish:'Završno pitanje'})[e.step]+' · odgovor '+(e.choice+1);
+    return (i+1)+'. '+line;
+   }).join('\n');
+   popup('Pregled rada · '+row.id,`<div class="row btns">${btn('teacherHtml','Preuzmi izvještaj','download')}<small>Predaja iz verzije ${esc(row.version)}</small></div>
+    ${workUI.report(row.z,row.rec,row.student,false)}
+    <details><summary>Redoslijed naredbi i odgovora</summary><pre>${esc(all)}</pre></details>`,true);
+   $('[data-a="teacherHtml"]').onclick=e=>{
+    e.preventDefault();e.stopPropagation();
+    download('Izvjestaj_'+row.id+'_'+row.student.replace(/[^\p{L}\d_-]/gu,'_')+'.html',workUI.documentFor(row.z,row.rec,row.student,version),'text/html;charset=utf-8');
+   };
+  }
+  function action(a,k){
+   if(busy)return;
+   switch(a){
+   case 'sampleClass':samples();break;
+   case 'readFiles':$('#classFiles').click();break;
+   case 'clearClass':
+    if(demo){clear();render();break}
+    ask('Očisti pregled?','Popis će se ukloniti iz memorije. Datoteke ostaju na računalu.',()=>{clear();render()},'Očisti pregled');break;
+   case 'dismiss':{
+    const row=rows[+k];
+    ask('Ukloni rad iz prikaza?',esc(row.student+' · '+row.id+' · '+row.file)+'<br>Ostale predaje i izvorne datoteke ostaju sačuvane.',()=>{
+     rows=rows.filter(v=>v!==row);
+     if(!rows.length)clear();
+     else{if(!rows.some(v=>v.id===workshop))workshop='';if(!overview().visible.length)status=''}
+     render();
+    },'Ukloni iz prikaza');break}
+   case 'inspect':inspect(rows[+k]);break;
+   case 'classCsv':{
+    const d=overview();
+    if(!d.accepted.length){toast('Odaberi radove za izvoz.');break}
+    download((demo?'Primjer_':'')+'Linux_Akademija_'+(workshop||'Radovi')+'.csv',S.csv(d.accepted),'text/csv;charset=utf-8');break}
+   }
+  }
+  return {render,read,clear,action,overview};
+ };
+})();
+
+</script>
+<script>
 /* Linux Akademija · local classroom UI. Session data never leaves this document. */
 (() => {
 'use strict';
@@ -4837,7 +6171,7 @@ const A=globalThis.LA, {lessons, challenges,workshops}=A, W=A.Work, $=q=>documen
 const tracks=['Osnove Linuxa','Administracija sustava','Sigurnost sustava'];
 const groups=[/^L/,/^OS/,/^SIS/].map(p=>lessons.filter(l=>p.test(l.id)));
 const all=[...lessons,...challenges,...workshops], byId=id=>all.find(l=>l.id===id);
-const version='0.2.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
+const version='0.3.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
 const section=lesson=>Math.max(0,groups.findIndex(g=>g.includes(lesson)));
 const esc=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const rich=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
@@ -4873,6 +6207,8 @@ const badge=i=>`<span class="track-art t${i}">${Art.tracks[i]}</span>`;
 const bar=(n,m)=>`<span class="meter"><i style="width:${Math.round(100*n/m)}%"></i></span>`;
 const modal=$('#modal'), main=$('#main');
 const workUI=A.workView({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo});
+const teacher=A.teacherView({main,$,esc,btn,sq,icon,workUI,simulate,version,popup,ask,download,toast});
+let filter='all';
 let p, ws, screen='home', id='', lesson, state, rec, n=0, lines=[], history=[], histIndex=0, draft='', tip=0, theory=false, view='files', folder, selected, editing, notice, toastTimer, waiting, confirmAction, choice=-1, wrong=false, expanded=false;
 let active='guest', storageOK=true;
 const blank=name=>({format:'LA1',name,track:0,depth:3,levels:{},last:[],exams:{},work:{}});
@@ -4905,6 +6241,11 @@ const completed=g=>g.filter(finished).length;
 const modeSelect=()=>`<label class="row small">Težina <span class="drop"><select aria-label="Težina" id="depth">${['Easy','Moderate','Hard'].map((m,i)=>`<option value="${i+3}" ${p.depth===i+3?'selected':''}>${m}</option>`).join('')}</select>${icon('down')}</span></label>`;
 const initials=()=>p.name==='Gost'?icon('user'):esc(p.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase());
 function header(){
+ if(screen==='teacher'){
+  $('#top').innerHTML=`<div class="wrap teacherNav"><button data-a="home" class="wordmark">${Art.logo}Linux Akademija</button>${btn('workshops','Vježbe','back','quiet')}</div>`;
+  return;
+ }
+ teacher.clear();
  const at=screen==='lab'?('free'===id?'free':isExam()?'exams':isWork()?'workshops':'home'):screen;
  $('#top').innerHTML=`<div class="wrap nav"><button data-a="home" class="wordmark">${Art.logo}Linux Akademija</button>
  <nav aria-label="Glavni izbornik">${[['home','Učenje','book'],['workshops','Vježbe','flask'],['free','<span><span class="longname">Slobodni </span>terminal</span>','term'],['exams','Izazovi','cup']].map(([a,t,i])=>btn(a,t,i,at===a?'active':'')).join('')}</nav>
@@ -5006,7 +6347,7 @@ function defaultView(){
 }
 function renderLab(){
  const exam=isExam();
- main.innerHTML=`<div class="between labtop"><div class="row">${sq(exam?'exams':isWork()?'workshops':'home','back',exam?'Izazovi':isWork()?'Sve vježbe':'Povratak na razine')}<div><div class="kicker">${isWork()?lesson.subject+' · '+lesson.ref+' · 90 min':lesson?(exam?'Praktični izazov':tracks[p.track])+' · '+id:'Vježbalište'}</div>
+ main.innerHTML=`<div class="between labtop"><div class="row">${sq(exam?'exams':isWork()?'workshops':'home','back',exam?'Izazovi':isWork()?'Sve vježbe':'Povratak na razine')}<div><div class="kicker">${isWork()?lesson.subject+' · '+lesson.id+' · '+lesson.ref+' · 90 min':lesson?(exam?'Praktični izazov':tracks[p.track])+' · '+id:'Vježbalište'}</div>
  <h1>${esc(lesson?.title||'Slobodni terminal')}</h1></div></div><div class="row">${isLab()?modeSelect():isWork()?btn('phases','Tijek vježbe','list')+btn('worksheet','Izvještaj','file'):''}${sq('reset','reset','Vrati početno stanje')}</div></div>
  <div class="lab ${!lesson?'free':''} ${expanded?'expanded':''}">
  ${lesson?'<section class="sheet guide" id="guide"></section>':''}
@@ -5196,7 +6537,7 @@ function popup(title,body,wide=false){
 }
 function closePopup(){
  if(editing&&editing.text!==$('#pad')?.value&&!confirm('Zatvoriti uređivač i odbaciti nespremljene promjene?'))return;
- editing=null;waiting=null;modal.close();if(screen==='lab')focusLine();
+ editing=null;waiting=null;confirmAction=null;modal.close();modal.innerHTML="";if(screen==='lab')focusLine();
 }
 modal.oncancel=e=>{e.preventDefault();closePopup()};
 function ask(title,body,fn,label='Potvrdi'){
@@ -5266,7 +6607,7 @@ function report(){
  <div class="reportgrid">${groups.map((g,i)=>`<div><b>${tracks[i]}</b><span>${completed(g)} / ${g.length} razina</span>${bar(completed(g),g.length)}${xp(sum(g))}</div>`).join('')}</div>
  <p class="small">Završene razine prate trenutačnu težinu. XP ostaje nakon ponavljanja i promjene težine. Bodovi prikazuju napredak uz dostupnu pomoć. Nisu školska ocjena ni potvrda samostalnog rada.</p>
  <div class="row btns">${btn('export','Izvezi JSON','download','primary')}${btn('import','Uvezi JSON','upload')}${btn('print','Ispis / PDF','print')}${btn('profile','Promijeni profil','user')}</div><input hidden type="file" id="importfile" accept=".json,application/json">
- <p class="small">Na zajedničkom računalu odaberi svoj profil prije rada. Kopija JSON uključuje zapis naredbi i sadržaj spremljen u uređivaču. Koristi samo nastavne podatke.</p>
+ <p class="small">Na zajedničkom računalu odaberi svoj profil prije rada. JSON profila uključuje sav rad i tekst iz uređivača. Za predaju pojedine vježbe otvori Izvještaj u toj vježbi. Koristi samo nastavne podatke.</p>
  <h3>Laboratorijske vježbe</h3>${workshops.map(l=>{const z=workSummary(l);return val(l.subject+' · '+l.ref+' · '+l.title,z?z.i+'/12 · '+W.score(z)+' / 100':p.work[l.id]?'Provjeri zapis':'Bez pokušaja')}).join('')}
  <h3>Praktični izazovi</h3>${challenges.map(l=>{const r=p.exams[l.id];return val(l.title,r?'Prvi '+r.first+' · zadnji '+r.last+' · najbolji '+r.best+' / 100 · pokušaja '+r.count:'Bez predaje')}).join('')}
  <h3>Rad po razinama</h3>${total.length?total.map(summary).join(''):'<p>Pokreni prvu razinu da se ovdje prikaže napredak.</p>'}
@@ -5343,7 +6684,7 @@ function about(){
  popup('O Linux Akademiji',`<p>Od prve naredbe do sigurnosti sustava. Svaka razina ima vlastiti simulirani Ubuntu. Slobodni terminal čuva zaseban radni prostor.</p>
  <h3>Kako učiti</h3><p>Pročitaj cilj i pogledaj primjer u zasebnoj simulaciji. Zatim samostalno upiši naredbe. Stanje datoteka, računa, procesa i diskova možeš pratiti uz terminal. Za usporedbu na početnoj stranici pokreni pokus A/B za svaku putanju.</p>
  <p>Easy daje tri zadatka uz vođenje. Moderate dodaje četvrti zadatak i nudi pomoć na zahtjev. Hard dodaje peti zadatak i pomoć nakon prve naredbe. Svaki zadatak donosi 20 XP samo jednom. Točan završni odgovor potvrđuje razinu.</p>
- <h3>Vježbe za dvosat</h3><p>Izvedi oba pokusa u vlastitom terminalu. Usporedi dokaze, primijeni postupak na novom primjeru i pronađi kvar. U izborniku Izvještaj dodaj zaključak i preuzmi rad za nastavnika. Bodovi za vježbe vode se odvojeno od XP-a.</p>
+ <h3>Vježbe za dvosat</h3><p>Izvedi oba pokusa u vlastitom terminalu. Usporedi dokaze, primijeni postupak na novom primjeru i pronađi kvar. U izborniku Izvještaj dodaj zaključak i preuzmi rad za nastavnika u JSON obliku. Nastavnički pregled dostupan je na popisu vježbi. Bodovi za vježbe vode se odvojeno od XP-a.</p>
  <h3>Granice simulacije</h3><p>Naredbe rade samo nad nastavnim podacima u pregledniku. Ovdje su prijave bez lozinke, promjene grupa vrijede odmah i dio se neuspjelih radnji poništava. Podržane su odabrane opcije, obične tekstualne datoteke i ograničene skripte. Mreža, servisi, arhive i šifriranje samo su modeli. Rezultati se mogu lokalno mijenjati.</p>
  <p>Za rad bez mreže spremi HTML i otvori ga u pregledniku. Rezultate zasebno prenesi kroz Moj rad.</p>${btn('offline','Preuzmi HTML','download','primary')}`);
 }
@@ -5364,7 +6705,22 @@ function workSummary(l){
 function workList(){
  screen='workshops';id='';setHash('vjezbe');header();
  document.title='Laboratorijske vježbe · Linux Akademija';main.className='wrap';
- main.innerHTML=workUI.catalog(workSummary)+foot();scrollTo(0,0);
+ main.innerHTML=workUI.catalog(workSummary,filter)+foot();scrollTo(0,0);
+}
+function showTeacher(){
+ screen='teacher';id='';setHash('nastavnik');header();teacher.clear();
+ document.title='Nastavnički pregled · Linux Akademija';main.className='wrap';
+ teacher.render();scrollTo(0,0);
+}
+function submitCopy(){
+ const entry=$('#studentMark'),feedback=$('#saveResult');
+ try{
+  const json=A.Submissions.serialize(id,rec,entry.value,version);
+  const pkg=JSON.parse(json);
+  const name='Rad_'+id+'_'+pkg.student.replace(/[^\p{L}\d_-]/gu,'_')+'.json';
+  download(name,json,'application/json');
+  feedback.className='ok';feedback.textContent='Preuzimanje je pokrenuto. Za predaju priloži datoteku '+name+'.';
+ }catch(e){feedback.className='bad';feedback.textContent=e.message;entry.focus()}
 }
 function workAnswer(){
  const step=W.gate(ws);
@@ -5396,7 +6752,10 @@ function networkPanel(s){
 function action(a,k){
  switch(a){
  case 'home':home();break;
- case 'workshops':workList();break;
+ case 'workshops':filter='all';workList();break;
+ case 'teacher':showTeacher();break;
+ case 'filterLab':filter=k;workList();break;
+ case 'saveForClass':submitCopy();break;
  case 'phases':popup('Tijek vježbe',workUI.phases(ws),true);break;
  case 'evidence':popup('Ispisi iz tvojih pokusa',workUI.compare(ws),true);break;
  case 'workDemo':popup('Primjer u zasebnoj simulaciji',workUI.sample(ws),true);break;
@@ -5416,7 +6775,7 @@ function action(a,k){
  case 'guest':switchTo('guest','Gost');break;
  case 'open':openLab(k);break;
  case 'close':closePopup();break;
- case 'confirm':closePopup();confirmAction();break;
+ case 'confirm':{const fn=confirmAction;closePopup();fn?.();break}
  case 'report':report();break;
  case 'about':about();break;
  case 'offline':offline();break;
@@ -5463,6 +6822,7 @@ function action(a,k){
   else if(+k<3)keyDown({key:k==='1'?'ArrowUp':'ArrowDown',preventDefault(){},target:el});
   else el.setRangeText($('#keys').children[+k].textContent,el.selectionStart,el.selectionEnd,'end');
   break}
+ default:if(screen==='teacher')teacher.action(a,k);
  }
 }
 document.addEventListener('click',e=>{
@@ -5477,7 +6837,8 @@ try{const key=sessionStorage.getItem(profiles+'active');if(key&&get(key))resumed
 load(resumed);
 function route(){
  const key=window.location?.hash.slice(1);
- if(key==='vjezbe')workList();
+ if(key==='vjezbe'){filter='all';workList()}
+ else if(key==='nastavnik')showTeacher();
  else if(workshops.some(l=>l.id===key))openLab(key);
  else home();
 }
