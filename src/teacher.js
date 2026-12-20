@@ -1,8 +1,8 @@
 /* Offline teacher review. No access to local profiles or browser storage. */
 (() => {
  'use strict';
- const A=globalThis.LA,W=A.Work,S=A.Submissions;
- A.teacherView=({main,$,esc,btn,sq,icon,workUI,simulate,version,popup,ask,download,toast})=>{
+ const A=globalThis.LA,W=A.Work,E=A.Exam,S=A.Submissions;
+ A.teacherView=({main,$,esc,btn,sq,icon,workUI,examUI,simulate,version,popup,ask,download,toast})=>{
   const limit=120,bytes=30000000;
   let rows=[],failures=[],workshop='',status='',demo=false,token=0,busy=false,repeated=0;
   const clear=()=>{token++;rows=[];failures=[];workshop='';status='';demo=false;busy=false;repeated=0};
@@ -12,26 +12,27 @@
   const stat=(v,t)=>`<div><b>${v}</b><span>${t}</span></div>`;
   const files=()=>`<input type="file" id="classFiles" multiple hidden accept=".json,application/json">
     ${btn('readFiles',rows.length?'Dodaj radove':'Učitaj radove','upload','primary')}`;
-  const notes=()=>`<details class="instructions"><summary>Kako podijeliti vježbu i prikupiti radove</summary>
-   <ol><li>Na popisu vježbi otvori dvosat i podijeli njegovu poveznicu s učenicima. Svaki učenik na zajedničkom računalu treba odabrati svoju oznaku profila.</li>
-   <li>Učenik otvara <b>Izvještaj</b>, zapisuje zaključak i odabire <b>Preuzmi rad za nastavnika</b>. Spremljenu datoteku, primjerice <code>Rad_W7_3A07.json</code>, predaje dogovorenim putem, primjerice u Loomenu.</li>
-   <li>Spremi predaje na računalo i po potrebi raspakiraj ZIP. Odaberi više JSON datoteka odjednom. Za svaku se provjere izvode ispočetka na zasebnom virtualnom računalu. Kopije cijelog profila i HTML izvještaji ne uvoze se u ovaj pregled.</li>
+  const notes=()=>`<details class="instructions"><summary>Kako zadati rad i prikupiti predaje</summary>
+   <ol><li>Otvori dvosat ili inačicu provjere i podijeli poveznicu s učenicima. Za provjeru svakom učeniku zadaj samo jednu inačicu, A ili B. Svaki učenik na zajedničkom računalu treba odabrati svoju oznaku profila.</li>
+   <li>Učenik nakon završetka rada otvara <b>Izvještaj</b> i odabire <b>Preuzmi rad za nastavnika</b>. Spremljenu datoteku, primjerice <code>Rad_W7_3A07.json</code>, predaje dogovorenim putem, primjerice u Loomenu.</li>
+   <li>Spremi predaje na računalo i po potrebi raspakiraj ZIP. Odaberi više JSON datoteka odjednom. Svaki se rad ponovno izvodi na zasebnom virtualnom računalu. Kopije cijelog profila i HTML izvještaji ne uvoze se u ovaj pregled.</li>
    <li>Otvori pojedini rad za provjeru naredbi i obrazloženja. Po potrebi izvezi sažetak u CSV. Učitavaj jedan razred odjednom.</li></ol>
    <p>Za pregled vrijedi ograničenje od ${limit} radova, najviše 5 MB po datoteci i 30 MB ukupno. Za lokalne datoteke možeš učenicima zadati oznaku vježbe iz popisa umjesto poveznice.</p></details>`;
   const empty=()=>`<section class="sheet intake">
     <div class="intakeicon">${icon('upload')}</div><h2>Učitaj predaje jednog razreda</h2>
-    <p>Odaberi učeničke radove u formatu JSON. Primjer imena datoteke je <b>Rad_W7_3A07.json</b>. Pregledat ćeš zadatke, korištenu pomoć i zaključke, a bodovi će se izračunati ponovnim izvođenjem svake vježbe.</p>
-    <div class="row">${files()}${btn('sampleClass','Isprobaj na primjeru','play')}</div>
+    <p>Odaberi učeničke radove u formatu JSON. Možeš kombinirati dvosate, provjere i kratke izazove. Pregledat ćeš zadatke, korištenu pomoć i zaključke, a bodovi će se izračunati ponovnim izvođenjem svakog rada.</p>
+    <div class="row">${files()}${btn('sampleClass','Primjer dvosata','play')}${btn('sampleTest','Primjer provjere A i B','play')}</div>
     <small>Datoteke se obrađuju samo u ovoj kartici. Ne mijenjaju učeničke profile.</small></section>`;
   const summary=(d)=>{
    const len=d.accepted.length;
    return `<div class="classStats">
     ${stat(len,'U sažetku') }${stat(d.done+' / '+len,'Završeno')}
     ${stat(len?d.average.toLocaleString('hr',{maximumFractionDigits:1})+' / 100':'—','Prosjek bodova')}
-    ${stat(d.accepted.filter(r=>!r.note).length,'Bez zaključka')}</div>`;
+    ${stat(d.accepted.filter(r=>!r.z.lesson.short&&!r.note).length,'Bez osvrta')}</div>`;
   };
   const diagnostics=d=>{
    if(!workshop||!d.accepted.length)return '';
+   if(d.accepted[0].kind==='exam')return examUI.diagnostics(d.accepted);
    const l=A.workshops.find(l=>l.id===workshop);
    const detail=(a,b)=>a+' / '+b;
    const compare=d.accepted.filter(r=>r.z.compare.length);
@@ -49,21 +50,23 @@
     </tbody></table></div></details>`;
   };
   const table=d=>`<div class="sheet results"><div class="filters">
-   <label>Vježba<select id="chooseLab">${option('','Sve vježbe',workshop)}
-    ${A.workshops.filter(l=>rows.some(r=>r.id===l.id)).map(l=>option(l.id,title(l),workshop)).join('')}</select></label>
-   <label>Radovi<select id="chooseStatus">${[['','Svi radovi'],['partial','U tijeku'],['complete','Završeni'],['noNote','Bez zaključka'],['conflict','Više verzija']].map(([id,t])=>option(id,t,status)).join('')}</select></label>
+   <label>Vrsta rada<select id="chooseLab">${option('','Svi radovi',workshop)}
+    ${demo&&rows.some(r=>r.kind==='exam')?option('DEMO','Primjer · A i B · Priprema poziva',workshop)+['A','B'].map(v=>option('DEMO'+v,'Primjer · '+v,workshop)).join(''):''}
+    ${E.groups.filter(g=>rows.some(r=>r.z.lesson.set===g.id)).map(g=>option(g.id,g.id+' · A i B · '+g.title,workshop)).join('')}
+    ${[...A.assessments,...E.short,...A.workshops].filter(l=>rows.some(r=>r.id===l.id)).map(l=>option(l.id,title(l),workshop)).join('')}</select></label>
+   <label>Prikaz<select id="chooseStatus">${[['','Svi radovi'],['partial','U tijeku'],['complete','Završeni'],['noNote','Bez osvrta'],['conflict','Više verzija']].map(([id,t])=>option(id,t,status)).join('')}</select></label>
    <button class="secondary" data-a="classCsv" ${d.accepted.length?'':'disabled'}>${icon('download')}Izvezi CSV (${d.accepted.length})</button></div>
-   ${d.conflicts?`<div class="warning">Više verzija za istu oznaku i vježbu · ${d.conflicts}. Izostavljene su iz sažetka i CSV-a. Pregledaj ih pa ukloni višak iz prikaza. Izvorne datoteke ostaju sačuvane.</div>`:''}
-   ${d.visible.length?`<div class="tablebox"><table aria-label="Učitani radovi"><thead><tr><th>Oznaka učenika</th><th>Vježba</th><th>Zadaci</th><th>Bodovi</th><th>Pomoć</th><th>Zaključak</th><th>Rad</th></tr></thead>
+   ${d.conflicts?`<div class="warning">Više verzija za istog učenika i rad, uključujući inačice A i B · ${d.conflicts}. Izostavljene su iz sažetka i CSV-a. Prikaži sve radove, usporedi ih i ukloni višak iz prikaza. Izvorne datoteke ostaju sačuvane.</div>`:''}
+   ${d.visible.length?`<div class="tablebox"><table aria-label="Učitani radovi"><thead><tr><th>Oznaka učenika</th><th>Rad</th><th>Zadaci</th><th>Bodovi</th><th>Pomoć</th><th>Osvrt</th><th>Detalji</th></tr></thead>
     <tbody>${d.visible.map(r=>{
      const i=rows.indexOf(r);
      return `<tr><th scope="row">${esc(r.student)}${d.conflict(r)?'<span class="duplicate">Više verzija</span>':''}<small>${esc(r.file)}</small></th>
       <td><b>${r.id} · ${r.z.lesson.subject}</b><small>${esc(r.z.lesson.title)}</small></td>
-      <td>${r.z.i} / 12<small class="${r.done?'ok':''}">${r.done?'Završeno':'U tijeku'}</small></td><td><b class="points">${r.score} / 100</b></td>
-      <td>N ${r.hints} · P ${r.solutions}</td><td>${r.note?'Upisan':'Nedostaje'}</td>
+      <td>${r.z.i} / ${r.kind==='exam'?r.z.tests.length:12}<small class="${r.done?'ok':''}">${r.done?'Završeno':'U tijeku'}</small></td><td><b class="points">${r.score} / 100</b></td>
+      <td>${r.kind==='exam'?'—':'N '+r.hints+' · P '+r.solutions}</td><td>${r.z.lesson.short?'—':r.note?'Upisan':'Nedostaje'}</td>
       <td><div class="row">${btn('inspect:'+i,'Pregledaj','','quiet')}${sq('dismiss:'+i,'cross','Ukloni rad iz prikaza')}</div></td></tr>`;
      }).join('')}</tbody></table></div>`:'<p>Nema radova za odabrane filtre.</p>'}
-   <p class="small">N označava broj zadataka s natuknicom, P broj zadataka s prikazanim postupkom. Pomoć i ponavljanja vode se prema učenikovu zapisu. Zaključak pregledava nastavnik.</p></div>`;
+   <p class="small">N označava broj zadataka s natuknicom, P broj zadataka s prikazanim postupkom. Provjere i izazovi nemaju natuknice ni postupke. Osvrt pregledava nastavnik. Kratki izazovi nemaju polje za osvrt.</p></div>`;
   function render(){
    const d=overview();
    main.innerHTML=`<div class="teacher">
@@ -72,7 +75,7 @@
     ${demo?'<div class="success">Primjer s izmišljenim podacima. Zatvori primjer prije učitavanja učeničkih radova.</div>':''}
     ${failures.length?`<details class="warning" open><summary>Neučitane datoteke · ${failures.length}</summary>${failures.map(v=>`<div>${esc(v)}</div>`).join('')}</details>`:''}
     ${repeated?`<p class="small">Preskočene istovjetne kopije · ${repeated}</p>`:''}
-    ${rows.length?summary(d)+table(d)+diagnostics(d)+`<p class="small">${workshop?'':'Odaberi pojedinu vježbu za analizu po zadacima. '}CSV obuhvaća odabrane radove iz sažetka. Rezultati uključuju i nedovršene radove ako ih prikazuješ.</p>`:empty()}
+    ${rows.length?summary(d)+table(d)+diagnostics(d)+`<p class="small">${workshop?'':'Odaberi rad ili par inačica A i B za analizu po zadacima. '}CSV obuhvaća odabrane radove iz sažetka. Rezultati uključuju i nedovršene radove ako ih prikazuješ.</p>`:empty()}
     ${notes()}<p class="small">Zapisi se mogu uređivati. Provjeri učenikovo obrazloženje i izvođenje prije ocjenjivanja. Odlaskom iz pregleda briše se ovaj popis iz memorije kartice. Datoteke ostaju na računalu.</p>
     </div>`;
    if(rows.length){
@@ -113,6 +116,32 @@
    if(token!==mark)return;
    workshop='';status='';busy=false;render();
   }
+  // The public demo uses a separate exercise so it never reveals an exam solution.
+  function sampleTest(){
+   clear();demo=true;workshop='DEMO';
+   for(const [j,end] of [5,7,8,6].entries()){
+    const variant=j%2?'B':'A',dept=j%2?'Glazba':'Sport',id='DEMO'+variant;
+    const commands=['mkdir '+dept,'mkdir '+dept+'/Foto','mkdir '+dept+'/Tekst','touch '+dept+'/Foto/popratno.txt',
+     'echo '+dept+' > '+dept+'/naslov.txt','cp '+dept+'/naslov.txt '+dept+'/Tekst/kopija.txt',
+     'echo Petak > '+dept+'/dan.txt','cat '+dept+'/naslov.txt '+dept+'/dan.txt > '+dept+'/poziv.txt'];
+    const tasks=[
+     ['Radna mapa',dept],['Mapa za fotografije',dept+'/Foto'],['Mapa za tekst',dept+'/Tekst'],
+     ['Prazna datoteka',dept+'/Foto/popratno.txt',''],['Naslov',dept+'/naslov.txt',dept+'\n'],
+     ['Kopija naslova',dept+'/Tekst/kopija.txt',dept+'\n'],['Dan održavanja',dept+'/dan.txt','Petak\n'],
+     ['Sastavljanje poziva',dept+'/poziv.txt',dept+'\nPetak\n']
+    ].map(([skill,key,value])=>({skill,goal:value===undefined?'Izradi mapu `'+key+'`.':value?'U `'+key+'` spremi tekst\n'+value.trim():'Izradi praznu datoteku `'+key+'`.',
+     check:s=>{const f=s.fs['/home/ucenik/'+key];return value===undefined?f?.type==='dir':f?.type==='file'&&f.text===value}}));
+    const questions=[
+     {q:'Čime provjeravaš sadašnji direktorij?',options:['pwd','whoami','date'],answer:0,why:'pwd ispisuje apsolutnu putanju radnog direktorija.'},
+     {q:'Što radi naredba mkdir?',options:['Briše datoteku','Stvara direktorij','Čita tekst'],answer:1,why:'mkdir stvara direktorij na zadanoj putanji.'}
+    ];
+    const lesson={title:'Priprema poziva · '+dept,id,subject:'OS',set:workshop,variant,tasks,questions,reflect:'Kako provjeravaš redoslijed redaka u pozivu?'};
+    const rec={log:commands.slice(0,end).map(cmd=>[cmd,3]),examAnswers:[j===0?2:0,j===3?0:1],attempt:1,resets:0,note:j===2?'Naredbom cat pročitam datoteku poziv.txt i provjerim je li naslov prije dana održavanja.':''};
+    const z=E.replay(lesson,rec,simulate),student='Primjer '+(j+1);
+    rows.push({student,version,id,kind:'exam',z,rec,key:workshop+' '+student,score:z.score,done:true,hints:0,solutions:0,note:!!rec.note,commands:end,file:'Rad_'+id+'_Primjer_'+(j+1)+'.json',size:0});
+   }
+   render();
+  }
   function samples(){
    const l=A.workshops.find(l=>l.id==='W7');
    clear();demo=true;workshop=l.id;
@@ -137,6 +166,14 @@
    render();
   }
   function inspect(row){
+   if(row.kind==='exam'){
+    popup('Pregled rada · '+row.id,examUI.report(row.z,row.rec,row.student,false,row.version),true);
+    $('[data-a="teacherHtml"]').onclick=e=>{
+     e.preventDefault();e.stopPropagation();
+     download('Izvjestaj_'+row.id+'_'+row.student.replace(/[^\p{L}\d_-]/gu,'_')+'.html',examUI.documentFor(row.z,row.rec,row.student,row.version),'text/html;charset=utf-8');
+    };
+    return;
+   }
    const all=row.rec.log.map((e,i)=>{
     const line=Array.isArray(e)?e[0]+(e.length===5?' [spremljeno]':''):
      ({prediction:'Predviđanje',compare:'Usporedba',finish:'Završno pitanje'})[e.step]+' · odgovor '+(e.choice+1);
@@ -153,6 +190,7 @@
   function action(a,k){
    if(busy)return;
    switch(a){
+   case 'sampleTest':sampleTest();break;
    case 'sampleClass':samples();break;
    case 'readFiles':$('#classFiles').click();break;
    case 'clearClass':
@@ -163,7 +201,7 @@
     ask('Ukloni rad iz prikaza?',esc(row.student+' · '+row.id+' · '+row.file)+'<br>Ostale predaje i izvorne datoteke ostaju sačuvane.',()=>{
      rows=rows.filter(v=>v!==row);
      if(!rows.length)clear();
-     else{if(!rows.some(v=>v.id===workshop))workshop='';if(!overview().visible.length)status=''}
+     else{if(!rows.some(v=>v.id===workshop||v.z.lesson.set===workshop))workshop='';if(!overview().visible.length)status=''}
      render();
     },'Ukloni iz prikaza');break}
    case 'inspect':inspect(rows[+k]);break;

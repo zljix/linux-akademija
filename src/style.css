@@ -426,3 +426,74 @@ dialog.wide{width:min(800px,95%)}
  .results .row{width:100%;justify-content:space-between}
  .results .quiet{background:var(--soft);flex:1}
 }
+
+/* Praktične provjere i inačice A/B */
+.paperGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.paperCard{display:flex;flex-direction:column;padding:21px;overflow-wrap:anywhere}
+.paperCard .track-art{width:48px;height:48px}
+.paperCard h2{margin-top:3px;font-size:1.24rem}
+.paperCard p{margin:13px 0 16px;font-size:.95rem;color:var(--muted)}
+.paperCard .pairs{display:grid;gap:8px;margin-top:auto}
+.paperRow{display:flex;align-items:center;gap:6px}
+.paperChoice{flex:1;min-width:0;padding:10px 12px;gap:11px;text-align:left;border:1px solid var(--line);border-radius:11px}
+.paperChoice .space{min-width:0}
+.paperChoice small{display:block;color:var(--muted);font-weight:500;font-size:.82rem;margin-top:3px;line-height:1.45}
+.paperChoice .variant{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;color:var(--deep);background:var(--soft);font-weight:720}
+.paperChoice .chev{color:var(--muted);width:17px}
+.paperChoice:hover,.paperChoice:focus-visible{background:#faf9ff;border-color:#bcaeff;color:var(--deep)}
+.paperChoice:hover .variant,.paperChoice:focus-visible .variant{background:var(--purple);color:white}
+.paperRow .square{padding:10px;color:var(--deep)}
+.paperGrid+.timing{margin:14px 0 26px;line-height:1.6}
+
+.paperTasks{margin:13px 0 17px}
+.paperTask,.paperQuestion label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:.94rem;line-height:1.55;overflow-wrap:anywhere}
+.paperTask{padding:11px 6px;border-radius:8px}
+.paperTask+.paperTask{margin-top:3px}
+.paperTask b{color:var(--deep)}
+.paperTask:has(:checked){background:var(--bg)}
+.paperTask:hover,.paperTask:focus-within{background:var(--soft)}
+.paperTasks+.primary{width:100%}
+.inside .paperQuestion{min-width:0;margin:20px 0;padding:0;border:0}
+.paperQuestion legend{width:100%;padding:0 0 9px;font-weight:650;line-height:1.55;overflow-wrap:anywhere}
+.paperQuestion label{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.paperQuestion label+label{margin-top:7px}
+.paperQuestion label:hover{border-color:#bcaeff}
+.paperQuestion label:has(:checked){background:var(--soft);border-color:var(--purple)}
+.paperQuestion label span,.paperTask span{min-width:0}
+.inside .paperQuestion input[type=radio],.paperTask input[type=checkbox]{
+ flex:none;width:18px;height:18px;margin:3px 0 0;padding:0;border:revert;border-radius:revert;
+ accent-color:var(--purple);cursor:pointer
+}
+.proof .req:has(>span>b){padding-bottom:12px;border-bottom:1px solid var(--line);margin:12px 0}
+.proof section:not(.submission)>b:first-child{display:block;padding-top:12px}
+.proof>.sample{font-size:.84rem;margin-bottom:8px;padding:12px}
+@media(max-width:790px){
+ .paperGrid{grid-template-columns:minmax(0,1fr);gap:13px}
+ .paperCard{padding:16px}
+ .paperCard h2{font-size:1.12rem}
+ .paperCard .track-art{width:42px;height:42px}
+}
+@media(max-width:600px){
+ .paperChoice{padding:10px 8px;gap:8px;font-size:.9rem}
+ .paperChoice .variant{width:29px;height:31px}
+ .paperRow{gap:3px}
+ .paperQuestion label{padding:10px;gap:9px}
+ .inside .btns:has(#lockExam) button{width:100%}
+ .results tbody td:nth-child(2):before{content:'Rad'}
+ .results tbody td:nth-child(6):before{content:'Osvrt'}
+ .diagnostic .tablebox th,.diagnostic .tablebox td{padding:8px 5px;font-size:.81rem}
+ .diagnostic .tablebox thead th{white-space:normal}
+ .diagnostic .tablebox tbody th{min-width:108px}
+}
+@media(max-width:375px){
+ .paperChoice .chev{display:none}
+ .paperCard{padding:13px}
+}
+@media print{
+ .proof>.sample{max-height:none;overflow:visible;background:var(--bg);color:var(--ink)}
+ .proof .req:has(>span>b),.proof>.sample{break-inside:avoid}
+}
+
+.paperCard .prepare{font-size:.87rem;align-self:start;margin:12px 0 -6px;padding:5px;color:var(--deep)}.paperCard .prepare:hover{text-decoration:underline}.prepare .ico{width:17px}
+
+.intake .row{flex-wrap:wrap}

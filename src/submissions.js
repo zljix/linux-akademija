@@ -1,8 +1,8 @@
-/* One-workshop submissions. A teacher opens an isolated replay, never a profile.
+/* Single-activity submissions. A teacher opens an isolated replay, never a profile.
  * The record is evidence for review, not proof of identity. */
 (() => {
  'use strict';
- const A=globalThis.LA, W=A.Work, FORMAT='LA-RAD-1', maxSize=5000000;
+ const A=globalThis.LA, W=A.Work, E=A.Exam, PAPER='LA-PROVJERA-1', FORMAT='LA-RAD-1', maxSize=5000000;
  const nameKey=s=>s.trim().replace(/\s+/g,' ').normalize('NFC').toLocaleLowerCase('hr');
  const ensure=(ok,msg='Neispravan zapis vježbe.')=>{if(!ok)throw Error(msg)};
  const cleanName=s=>{
@@ -27,7 +27,10 @@
   return {format:FORMAT,version,student:cleanName(student),workshop:id,record};
  }
  function serialize(id,rec,name,version){
-  const text=JSON.stringify(payload(id,rec,name,version));
+  const l=E.find(id);
+  if(l)ensure(typeof version==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version),'Nepoznata verzija zapisa.');
+  if(l&&!rec.result)throw Error('Prije preuzimanja zaključi pokušaj.');
+  const text=JSON.stringify(l?{format:PAPER,version,student:cleanName(name),exam:id,record:E.read(l,rec)}:payload(id,rec,name,version));
   ensure(A.size(text)<=maxSize,'Rad je veći od 5 MB. Preuzmi izvještaj u HTML-u.');
   return text;
  }
@@ -36,6 +39,14 @@
   let obj;
   try{obj=JSON.parse(text.replace(/^\uFEFF/,''))}catch{throw Error('Nije čitljiva JSON datoteka.')}
   ensure(obj?.format!=='LA1','To je kopija profila. Učenik treba odabrati Izvještaj → Preuzmi rad za nastavnika.');
+  if(obj?.format===PAPER){
+   const lesson=E.find(obj.exam),student=cleanName(obj.student);
+   ensure(lesson,'Nepoznata provjera. Provjeri verziju simulatora.');
+   ensure(typeof obj.version==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(obj.version),'Nepoznata verzija zapisa.');
+   const rec=E.read(lesson,obj.record),z=E.replay(lesson,rec,simulate);
+   return {student,version:obj.version,id:lesson.id,kind:'exam',z,rec,key:lesson.set+' '+nameKey(student),
+    score:z.score,done:true,hints:0,solutions:0,note:!!rec.note.trim(),commands:rec.log.length};
+  }
   ensure(obj?.format===FORMAT,'Očekujem rad iz izbornika Izvještaj (.json).');
   const data=payload(obj.workshop,obj.record,obj.student,obj.version);
   const rec=data.record,lesson=item(data.workshop);
@@ -58,21 +69,23 @@
  }
  function ingest(rows,row){
   const same=rows.filter(r=>r.key===row.key);
-  if(same.some(r=>JSON.stringify(r.rec)===JSON.stringify(row.rec)))return false;
+  if(same.some(r=>r.id===row.id&&JSON.stringify(r.rec)===JSON.stringify(row.rec)))return false;
   rows.push(row);
   return true;
  }
  function overview(rows,workshop='',status=''){
-  const group=rows.filter(r=>!workshop||r.id===workshop);
+  const group=rows.filter(r=>!workshop||r.id===workshop||r.z.lesson.set===workshop);
+  // A and B are alternatives of the same assessment. A filter must not
+  // accidentally allow a second submission from one pupil into the totals.
   const counts=new Map();
-  for(const r of group)counts.set(r.key,1+(counts.get(r.key)||0));
+  for(const r of rows)counts.set(r.key,1+(counts.get(r.key)||0));
   const conflict=r=>counts.get(r.key)>1;
-  const visible=group.filter(r=>!status||(status==='conflict'?conflict(r):status==='complete'?r.done:status==='partial'?!r.done:!r.note))
+  const visible=group.filter(r=>!status||(status==='conflict'?conflict(r):status==='complete'?r.done:status==='partial'?!r.done:!r.z.lesson.short&&!r.note))
    .sort((a,b)=>a.student.localeCompare(b.student,'hr',{numeric:true})||a.id.localeCompare(b.id,'hr',{numeric:true}));
   const accepted=visible.filter(r=>!conflict(r));
   const done=accepted.filter(r=>r.done).length;
   const average=accepted.length?accepted.reduce((t,r)=>t+r.score,0)/accepted.length:null;
-  const conflicts=[...counts.values()].filter(n=>n>1).length;
+  const conflicts=new Set(group.filter(conflict).map(r=>r.key)).size;
   const pending=new Map();
   for(const row of accepted.filter(r=>!r.done)){
    const g=W.gate(row.z),i=row.z.i;
@@ -90,11 +103,20 @@
  };
  function csv(rows){
   const header=['Oznaka učenika','Predmet','Vježba','Naziv','Stanje','Zadaci od 12','Bodovi za zadatke','Usporedba','Provjera stanja','Završno pitanje','Ukupno od 100','Prva usporedba','Prvi završni odgovor','Zadaci s natuknicom','Zadaci s postupkom','Broj naredbi','Vraćanja','Ponovni počeci','Upisan zaključak','Verzija'];
-  const body=rows.map(({student,id,z,rec,score,done,hints,solutions,commands,note,version})=>{
-   const l=z.lesson;
-   return [student,l.subject,id,l.title,done?'Završeno':'U tijeku',z.i,5*z.i,
-    z.compare.at(-1)===l.predict.answer?10:0,z.final.filter(Boolean).length*10,done?10:0,score,
-    firstAnswer(z.compare,l.predict),firstAnswer(z.finish,l.finish),hints,solutions,commands,rec.backtracks,rec.resets,note?'da':'ne',version];
+  const mixed=rows.some(r=>r.kind==='exam');
+  if(mixed){
+   header[2]='Oznaka rada';header[5]='Riješeni zadaci';
+   header.push('Vrsta','Inačica','Broj zadataka','Pokušaj prema zapisu','Pitanje 1','Pitanje 2','Bodovi za pitanja provjere',
+    ...Array.from({length:12},(_,i)=>'Zadatak '+(i+1)+' · bodovi'));
+  }
+  const body=rows.map(({student,id,z,rec,score,done,hints,solutions,commands,note,version,kind})=>{
+   const l=z.lesson,base=[student,l.subject,id,l.title,done?'Završeno':'U tijeku',z.i];
+   if(kind==='exam')return [...base,z.practical,'','','',score,'','','','',commands,'',rec.resets,l.short?'':note?'da':'ne',version,
+    l.short?'Izazov':'Provjera',l.variant,l.tasks.length,rec.attempt,z.mc[0]?'točno':'netočno',l.short?'':z.mc[1]?'točno':'netočno',z.theory,
+    ...Array.from({length:12},(_,i)=>i>=z.tests.length?'':z.tests[i]?E.points(l):0)];
+   return [...base,5*z.i,z.compare.at(-1)===l.predict.answer?10:0,z.final.filter(Boolean).length*10,done?10:0,score,
+    firstAnswer(z.compare,l.predict),firstAnswer(z.finish,l.finish),hints,solutions,commands,rec.backtracks,rec.resets,note?'da':'ne',version,
+    ...(mixed?['Dvosat','',12,'','','','',...Array.from({length:12},(_,i)=>z.i>i?5:0)]:[])];
   });
   return '\uFEFF'+[header,...body].map(a=>a.map(cell).join(';')).join('\r\n')+'\r\n';
  }

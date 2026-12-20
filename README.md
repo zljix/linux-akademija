@@ -1,12 +1,12 @@
 # Linux Akademija
 
-[Pokreni simulator](https://zljix.github.io/linux-akademija/) · [Odaberi laboratorijsku vježbu](https://zljix.github.io/linux-akademija/#vjezbe) · [Nastavnički pregled](https://zljix.github.io/linux-akademija/#nastavnik) · [Otvori samostalni HTML na GitHubu](https://github.com/zljix/linux-akademija/blob/main/index.html)
+[Pokreni simulator](https://zljix.github.io/linux-akademija/) · [Odaberi laboratorijsku vježbu](https://zljix.github.io/linux-akademija/#vjezbe) · [Praktične provjere](https://zljix.github.io/linux-akademija/#provjere) · [Nastavnički pregled](https://zljix.github.io/linux-akademija/#nastavnik) · [Otvori samostalni HTML na GitHubu](https://github.com/zljix/linux-akademija/blob/main/index.html)
 
-Linux Akademija je simulator za **Operacijske sustave u 3. razredu** i **Sigurnost informacijskih sustava u 4. razredu**. Radi u pregledniku i slijedi metodički pristup [Akademije terminala u zljixOS-u](https://github.com/zljix/zljixOS/blob/main/source/NASTAVA.md).
+Linux Akademija je simulator za **Operacijske sustave (OS) u 3. razredu** i **Sigurnost informacijskih sustava (SIS) u 4. razredu**. Radi u pregledniku i slijedi metodički pristup [Akademije terminala u zljixOS-u](https://github.com/zljix/zljixOS/blob/main/source/NASTAVA.md).
 
-**Izdanje 0.3.0** sadrži 12 dvosata s ukupno 144 praktična zadatka, 38 razina učenja sa 190 zadataka i tri praktična izazova. Svaki je dvosat planiran za 90 minuta. Šest novih vježbi (W7–W12) proširuje rad na putanjama, obradi teksta, servisima, ovlastima, dnevnicima i zaštiti poslužitelja. Oznake postojećih vježbi i već spremljeni profili ostaju u uporabi.
+**Izdanje 0.4.0** donosi četiri praktične provjere s po dvije inačice za jedan školski sat. Učenik nakon predaje može vidjeti što treba ponoviti. Nastavnik može zajedno pregledati radove iz obiju inačica, dvosata i kratkih izazova. Simulator uključuje i 12 laboratorijskih dvosata (144 zadatka), 38 razina učenja (190 zadataka) i tri kratka izazova.
 
-Za početak u 3. razredu preporučujem [školski radio](https://zljix.github.io/linux-akademija/#W7), a za uvod u sigurnost u 4. razredu [školske novine](https://zljix.github.io/linux-akademija/#W9). Za probu pregleda predaja bez učeničkih podataka otvori **Nastavnički pregled → Isprobaj na primjeru**.
+Za početak u 3. razredu preporučujem [školski radio](https://zljix.github.io/linux-akademija/#W7), a za uvod u sigurnost u 4. razredu [školske novine](https://zljix.github.io/linux-akademija/#W9). Za probu pregleda predaja bez učeničkih podataka otvori **Nastavnički pregled → Primjer provjere A i B**.
 
 ## Početak rada
 
@@ -16,11 +16,38 @@ Za početak u 3. razredu preporučujem [školski radio](https://zljix.github.io/
 4. Promatraj ispis, izlazni status i promjene na virtualnom računalu. Kad zadatak traži provjeru zabrane pristupa, očekivano odbijanje može biti dokaz da je zadatak riješen.
 5. Prije promjene računala spremi kopiju profila. Na dijeljenom računalu prijeđi na gosta i zatvori karticu.
 
-Za samostalne pokuse otvori **Slobodni terminal**. Naredba `help` ispisuje dostupne naredbe. Tab dopunjava započetu riječ, a ↑ i ↓ vraćaju ranije naredbe. U uređivaču `nano` odaberi **Spremi**, zatim **Zatvori**.
+Za samostalne pokuse otvori **Slobodni terminal**. Tab dopunjava započetu riječ, a ↑ i ↓ vraćaju ranije naredbe. U uređivaču `nano` odaberi **Spremi**, zatim **Zatvori**.
+
+### Pomoć u terminalu
+
+- `help` ispisuje popis naredbi. Ugrađeni priručnik `man` opisuje svih 75 naredbi koje podržava simulator, uključujući primjere koji se mogu isprobati bez mreže.
+- Ako znaš naziv naredbe, upiši primjerice `man ls`. U opisu uporabe zamijeni `PUTANJA` svojim nazivom datoteke ili mape. Uglate zagrade označavaju neobavezni dio, a znak `|` u opisu razdvaja mogućnosti.
+- Ako znaš samo što želiš postići, pokušaj s `man -k direktorij`. Pretražuju se nazivi, opisi i upute za uporabu. Otvaranje priručnika ne izvršava primjer.
+
+## Praktične provjere
+
+U [katalogu provjera](https://zljix.github.io/linux-akademija/#provjere) odaberi temu i svakom učeniku zadaj **jednu inačicu, A ili B**. Inačice iste teme provjeravaju iste vještine u različitim situacijama. Pošalji poveznicu iz tablice ili je kopiraj pomoću ikone uz inačicu u katalogu. Za rad bez mreže dovoljna je oznaka, primjerice `OS1A`. Gumb **Razine za pripremu** otvara popis povezanih lekcija za svaku temu. Za provjeru je predviđen **jedan školski sat (45 minuta)**. Dogovori rok predaje s razredom. Simulator ne zaključava pokušaj nakon isteka vremena.
+
+| Tema | Inačica A | Inačica B | Predložena priprema |
+| --- | --- | --- | --- |
+| OS1 · Datoteke i obrada teksta | [OS1A · Okrepa na školskom krosu](https://zljix.github.io/linux-akademija/#OS1A) | [OS1B · Školski sajam sadnica](https://zljix.github.io/linux-akademija/#OS1B) | L02–L08 · putanje, očuvanje izvornika, pretraživanje i cjevovodi |
+| OS2 · Administracija sustava | [OS2A · Razglas za školsku predstavu](https://zljix.github.io/linux-akademija/#OS2A) | [OS2B · Zaslon na izložbi fotografija](https://zljix.github.io/linux-akademija/#OS2B) | OS02–OS07, OS11–OS12 · paketi, procesi, memorija, servisi, diskovi, skripte i arhive |
+| SIS1 · Računi i pristup podacima | [SIS1A · Smjena u školskom stakleniku](https://zljix.github.io/linux-akademija/#SIS1A) | [SIS1B · Smjena u školskoj radionici](https://zljix.github.io/linux-akademija/#SIS1B) | OS08–OS10, SIS02–SIS04, SIS08–SIS09 · korisnici, grupe, dozvole, popisi kontrole pristupa (ACL) i `umask` |
+| SIS2 · Dnevnici i zaštita servisa | [SIS2A · Katalog sajma knjiga](https://zljix.github.io/linux-akademija/#SIS2A) | [SIS2B · Nacrti za 3D ispis](https://zljix.github.io/linux-akademija/#SIS2B) | OS05, SIS05, SIS10–SIS13 · zapisi događaja, cjelovitost datoteka, servisi i vatrozid |
+
+### Kako riješiti i predati provjeru
+
+1. Provjeri svoju oznaku profila i u izborniku **Provjere** otvori zadanu inačicu. Pročitaj uvod i svih osam zadataka. Radiš na istom virtualnom računalu pa kasnija naredba može promijeniti već dovršen zadatak.
+2. Zadatke rješavaj redom koji ti odgovara. U popisu **Moji zadaci** označi što si provjerio. Oznake su tvoj podsjetnik. Simulator boduje stanje računala u trenutku zaključavanja, neovisno o redoslijedu naredbi. U provjerama nema natuknica ni gotovih postupaka. Priručnik `man` ostaje dostupan.
+3. Otvori **Pitanja i predaja**. Odgovori na oba pitanja i u **Osvrtu** obrazloži postupak ili navedi dokaz iz terminala. Imaš do 1200 znakova. Osvrt čita nastavnik i za njega se automatski ne dodjeljuju bodovi. Dok radiš možeš se vratiti u terminal i promijeniti odgovore.
+4. Provjeri rezultate svojih naredbi pa odaberi **Zaključi pokušaj** i potvrdi odabir gumbom **Zaključi**. Svaki ispunjeni zadatak i svaki točan odgovor donose po 10 bodova. Praktični dio vrijedi 80, a pitanja 20 bodova. Zaključani pokušaj više ne možeš mijenjati.
+5. Odaberi **Preuzmi rad**, provjeri školsku oznaku i klikni **Preuzmi rad za nastavnika (.json)**. Preuzetu datoteku, primjerice `Rad_OS1A_3A07.json`, predaj dogovorenim putem. Za sebe možeš preuzeti i HTML izvještaj s obrazloženjima odgovora, naredbama, skraćenim ispisima i izlaznim statusima. Simulator ništa ne šalje automatski.
+
+**Prije novog pokušaja preuzmi prethodni rad.** Novi pokušaj vraća početno stanje računala i zamjenjuje zapis prethodnog rada. U odjeljku **Moj rad → Provjere i izazovi** za svaku inačicu možeš vidjeti prvi, posljednji i najbolji rezultat te broj zaključenih pokušaja. Ako ti je promaknuo neki zadatak ili odgovor, u rezultatima ćeš vidjeti preporučene razine za ponavljanje.
 
 ## Plan laboratorijskih vježbi
 
-Tablica slijedi preporučeni redoslijed rada. Oznaka W označava stalnu poveznicu na jedan dvosat. Za prikaz samo nedovršenih vježbi odaberi **U tijeku** u katalogu. OS označava Operacijske sustave, SIS Sigurnost informacijskih sustava, a LV laboratorijsku vježbu. Preporučene razine služe za pripremu. Svaka vježba ima svoj virtualni Ubuntu na kojem promjene ostaju sačuvane iz faze u fazu.
+Tablica slijedi preporučeni redoslijed rada. Oznaka W označava stalnu poveznicu na jedan dvosat. Za prikaz samo nedovršenih vježbi odaberi **U tijeku** u katalogu. Kratica LV označava laboratorijsku vježbu. Preporučene razine služe za pripremu. Svaka vježba ima svoj virtualni Ubuntu na kojem promjene ostaju sačuvane iz faze u fazu.
 
 | Dvosat | Predmet i vježba | Što ćeš provjeriti | Preporučene razine |
 | --- | --- | --- | --- |
@@ -51,32 +78,33 @@ Tablica slijedi preporučeni redoslijed rada. Oznaka W označava stalnu poveznic
 
 Za pomoć služe gumbi **Natuknica** i **Postupak**. Postupak se otključava nakon prvog pokušaja na tekućem zadatku. Gumb **Vrati zadnji korak** odbacuje radnje od zadnje uspješne provjere. Nakon pokusa B odaberi **Usporedi svoje ispise**. Pomoć i ponavljanja vidljivi su u izvještaju.
 
-### Izvještaj, prijenos rada i rad bez mreže
+### Izvještaj o dvosatu, prijenos rada i rad bez mreže
 
 | Što želiš učiniti | Kako spremiti | Što dobivaš |
 | --- | --- | --- |
 | Predati jednu vježbu | Odaberi **Izvještaj**, upiši zaključak i školsku oznaku pa odaberi **Preuzmi rad za nastavnika (.json)**. | Datoteku poput `Rad_W7_3A07.json` sa zapisom jedne vježbe. Predaj je dogovorenim putem, primjerice u Loomenu. |
 | Sačuvati čitljivu kopiju rada | Otvori **Izvještaj** i odaberi **Preuzmi izvještaj (.html)**. | Izvještaj o toj vježbi s rezultatima, dokazima iz terminala i tvojom bilješkom. |
-| Nastaviti rad na drugom računalu | **Moj rad → Izvezi JSON** | Kopiju profila. Na drugom računalu otvori profil s istom oznakom i odaberi **Moj rad → Uvezi JSON**. Uvoz zamjenjuje sadašnji rad tog profila. |
+| Nastaviti rad na drugom računalu | **Moj rad → Izvezi JSON** | Kopiju cijelog profila u formatu `LA1` (do 30 MB za uvoz). Na drugom računalu otvori profil s istom oznakom i odaberi **Moj rad → Uvezi JSON**. Uvoz zamjenjuje sadašnji rad tog profila. |
 | Pokrenuti simulator bez interneta | U podnožju odaberi **Preuzmi za offline rad**. | Cijeli simulator u jednoj HTML datoteci. Otvori je u modernom pregledniku s omogućenim JavaScriptom. Za prijenos rezultata treba ti i JSON. |
 
 U polju **Zaključak učenika** navedi što se promijenilo u pokusu B i koji ispis ili status to potvrđuje. Za bilješku imaš do 1200 znakova. Pregledava je nastavnik. Uz svaki riješeni zadatak izvještaj prikazuje naredbu koja je potvrdila rješenje, do 1400 znakova njezina ispisa i izlazni status. Prije predaje otvori spremljeni izvještaj u pregledniku i provjeri sadržaj. Rad se nikome ne šalje automatski.
 
 ## Nastavnički pregled
 
-1. Učenicima pošalji poveznicu iz tablice ili zadaj oznaku W ako rade na preuzetom simulatoru. Neka svaki učenik koristi svoju oznaku. Predaja se može spremiti i prije završetka vježbe.
-2. Prikupi datoteke `Rad_*.json` za jedan razred. Ako ih preuzimaš u ZIP-u, najprije ih raspakiraj. [Nastavnički pregled](https://zljix.github.io/linux-akademija/#nastavnik) otvara se i iz izbornika **Vježbe**. Odaberi **Učitaj radove** i označi više datoteka odjednom. Moguće je dodati nove radove. U jednom pregledu može biti do 120 radova, najviše 5 MB po datoteci i 30 MB ukupno.
-3. Pregled ponovno izvodi postupke svake predaje u odvojenoj simulaciji. Odaberi vježbu, po želji suzi popis na nedovršene radove ili radove bez zaključka pa otvori **Pregled po zadacima** ispod tablice. Provjeri gdje je učenik stao, koliko je učenika riješilo pojedini zadatak i gdje su koristili pomoć. Uspješnost prvog odgovora računa se samo među predajama u kojima je na to pitanje odgovoreno.
-4. Odaberi **Pregledaj** za pojedini rad. Pregledaj učenikovo obrazloženje, pokušaje, potvrde zadataka i redoslijed naredbi u zadržanom pokušaju. Rezultat možeš sačuvati kao zaseban HTML izvještaj.
-5. Odaberi **Izvezi CSV** za tablicu s oznakama učenika, stanjem rada, bodovima po dijelovima, prvim odgovorima i korištenom pomoći. Razdjelnik je točka sa zarezom, kodiranje UTF-8. Sažetak i CSV uključuju vidljive nedovršene radove. CSV izostavlja tekst bilježaka i naredbe.
+1. [Otvori pregled](https://zljix.github.io/linux-akademija/#nastavnik) i pripremi predaje jednog razreda. Ako ih preuzimaš u ZIP-u, najprije ih raspakiraj. Za probu bez učeničkih podataka odaberi **Primjer dvosata** ili **Primjer provjere A i B**. Ogledna provjera ima vlastite zadatke i podatke. Zatvori primjer prije učitavanja učeničkih radova.
+2. Odaberi **Učitaj radove** i označi više datoteka `Rad_*.json` odjednom. Sljedeću skupinu možeš učitati gumbom **Dodaj radove**. Možeš kombinirati dvosate (`LA-RAD-1`), provjere i kratke izazove (`LA-PROVJERA-1`). Dvosat se može predati već nakon prve naredbe. Za provjeru i izazov učenik najprije treba zaključiti pokušaj. Pregled prima do **120 radova, najviše 5 MB po datoteci i 30 MB ukupno**.
+3. Pregled ponovno izvodi postupke svake predaje u odvojenoj simulaciji i izračunava bodove. U izborniku **Vrsta rada** odaberi jedan dvosat, provjeru, pojedinu inačicu ili izazov. U izborniku **Prikaz** možeš izdvojiti završene radove, one u tijeku, one bez osvrta ili predaje s više verzija.
+4. Za usporedbu inačica u istom razredu odaberi, primjerice, **OS1 · A i B · Datoteke i obrada teksta** pa otvori **Pregled po zadacima** ispod tablice. Za svaki zadatak i pitanje vidiš broj uspješnih predaja u odnosu na broj pregledanih, ukupno i zasebno za A i B. Za dvosat vidiš i gdje su učenici stali te za koje su zadatke koristili pomoć. Uspješnost prvog odgovora u dvosatu računa se samo među predajama u kojima je na to pitanje odgovoreno.
+5. Gumbom **Pregledaj** otvori pojedini rad. Pregledaj učenikovo obrazloženje i tijek rada u terminalu. Rezultat možeš sačuvati kao zaseban HTML izvještaj.
+6. Odaberi **Izvezi CSV** za tablicu radova iz sažetka. Odabrani filtri vrijede i za izvoz. Ako su prikazani nedovršeni radovi, ulaze u prosjek i CSV. Uz provjere i izazove CSV ima dodatne stupce za vrstu rada, inačicu, broj pokušaja prema zapisu, točnost odgovora i bodove po zadacima. Razdjelnik je točka sa zarezom, kodiranje UTF-8. Tekst bilježaka i naredbe ostaju izvan CSV-a.
 
 ### Ponovljene i neispravne predaje
 
-- Isti zapis za istu oznaku učenika i istu vježbu broji se jednom. Različite verzije istog rada dobivaju oznaku **Više verzija**. Usporedi ih i ukloni višak iz prikaza gumbom ×. Do tada su sve sporne verzije izostavljene iz sažetka i CSV-a. Datoteke na računalu ostaju očuvane.
-- Ako je umjesto predaje poslana kopija cijelog profila, pregled je odbija. Učenik je može otvoriti u svojem simulatoru kroz **Moj rad → Uvezi JSON** i zatim preuzeti samo odabranu vježbu. To vrijedi i za dvosate započete u izdanju 0.2.0.
-- Oznaku, povijest i podatke o korištenoj pomoći moguće je izmijeniti. Ponovno izvođenje provjerava pokazane postupke, ali ne može potvrditi identitet ili samostalnost. Nastavnik zasebno pregledava pisani zaključak i odlučuje o vrednovanju.
+- Isti zapis za istu oznaku učenika i isti rad broji se jednom. Različite predaje istoga rada dobivaju oznaku **Više verzija**. To vrijedi i kad isti učenik preda obje inačice jedne provjere, primjerice OS1A i OS1B. Obje su izostavljene iz sažetka i CSV-a čak i kad filtriraš samo jednu inačicu. Prikaži sve radove, usporedi predaje i ukloni višak iz prikaza gumbom ×. Izvorne datoteke ostaju sačuvane.
+- Ako je umjesto predaje poslana kopija cijelog profila, pregled je odbija. Učenik je može otvoriti u svojem simulatoru kroz **Moj rad → Uvezi JSON** i zatim preuzeti samo odabrani rad. To vrijedi i za dvosate započete u izdanju 0.2.0. HTML izvještaj možeš pročitati u pregledniku, a za ponovni izračun bodova zatraži JSON predaju.
+- Oznaku, povijest i podatke o korištenoj pomoći moguće je izmijeniti. Ponovno izvođenje provjerava pokazane postupke, ali ne može potvrditi identitet ili samostalnost. Nastavnik zasebno pregledava pisani zaključak ili osvrt i odlučuje o vrednovanju.
 
-Pregled radi lokalno, bez prijave, poslužiteljske baze i slanja radova. Svatko može otvoriti prazni pregled. Radovi se vide tek nakon odabira datoteka. Osvježavanje stranice ili odlazak iz pregleda uklanja popis iz memorije kartice. Sačuvaj izvorne predaje ako ih želiš naknadno pregledati.
+Pregled radi lokalno, bez prijave, poslužiteljske baze i slanja radova. Svatko može otvoriti prazni pregled. Učitavanje radova ne mijenja učeničke profile. Osvježavanje stranice ili odlazak iz pregleda uklanja popis iz memorije kartice. Sačuvaj izvorne predaje ako ih želiš naknadno pregledati.
 
 ## Putanje učenja i izazovi
 
@@ -93,7 +121,11 @@ Pregled radi lokalno, bez prijave, poslužiteljske baze i slanja radova. Svatko 
 
 Sve su razine odmah dostupne. Svaka ima vlastiti radni prostor. **Easy** uključuje tri zadatka uz vođenje (60 XP), **Moderate** četiri s pomoći na zahtjev (80 XP), a **Hard** pet s pomoći nakon prvog pokušaja (100 XP). Za isti cilj dobivaš 20 XP samo jednom, čak i ako promijeniš težinu. Za dovršetak razine potrebno je točno odgovoriti na završno pitanje. Pri ponavljanju razine zadržavaš osvojene bodove i krećeš od početnog stanja sustava. Na početnoj stranici svaka putanja ima i zaseban **Pokus A/B**.
 
-**Praktični izazovi** su zasebni slučajevi *Dan otvorenih vrata*, *Priprema školskog studija* i *Rezultati natjecanja*. Pri predaji provjerava se pet uvjeta završnog stanja po 18 bodova te zaključak od 10 bodova. Rezultati prvog, posljednjeg i najboljeg pokušaja prikazani su odvojeno od XP-a.
+### Kratki izazovi
+
+U izborniku **Provjere** i dalje su dostupni [P01 · Dan otvorenih vrata](https://zljix.github.io/linux-akademija/#P01), [P02 · Priprema školskog studija](https://zljix.github.io/linux-akademija/#P02) i [P03 · Rezultati natjecanja](https://zljix.github.io/linux-akademija/#P03). Svaki od pet ispunjenih uvjeta završnog stanja donosi 18 bodova, a točan odgovor na završno pitanje još 10. U profilu se odvojeno od XP-a prate prvi, posljednji i najbolji rezultat. Izazovi imaju samo završno pitanje, bez polja za pisani osvrt.
+
+Rezultati iz starijih profila ostaju vidljivi. Za izvoz izazova zaključenog prije izdanja 0.4.0 potreban je novi pokušaj. Nakon predaje, a prije ponavljanja, odaberi **Preuzmi rad** i spremi datoteku za nastavnika.
 
 ## Kako radi simulacija
 
@@ -129,8 +161,9 @@ Uključen vatrozid UFW primjenjuje prvo odgovarajuće pravilo za dolazni TCP pri
 
 - Simulator izvodi naredbe samo nad nastavnim podacima u pregledniku. Diskovi, instalacija paketa, procesi i servisi su modeli. Za rad s pravim operacijskim sustavom koristi pripremljeno školsko virtualno računalo pod nadzorom nastavnika.
 - Ljuska prihvaća jednu naredbu ili cjevovod po retku i samo odabrane opcije. `grep` traži doslovni tekst. Nakon pogreške simulator može vratiti prethodno stanje. U stvarnoj ljusci dio promjena može ostati.
-- Korisnici se mijenjaju bez lozinke. Promjene grupa primjenjuju se odmah. ACL opisuje pristup imenovanih korisnika i grupa, bez zadanih nasljednih ACL-ova. Radni prostor prima do 512 stavki, 64 KiB po tekstualnoj datoteci i 500 KiB sadržaja ukupno. Zapis pokušaja prima do 450 radnji na razini. U dvosatu se nakon 500 radnji primaju samo odgovori na pitanja, do ukupno 550 radnji.
-- Profil je lokalni i dostupan svima koji znaju oznaku u istom pregledniku. Pohrana ovisi o pregledniku, lokaciji datoteke i raspoloživom prostoru. U privatnom prozoru može se izgubiti pri zatvaranju.
+- Korisnici se mijenjaju bez lozinke. Promjene grupa primjenjuju se odmah. ACL opisuje pristup imenovanih korisnika i grupa, bez zadanih nasljednih ACL-ova. Radni prostor prima do 512 stavki, 64 KiB po tekstualnoj datoteci i 500 KiB sadržaja ukupno. Zapis pokušaja na razini, provjeri ili kratkom izazovu prima do 450 radnji. U dvosatu se nakon 500 radnji primaju samo odgovori na pitanja, do ukupno 550 radnji.
+- Profil je lokalni i dostupan svima koji znaju oznaku u istom pregledniku. Pohrana ovisi o pregledniku, lokaciji datoteke i raspoloživom prostoru. U privatnom prozoru može se izgubiti pri zatvaranju. Ako spremanje u pregledniku ne uspije, odmah izvezi kopiju profila.
+- Za rad u istom profilu koristi jednu karticu. Ako dvije kartice spremaju različite izmjene istoga profila, simulator pri sukobu u drugoj kartici otvara zasebnu kopiju s novom oznakom. Primjerice, ako dobiješ profil `3A07 (kopija 2)`, pomoću te oznake možeš mu ponovno pristupiti. Pri predaji nastavniku provjeri oznaku učenika i upiši dogovorenu školsku oznaku, primjerice `3A07`. Promjene se ne spajaju automatski.
 - U izvještaju su vidljivi rezultati rada. Kopija JSON uključuje zapis naredbi i sadržaj spremljen u uređivaču. Koristi samo nastavne podatke, bez pravih lozinki i osobnih dokumenata. Kopije se mogu izmijeniti i same po sebi ne dokazuju identitet ili samostalnost.
 
 ## Izgradnja i provjere
@@ -142,4 +175,4 @@ node build.js
 node --test tests/*.test.js
 ```
 
-Izvori su u `src/`. Skripta sastavlja `index.html` s ugrađenim stilovima, ilustracijama i skriptama. Testovi obuhvaćaju primjere i zadatke, promjenu težine, obnovu iz zapisa, pogrešne naredbe, odbijen pristup te provjere završnog stanja. Za GitHub Pages koristi se grana `main` i korijen repozitorija. Nakon izmjena izvora obvezno ponovno izgradi i provjeri HTML.
+Izvori su u `src/`. Skripta sastavlja `index.html` s ugrađenim stilovima, ilustracijama i skriptama. Testovi obuhvaćaju primjere i zadatke, promjenu težine, obnovu iz zapisa, pogrešne naredbe, odbijen pristup te provjere završnog stanja. Za svaku temu testovi obuhvaćaju obje inačice, alternativne postupke i ponovno bodovanje nakon promjene stanja. Za GitHub Pages koristi se grana `main` i korijen repozitorija. Nakon izmjena izvora obvezno ponovno izgradi i provjeri HTML.

@@ -1,15 +1,16 @@
 /* Linux Akademija · local classroom UI. Session data never leaves this document. */
 (() => {
 'use strict';
-const A=globalThis.LA, {lessons, challenges,workshops}=A, W=A.Work, $=q=>document.querySelector(q);
+const A=globalThis.LA, {lessons, challenges,workshops}=A, W=A.Work, E=A.Exam, $=q=>document.querySelector(q);
 const tracks=['Osnove Linuxa','Administracija sustava','Sigurnost sustava'];
 const groups=[/^L/,/^OS/,/^SIS/].map(p=>lessons.filter(l=>p.test(l.id)));
-const all=[...lessons,...challenges,...workshops], byId=id=>all.find(l=>l.id===id);
-const version='0.3.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
+const all=[...lessons,...challenges,...workshops,...A.assessments], byId=id=>all.find(l=>l.id===id);
+const version='0.4.0', profiles='linux-akademija.v1.', fileName='Linux_Akademija';
 const section=lesson=>Math.max(0,groups.findIndex(g=>g.includes(lesson)));
 const esc=t=>String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const rich=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
 const icons={
+ link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5m2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19',
  flask:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8',
  shield:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6',
  book:'M12 6C8 3 4 4 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7 0-10 2Zm0 0v14',
@@ -41,8 +42,9 @@ const badge=i=>`<span class="track-art t${i}">${Art.tracks[i]}</span>`;
 const bar=(n,m)=>`<span class="meter"><i style="width:${Math.round(100*n/m)}%"></i></span>`;
 const modal=$('#modal'), main=$('#main');
 const workUI=A.workView({btn,rich,esc,icon,badge,bar,byId,quizHTML,demo});
-const teacher=A.teacherView({main,$,esc,btn,sq,icon,workUI,simulate,version,popup,ask,download,toast});
-let filter='all';
+const examUI=A.examView({btn,sq,badge,esc,rich,byId,icon});
+const teacher=A.teacherView({examUI,main,$,esc,btn,sq,icon,workUI,simulate,version,popup,ask,download,toast});
+let filter='all',teacherBack='workshops';
 let p, ws, screen='home', id='', lesson, state, rec, n=0, lines=[], history=[], histIndex=0, draft='', tip=0, theory=false, view='files', folder, selected, editing, notice, toastTimer, waiting, confirmAction, choice=-1, wrong=false, expanded=false;
 let active='guest', storageOK=true;
 const blank=name=>({format:'LA1',name,track:0,depth:3,levels:{},last:[],exams:{},work:{}});
@@ -52,18 +54,33 @@ function toast(t){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>b.hidden=true,3200);
 }
 function get(key){try{return localStorage.getItem(profiles+key)}catch{return null}}
+let lastStored=null;
+function remember(){try{sessionStorage.setItem(profiles+'active',active)}catch{}}
 function save(){
- try{localStorage.setItem(profiles+active,JSON.stringify(p));storageOK=true}
- catch{storageOK=false;toast('Spremanje u pregledniku nije uspjelo. Izvezi JSON u odjeljku Moj rad.')}
+ try{
+  let value=JSON.stringify(p);
+  const latest=localStorage.getItem(profiles+active);
+  const conflict=latest!==lastStored&&latest!==value;
+  if(conflict){
+   const base=p.name.slice(0,37).trimEnd();
+   let index=2,name;
+   do{name=base+' (kopija '+(index++)+')'}while(get(profileKey(name))!==null);
+   p.name=name;active=profileKey(name);lastStored=null;value=JSON.stringify(p);
+  }
+  localStorage.setItem(profiles+active,value);lastStored=value;storageOK=true;remember();
+  if(conflict){
+   if(screen!=='teacher')header();
+   const footer=$('.foot>span');if(footer)footer.textContent='Linux Akademija · v'+version+' · '+p.name;
+   toast('Druga je kartica promijenila profil. Tvoj je rad sačuvan kao '+p.name+'.');
+  }
+ }catch{storageOK=false;toast('Spremanje u pregledniku nije uspjelo. Izvezi JSON u odjeljku Moj rad.')}
 }
 function load(key,name='Gost'){
- active=key;
- try{sessionStorage.setItem(profiles+'active',key)}catch{}
- const stored=get(key);
- if(stored){
-  try{p=validate(JSON.parse(stored),false)}catch{
-   active='oporavak-'+Date.now();p=blank(name);
-   toast('Prethodna kopija nije čitljiva. Sačuvana je zasebno.');return;
+ active=key;lastStored=get(key);
+ if(lastStored!==null){
+  try{p=validate(JSON.parse(lastStored),false)}catch{
+   p=blank('Oporavak '+Date.now());active=profileKey(p.name);lastStored=null;
+   toast('Prethodna kopija nije čitljiva. Sačuvana je zasebno.');
   }
  }else p=blank(name);
  save();
@@ -76,13 +93,13 @@ const modeSelect=()=>`<label class="row small">Težina <span class="drop"><selec
 const initials=()=>p.name==='Gost'?icon('user'):esc(p.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase());
 function header(){
  if(screen==='teacher'){
-  $('#top').innerHTML=`<div class="wrap teacherNav"><button data-a="home" class="wordmark">${Art.logo}Linux Akademija</button>${btn('workshops','Vježbe','back','quiet')}</div>`;
+  $('#top').innerHTML=`<div class="wrap teacherNav"><button data-a="home" class="wordmark">${Art.logo}Linux Akademija</button>${btn(teacherBack,teacherBack==='exams'?'Provjere':'Vježbe','back','quiet')}</div>`;
   return;
  }
  teacher.clear();
  const at=screen==='lab'?('free'===id?'free':isExam()?'exams':isWork()?'workshops':'home'):screen;
  $('#top').innerHTML=`<div class="wrap nav"><button data-a="home" class="wordmark">${Art.logo}Linux Akademija</button>
- <nav aria-label="Glavni izbornik">${[['home','Učenje','book'],['workshops','Vježbe','flask'],['free','<span><span class="longname">Slobodni </span>terminal</span>','term'],['exams','Izazovi','cup']].map(([a,t,i])=>btn(a,t,i,at===a?'active':'')).join('')}</nav>
+ <nav aria-label="Glavni izbornik">${[['home','Učenje','book'],['workshops','Vježbe','flask'],['free','<span><span class="longname">Slobodni </span>terminal</span>','term'],['exams','Provjere','cup']].map(([a,t,i])=>btn(a,t,i,at===a?'active':'')).join('')}</nav>
  <div class="actions">${xp(sum(lessons))}${btn('report','<span>Moj rad</span>','chart','report')}<button class="avatar" aria-label="Profil učenika" title="${esc(p.name)}" data-a="profile">${initials()}</button></div></div>`;
 }
 const foot=()=>`<footer class="foot"><span>Linux Akademija · v${version} · ${esc(p.name)} ${storageOK?'':'· Spremanje nedostupno'}</span><div class="row">${btn('about','O simulatoru','info','') }${btn('offline','Preuzmi za offline rad','download','')}</div></footer>`;
@@ -110,13 +127,14 @@ function home(keep=false){
  if(!keep)scrollTo(0,0);
 }
 function exams(){
- setHash('');screen='exams';id='';header();main.className='wrap';document.title='Izazovi · Linux Akademija';
- main.innerHTML=`<div class="pagehead"><h1>Praktični izazovi</h1><p>Riješi pet povezanih zadataka bez natuknica. Na predaji se provjeravaju završno stanje sustava i tvoje obrazloženje. Rezultat se vodi zasebno od XP-a.</p></div><div class="three">${challenges.map((l,i)=>{
+ setHash('provjere');screen='exams';id='';header();main.className='wrap';document.title='Provjere · Linux Akademija';
+ main.innerHTML=examUI.catalog(p)+`<div class="pagehead"><h2>Kratki izazovi</h2><p>Riješi pet povezanih zadataka bez natuknica. Pri zaključavanju provjeravaju se završno stanje sustava i odgovor na pitanje. Rezultat se vodi zasebno od XP-a.</p></div><div class="three">${challenges.map((l,i)=>{
  const r=p.exams[l.id];
  return `<article class="sheet challenge">${badge(i)}<div class="kicker">${tracks[i]}</div><h2>${esc(l.title)}</h2><p>${rich(l.intro)}</p><span class="small">${r?'Najbolji rezultat '+r.best+' / 100 · pokušaja '+r.count:'5 zadataka i pitanje za zaključak'}</span>${btn('open:'+l.id,r?'Otvori izazov':'Započni izazov','play','primary')}</article>`
  }).join('')}</div>${foot()}`;scrollTo(0,0);
 }
-const isExam=()=>id.startsWith('P');
+const isPaper=()=>A.assessments.includes(lesson)&&lesson.id===id;
+const isExam=()=>id.startsWith('P')||isPaper();
 const isWork=()=>id.startsWith('W');
 const isLab=()=>!!lesson&&!isExam()&&!isWork();
 function fresh(l){
@@ -162,9 +180,22 @@ function restore(){
 function openLab(key){
  id=key;lesson=byId(key);screen='lab';ws=null;
  rec=isWork()?(p.work[id]??=W.record()):(p.levels[id]??=empty());
- setHash(isWork()?id:'');
+ setHash(isWork()||isExam()?id:'');
+ if(isExam()){
+  const l=E.find(id);
+  if(!rec.result){
+   rec.examAnswers??=l.questions.map(()=>null);
+   rec.note??='';rec.marks??=l.tasks.map(()=>false);
+  }
+ }
  if(isLab()){p.track=section(lesson);p.last[p.track]=id}
- try{restore()}catch{
+ try{
+  restore();
+  if(isExam()&&rec.result&&rec.attempt)rec.result=E.grade(E.find(id),state,rec.examAnswers);
+ }catch{
+  if(isExam()){
+   const key=id;exams();ask('Pokušaj se ne može obnoviti','Zapis je sačuvan. U izborniku Moj rad možeš ga izvesti u JSON. Želiš li izbrisati samo taj pokušaj i početi iznova?',()=>{delete p.levels[key];openLab(key)},'Izbriši i kreni iznova');return;
+  }
   if(isWork()){
    const key=id;workList();ask('Vježba se ne može obnoviti','Zapis je sačuvan. U izborniku Moj rad možeš ga izvesti u JSON. Želiš li izbrisati samo tu vježbu i početi iznova?',()=>{delete p.work[key];openLab(key)},'Izbriši i kreni iznova');return;
   }
@@ -175,14 +206,14 @@ function openLab(key){
  header();main.className='labWrap';renderLab();scrollTo(0,0);
 }
 function defaultView(){
- if(isWork())return lesson.view;
+ if(isWork()||isPaper())return lesson.view;
  if(/^SIS1[1-3]$/.test(id))return 'network';
  return /^(OS0[1-5]|SIS(08|1[0-4]))$/.test(id)?'system':/^(OS0[67])$/.test(id)?'disk':'files';
 }
 function renderLab(){
  const exam=isExam();
- main.innerHTML=`<div class="between labtop"><div class="row">${sq(exam?'exams':isWork()?'workshops':'home','back',exam?'Izazovi':isWork()?'Sve vježbe':'Povratak na razine')}<div><div class="kicker">${isWork()?lesson.subject+' · '+lesson.id+' · '+lesson.ref+' · 90 min':lesson?(exam?'Praktični izazov':tracks[p.track])+' · '+id:'Vježbalište'}</div>
- <h1>${esc(lesson?.title||'Slobodni terminal')}</h1></div></div><div class="row">${isLab()?modeSelect():isWork()?btn('phases','Tijek vježbe','list')+btn('worksheet','Izvještaj','file'):''}${sq('reset','reset','Vrati početno stanje')}</div></div>
+ main.innerHTML=`<div class="between labtop"><div class="row">${sq(exam?'exams':isWork()?'workshops':'home','back',exam?'Provjere':isWork()?'Sve vježbe':'Povratak na razine')}<div><div class="kicker">${isWork()?lesson.subject+' · '+lesson.id+' · '+lesson.ref+' · 90 min':isPaper()?id+' · 45 min':lesson?(exam?'Praktični izazov':tracks[p.track])+' · '+id:'Vježbalište'}</div>
+ <h1>${esc(lesson?.title||'Slobodni terminal')}</h1></div></div><div class="row">${isLab()?modeSelect():isWork()?btn('phases','Tijek vježbe','list')+btn('worksheet','Izvještaj','file'):exam&&rec.result&&rec.attempt?btn('worksheet','Izvještaj','file'):isPaper()?btn('paperQuestions','Pitanja i predaja','file'):''}${sq('reset','reset','Vrati početno stanje')}</div></div>
  <div class="lab ${!lesson?'free':''} ${expanded?'expanded':''}">
  ${lesson?'<section class="sheet guide" id="guide"></section>':''}
  <section class="console"><div class="between terminaltop"><div class="row"><i></i><i></i><i></i> <b>Ubuntu · Bash</b><span id="status" title="Izlazni status zadnje naredbe"></span></div><div class="row">${sq('help','info','Podržane naredbe')}${sq('expand',expanded?'shrink':'expand',expanded?'Smanji terminal':'Proširi terminal')}</div></div>
@@ -202,7 +233,7 @@ function drawConsole(){
  $('#line').disabled=!!rec.result||isWork()&&W.gate(ws)==='complete';
  $('#prompt').textContent=prompt(state);
  $('#status').textContent=history.length?'$? = '+state.status:'';
- $('#transcript').innerHTML=`<div class="welcome">Simulirani Ubuntu · <b>help</b> za popis naredbi<br>Ne unosi lozinke ni osobne podatke.</div>`+lines.map(r=>`<div><span class="prompt">${esc(r.pre)}</span> ${esc(r.line)}</div><pre class="${r.code?'err':''}">${esc(r.out)}</pre>`).join('');
+ $('#transcript').innerHTML=`<div class="welcome">Simulirani Ubuntu · <b>help</b> za popis naredbi · <b>man ls</b> za primjer<br>Ne unosi lozinke ni osobne podatke.</div>`+lines.map(r=>`<div><span class="prompt">${esc(r.pre)}</span> ${esc(r.line)}</div><pre class="${r.code?'err':''}">${esc(r.out)}</pre>`).join('');
  $('#out').scrollTop=$('#out').scrollHeight;
 }
 
@@ -210,11 +241,12 @@ function drawConsole(){
 function drawGuide(){
  const el=$('#guide');if(!el)return;
  if(isWork()){el.innerHTML=workUI.guide(ws,rec,notice,tip,theory);return}
+ if(isPaper()){el.innerHTML=examUI.guide(lesson,rec);return}
  if(isExam()){
   const scored=rec.result;
   el.innerHTML=`<h2>${scored?'Rezultat '+scored.score+' / 100':'Zadatci za predaju'}</h2><p>${rich(lesson.intro)}</p>
   ${lesson.tasks.map((t,i)=>`<div class="req"><b class="${scored?(scored.tests[i]?'ok':'bad'):''}">${scored?(scored.tests[i]?'✓':'×'):i+1}</b><span>${rich(t.goal)}</span></div>`).join('')}
-  ${scored?`<h3>${scored.quiz?'Točan zaključak':'Provjeri zaključak'}</h3><p>${rich(lesson.quiz.why)}</p>${btn('reset','Novi pokušaj','reset','primary')}`:btn('submitExam','Zaključi i predaj','check','primary')}`;
+  ${scored?`${rec.attempt?btn('worksheet','Preuzmi rad','download'):'<p class="small">Ovaj je rezultat iz starije verzije. Za izvoz rada potreban je novi pokušaj.</p>'}<h3>${scored.quiz?'Točan zaključak':'Provjeri zaključak'}</h3><p>${rich(lesson.quiz.why)}</p>${btn('reset','Novi pokušaj','reset','primary')}`:btn('submitExam','Zaključi i predaj','check','primary')}`;
   return;
  }
  const current=lesson.tasks[n],total=p.depth,complete=rec.passed>=total&&n>=total;
@@ -246,13 +278,14 @@ function demo(s,commands){
 }
 function run(raw,edit=null){
  if(!raw.trim())return;
- if(rec.result){toast('Izazov je predan. Za nove naredbe pokreni novi pokušaj.');return}
+ if(rec.result){toast('Pokušaj je zaključen. Za nove naredbe pokreni novi pokušaj.');return}
  if(isWork()&&['prediction','compare','complete'].includes(W.gate(ws))){
   if(expanded)action('expand');
   const msg=W.gate(ws)==='complete'?'Vježba je završena.':'Odaberi odgovor u uputama za vježbu.';
   if(edit)throw Error(msg);toast(msg);$('#guide').scrollTop=0;return;
  }
  if(isWork()&&rec.log.length>=500){toast('Dostignuta je granica naredbi za vježbu. Vrati zadnji korak ili spremi izvještaj.');return}
+ if(isExam()&&rec.log.length>=450){toast('Dosegnuto je 450 radnji. Odgovori na pitanja i zaključi pokušaj.');return}
  if(!isWork()&&rec.log.length>=450){toast('Dostignuto je 450 radnji. Pokreni razinu iznova.');return}
  const event=[raw,isWork()?12:p.depth,...(edit||[])], pre=prompt(state);
  const r=simulate(state,event);
@@ -294,7 +327,7 @@ function run(raw,edit=null){
  }
  if(['klijent','curl','ssh','smbclient','ufw','ss'].includes(r.cmd)||r.cmd==='systemctl'&&id==='W4')view='network';
  if(isWork()&&['lsblk','df','mount','mkfs.ext4','umount','parted','findmnt'].includes(r.cmd))view='disk';
- save();header();drawConsole();drawGuide();drawView();
+ save();header();drawConsole();if(!isPaper())drawGuide();drawView();
  if(r.editor)nano(r.editor);else if(!edit)focusLine();
 }
 function keyDown(e){
@@ -314,7 +347,7 @@ function completeLine(){
  const before=left.slice(0,left.length-part.length);
  let items=[];
  const isCommand=/(^|\|)\s*(sudo\s+(-u\s+\S+\s+)?)?$/.test(before);
- if(isCommand)items=Object.keys(A.commands).filter(k=>k.startsWith(part)).sort();
+ if(isCommand||/(^|\|)\s*man\s+$/.test(before))items=Object.keys(A.commands).filter(k=>k.startsWith(part)).sort();
  else try{
   const prefix=part.slice(0,part.lastIndexOf('/')+1),f=A.path(state,prefix||'.');
   if(A.can(state,f,5))items=children(f).map(k=>prefix+A.base(k)+(state.fs[k].type==='dir'?'/':'')).filter(k=>k.startsWith(part));
@@ -393,11 +426,16 @@ function saveNano(){
  try{run('nano '+editing.path,[editing.path,editing.user,val]);editing.text=val;$('#pad').value=val;$('#nanoStatus').textContent='Datoteka je spremljena.'}catch(e){$('#nanoStatus').textContent=e.message}
 }
 function grade(){
- const tests=lesson.tasks.map(t=>{try{return !!t.check(state)}catch{return false}}),quiz=choice===lesson.quiz.answer;
- const score=tests.filter(Boolean).length*18+(quiz?10:0);
- rec.result={tests,quiz,score};
- const prev=p.exams[id];p.exams[id]={count:(prev?.count||0)+1,best:Math.max(score,prev?.best||0),last:score,first:prev?.first??score};
- save();closePopup();drawGuide();$('#guide').scrollTop=0;$('#line').disabled=true;
+ if(rec.result)return;
+ const l=E.find(id);
+ if(!isPaper())rec.examAnswers=[choice];
+ if(!E.answered(l,rec.examAnswers))return;
+ const prev=p.exams[id];
+ rec.attempt=(prev?.count||0)+1;
+ rec.result=E.grade(l,state,rec.examAnswers);
+ const score=rec.result.score;
+ p.exams[id]={count:rec.attempt,best:Math.max(score,prev?.best||0),last:score,first:prev?.first??score};
+ save();closePopup();expanded=false;renderLab();$('#guide').scrollTop=0;
 }
 function finalQuestion(){
  waiting='grade';
@@ -441,9 +479,9 @@ function report(){
  <div class="reportgrid">${groups.map((g,i)=>`<div><b>${tracks[i]}</b><span>${completed(g)} / ${g.length} razina</span>${bar(completed(g),g.length)}${xp(sum(g))}</div>`).join('')}</div>
  <p class="small">Završene razine prate trenutačnu težinu. XP ostaje nakon ponavljanja i promjene težine. Bodovi prikazuju napredak uz dostupnu pomoć. Nisu školska ocjena ni potvrda samostalnog rada.</p>
  <div class="row btns">${btn('export','Izvezi JSON','download','primary')}${btn('import','Uvezi JSON','upload')}${btn('print','Ispis / PDF','print')}${btn('profile','Promijeni profil','user')}</div><input hidden type="file" id="importfile" accept=".json,application/json">
- <p class="small">Na zajedničkom računalu odaberi svoj profil prije rada. JSON profila uključuje sav rad i tekst iz uređivača. Za predaju pojedine vježbe otvori Izvještaj u toj vježbi. Koristi samo nastavne podatke.</p>
+ <p class="small">Na zajedničkom računalu odaberi svoj profil prije rada. JSON profila uključuje sav rad i tekst iz uređivača. Za predaju pojedine vježbe ili provjere otvori njezin izvještaj. Koristi samo nastavne podatke.</p>
  <h3>Laboratorijske vježbe</h3>${workshops.map(l=>{const z=workSummary(l);return val(l.subject+' · '+l.ref+' · '+l.title,z?z.i+'/12 · '+W.score(z)+' / 100':p.work[l.id]?'Provjeri zapis':'Bez pokušaja')}).join('')}
- <h3>Praktični izazovi</h3>${challenges.map(l=>{const r=p.exams[l.id];return val(l.title,r?'Prvi '+r.first+' · zadnji '+r.last+' · najbolji '+r.best+' / 100 · pokušaja '+r.count:'Bez predaje')}).join('')}
+ <h3>Provjere i izazovi</h3>${[...A.assessments,...challenges].map(l=>{const r=p.exams[l.id];return val(l.id+' · '+l.title,r?'Prvi '+r.first+' · zadnji '+r.last+' · najbolji '+r.best+' / 100 · pokušaja '+r.count:'Bez predaje')}).join('')}
  <h3>Rad po razinama</h3>${total.length?total.map(summary).join(''):'<p>Pokreni prvu razinu da se ovdje prikaže napredak.</p>'}
  <div class="row btns">${btn('offline','Preuzmi simulator za offline rad','download')}</div>`,true);
  $('#importfile').onchange=importWork;
@@ -465,7 +503,8 @@ function switchTo(k,name){
  closePopup();load(k,name);showProfileWork();toast('Aktivni profil · '+p.name);
 }
 function showProfileWork(){
- if(screen==='lab'&&isWork())openLab(id);
+ if(screen==='lab'&&(isWork()||isExam()))openLab(id);
+ else if(screen==='exams')exams();
  else if(screen==='workshops')workList();
  else home();
 }
@@ -480,11 +519,26 @@ function validate(data,replayWork=true){
   assert((k==='free'||byId(k)&&!k.startsWith('W'))&&num(r.max,0,5)&&num(r.passed,0,r.max)&&(!r.passed||r.passed>=3)&&num(r.resets)&&Array.isArray(r.log)&&r.log.length<=450);
   assert(array(r.helps,x=>num(x,0,3))&&array(r.attempts,x=>num(x))&&array(r.answers,x=>num(x,0,5),1000)&&(!r.auto||array(r.auto,x=>typeof x==='boolean')));
   for(const e of r.log)assert(Array.isArray(e)&&typeof e[0]==='string'&&e[0].length<=2048&&num(e[1],3,5)&&(e.length===2||e.length===5&&e.slice(2).every(t=>typeof t==='string'&&t.length<=65536)&&e[0]==='nano '+e[2]));
-  if(r.result)assert(k.startsWith('P')&&num(r.result.score,0,100)&&array(r.result.tests,x=>typeof x==='boolean')&&typeof r.result.quiz==='boolean');
+  const exam=E.find(k);
+  if(exam){
+   if(r.examAnswers!==undefined)assert(Array.isArray(r.examAnswers)&&r.examAnswers.length===exam.questions.length&&exam.questions.every((q,i)=>r.examAnswers[i]===null||E.validChoice(q,r.examAnswers[i])));
+   if(r.marks!==undefined)assert(Array.isArray(r.marks)&&r.marks.length===exam.tasks.length&&r.marks.every(x=>typeof x==='boolean'));
+   if(r.note!==undefined)assert(typeof r.note==='string'&&r.note.length<=1200);
+   if(r.result){
+    assert(num(r.result.score,0,100)&&Array.isArray(r.result.tests)&&r.result.tests.length===exam.tasks.length&&r.result.tests.every(v=>typeof v==='boolean')&&typeof r.result.quiz==='boolean');
+    if(!exam.short||r.attempt!==undefined){
+     const verified=E.read(exam,r);
+     if(replayWork){
+      const {trail,lesson,i,...result}=E.replay(exam,verified,simulate);
+      r.result=result;
+     }
+    }
+   }else assert(r.attempt===undefined);
+  }else assert(!r.result);
   copy.levels[k]=r;
  }
  for(const [k,t] of Object.entries(data.exams)){
-  assert(challenges.some(l=>l.id===k)&&num(t.count)&&[t.first,t.last,t.best].every(x=>num(x,0,100)));
+  assert(E.find(k)&&num(t.count)&&[t.first,t.last,t.best].every(x=>num(x,0,100)));
   copy.exams[k]=t;
  }
  for(const [k,r] of Object.entries(data.work||{})){
@@ -497,11 +551,11 @@ function validate(data,replayWork=true){
 async function importWork(e){
  const f=e.target.files[0];if(!f)return;
  try{
-  if(f.size>5000000)throw Error();
+  if(f.size>30000000)throw Error();
   const data=validate(JSON.parse(await f.text()));
   if(data.name.toLowerCase()!==p.name.toLowerCase()){popup('Drugi profil',`<p>Otvori profil pod kojim je kopija izvezena pa ponovno odaberi datoteku.</p>${btn('profile','Otvori profil','user')}`);return}
   ask('Učitaj kopiju?','Kopija za profil '+esc(data.name)+' zamijenit će njegov sadašnji rad na ovom uređaju.',()=>{p=data;save();showProfileWork();toast('Kopija je učitana.')},'Učitaj');
- }catch{popup('Uvoz nije uspio','<p>Odaberi valjanu JSON kopiju Linux Akademije do 5 MB. Postojeći rad ostao je sačuvan.</p>'+btn('report','Moj rad','chart'))}
+ }catch{popup('Uvoz nije uspio','<p>Odaberi valjanu JSON kopiju Linux Akademije do 30 MB. Postojeći rad ostao je sačuvan.</p>'+btn('report','Moj rad','chart'))}
 }
 function changeDepth(d){
  p.depth=d;save();
@@ -511,6 +565,7 @@ function help(){
  const listing=A.run(structuredClone(state),'help').out;
  popup('Naredbe terminala',`<p>Upiši naredbu i pritisni Enter. Tipkom Tab dopuni započetu riječ, a tipkama ↑ i ↓ pregledaj povijest. Za izlazak iz polja s tekstom upotrijebi Shift + Tab.</p>
  <pre class="sample">${esc(listing)}</pre>
+ <p>Upiši <code>man ls</code> za opis naredbe i primjer. Pomoću <code>man -k dozvole</code> pronađi naredbe za određenu temu.</p>
  <p>Za primjer skripte upiši <code>bash --help</code>. Naredba <code>klijent</code> pokazuje kako u ovoj simulaciji provjeriti vezu s drugog računala. U kartici Mreža usporedi prolazak kroz vatrozid i stanje servisa.</p>
  <p>Podržan je dio sintakse Basha. Za svaku naredbu koristi jedan redak. U uređivaču nano spremi promjene i zasebno zatvori prozor. Sve se događa u simulaciji, bez pristupa tvojem sustavu.</p>`,true);
 }
@@ -519,6 +574,7 @@ function about(){
  <h3>Kako učiti</h3><p>Pročitaj cilj i pogledaj primjer u zasebnoj simulaciji. Zatim samostalno upiši naredbe. Stanje datoteka, računa, procesa i diskova možeš pratiti uz terminal. Za usporedbu na početnoj stranici pokreni pokus A/B za svaku putanju.</p>
  <p>Easy daje tri zadatka uz vođenje. Moderate dodaje četvrti zadatak i nudi pomoć na zahtjev. Hard dodaje peti zadatak i pomoć nakon prve naredbe. Svaki zadatak donosi 20 XP samo jednom. Točan završni odgovor potvrđuje razinu.</p>
  <h3>Vježbe za dvosat</h3><p>Izvedi oba pokusa u vlastitom terminalu. Usporedi dokaze, primijeni postupak na novom primjeru i pronađi kvar. U izborniku Izvještaj dodaj zaključak i preuzmi rad za nastavnika u JSON obliku. Nastavnički pregled dostupan je na popisu vježbi. Bodovi za vježbe vode se odvojeno od XP-a.</p>
+ <h3>Provjere</h3><p>Za jedan školski sat odaberi zadanu inačicu A ili B. Ponuđene oznake uz zadatke služe samo za praćenje. Zaključi pokušaj, pregledaj rezultat i preuzmi rad za nastavnika. Vrijeme predaje dogovaraš s nastavnikom. U terminalu možeš otvoriti priručnik naredbom <code>man ls</code>.</p>
  <h3>Granice simulacije</h3><p>Naredbe rade samo nad nastavnim podacima u pregledniku. Ovdje su prijave bez lozinke, promjene grupa vrijede odmah i dio se neuspjelih radnji poništava. Podržane su odabrane opcije, obične tekstualne datoteke i ograničene skripte. Mreža, servisi, arhive i šifriranje samo su modeli. Rezultati se mogu lokalno mijenjati.</p>
  <p>Za rad bez mreže spremi HTML i otvori ga u pregledniku. Rezultate zasebno prenesi kroz Moj rad.</p>${btn('offline','Preuzmi HTML','download','primary')}`);
 }
@@ -542,6 +598,7 @@ function workList(){
  main.innerHTML=workUI.catalog(workSummary,filter)+foot();scrollTo(0,0);
 }
 function showTeacher(){
+ teacherBack=screen==='exams'?'exams':'workshops';
  screen='teacher';id='';setHash('nastavnik');header();teacher.clear();
  document.title='Nastavnički pregled · Linux Akademija';main.className='wrap';
  teacher.render();scrollTo(0,0);
@@ -598,11 +655,36 @@ function action(a,k){
   if(a==='wsolution'&&!ws.attempts[n]){toast('Prvo samostalno pokušaj ili pogledaj natuknicu.');break}
   const index=a==='whint'?1:2;tip=tip===index?0:index;rec.helps[n]=(rec.helps[n]||0)|index;save();drawGuide();break}
  case 'undoWork':ask('Vrati zadnji potvrđeni korak?','Odbacit ćeš samo radnje nakon zadnje potvrde. Već riješeni zadaci, bilješka i podaci o pomoći ostaju.',()=>{rec.log.length=ws.checkpoint;rec.backtracks++;openLab(id)},'Vrati korak');break;
+ case 'prepareExam':{
+  const group=E.groups.find(g=>g.id===k);
+  popup('Priprema za provjeru · '+k,`<p>Za obje inačice vrijede isti ishodi. Otvori razinu za uvježbavanje. Za povratak odaberi Provjere.</p><div class="stack">${group.prep.map(key=>btn('study:'+key,key+' · '+esc(byId(key).title),'book')).join('')}</div>`);break}
+ case 'study':closePopup();openLab(k);break;
+ case 'shareExam':{
+  const url='https://zljix.github.io/linux-akademija/#'+k;
+  popup('Poveznica na '+k,`<p>Ova poveznica otvara odabranu inačicu u profilu učenika. Kopiraj je u upute za provjeru.</p><input readonly id="examURL" aria-label="Poveznica" value="${esc(url)}">${btn('close','Zatvori')}`);
+  $('#examURL').select?.();break}
+ case 'paperQuestions':{
+  if(rec.result)break;
+  popup(id+' · Pitanja i predaja',examUI.questions(lesson,rec),true);
+  const el=$('#notes');el.value=rec.note;
+  el.oninput=()=>{rec.note=el.value;save()};break}
+ case 'lockExam':
+  if(!rec.result&&E.answered(lesson,rec.examAnswers))
+   ask('Zaključi pokušaj?','Nakon zaključavanja više ne možeš mijenjati naredbe, odgovore ni osvrt u ovom pokušaju. Za predaju nastavniku preuzmi JSON i predaj ga prema uputama.',grade,'Zaključi');
+  break;
  case 'worksheet':{
+  if(isExam()){
+   if(!rec.attempt||!rec.result)break;
+   const z=E.replay(E.find(id),rec,simulate);
+   popup('Izvještaj o provjeri',examUI.report(z,rec,p.name,true,version),true);break
+  }
   popup('Izvještaj o vježbi',workUI.report(ws,rec,p.name,true),true);
   const el=$('#notes');el.value=rec.note;
   el.oninput=()=>{rec.note=el.value;save()};break}
- case 'saveSheet':download(fileName+'_'+id+'_'+p.name.replace(/[^\p{L}\d_-]/gu,'_')+'.html',workUI.documentFor(ws,rec,p.name,version),'text/html;charset=utf-8');break;
+ case 'saveSheet':{
+  const name=$('#studentMark')?.value?.trim().replace(/\s+/g,' ')||p.name;
+  const html=isExam()?examUI.documentFor(E.replay(E.find(id),rec,simulate),rec,name,version):workUI.documentFor(ws,rec,name,version);
+  download(fileName+'_'+id+'_'+name.replace(/[^\p{L}\d_-]/gu,'_')+'.html',html,'text/html;charset=utf-8');break}
  case 'free':openLab('free');break;
  case 'exams':exams();break;
  case 'profile':profile();break;
@@ -615,7 +697,7 @@ function action(a,k){
  case 'offline':offline();break;
  case 'track':p.track=+k;save();home(true);break;
  case 'print':window.print();break;
- case 'export':download(fileName+'_'+p.name.replace(/[^\p{L}\d_-]/gu,'_')+'.json',JSON.stringify(p),'application/json');break;
+ case 'export':if(new Blob([JSON.stringify(p)]).size>30000000)toast('Kopija prelazi 30 MB i prevelika je za uvoz. Preuzmi i pojedinačne radove.');download(fileName+'_'+p.name.replace(/[^\p{L}\d_-]/gu,'_')+'.json',JSON.stringify(p),'application/json');break;
  case 'import':$('#importfile').click();break;
  case 'theory':theory=!theory;drawGuide();break;
  case 'demo':popup('Riješeni primjer',`<p>${rich(lesson.intro)}</p>${demo(fresh(lesson),lesson.example.split('\n'))}<p>${rich(lesson.explain)}</p><p class="small">Primjer se izvodi odvojeno od tvog rada.</p>${btn('close','Vježbaj u terminalu','term','primary')}`);break;
@@ -626,8 +708,10 @@ function action(a,k){
   if(isWork()){
    ask('Ponovi vježbu?','Brišu se bodovi, bilješka i radnje samo ove vježbe. Ako ih želiš sačuvati, najprije preuzmi izvještaj ili izvezi JSON.',()=>{p.work[id]={...W.record(),resets:rec.resets+1};openLab(id)},'Počni iznova');break;
   }
-  ask('Vrati početno stanje?',isExam()?'Počet ćeš novi pokušaj. Dosadašnje predaje ostaju u rezultatima.':'Naredbe i promjene u ovoj simulaciji bit će uklonjene. Osvojeni XP i prijašnji uspjesi ostaju.',()=>{
-  rec.log=[];rec.solved=0;rec.resets++;delete rec.result;openLab(id)
+  ask('Vrati početno stanje?',isExam()?'Naredbe, odgovori i osvrt iz ovog pokušaja bit će uklonjeni. Ostaju sažeti rezultati. Za predaju najprije preuzmi rad.':'Naredbe i promjene u ovoj simulaciji bit će uklonjene. Osvojeni XP i prijašnji uspjesi ostaju.',()=>{
+  rec.log=[];rec.solved=0;rec.resets++;delete rec.result;
+  if(isExam()){delete rec.examAnswers;delete rec.attempt;delete rec.marks;rec.note=''}
+  openLab(id)
  },'Počni iznova');break;
  case 'pick':choice=+k;wrong=false;
   if(waiting==='grade')finalQuestion();else if(waiting)experiment(waiting);else drawGuide();
@@ -664,7 +748,19 @@ document.addEventListener('click',e=>{
  if(!button)return;
  e.preventDefault();action(...button.dataset.a.split(':'));
 });
-document.addEventListener('change',e=>{if(e.target.id==='depth')changeDepth(+e.target.value)});
+function selectionChanged(e){
+ const t=e.target;
+ if(t.id==='depth'){changeDepth(+t.value);return}
+ if(!isPaper()||rec.result)return;
+ if(t.dataset.mark!==undefined){
+  rec.marks[+t.dataset.mark]=t.checked;
+  $('#markCount').textContent=rec.marks.filter(Boolean).length+' / '+lesson.tasks.length;save();
+ }else if(t.dataset.question!==undefined){
+  rec.examAnswers[+t.dataset.question]=+t.value;
+  $('#lockExam').disabled=!E.answered(lesson,rec.examAnswers);save();
+ }
+}
+document.addEventListener('change',selectionChanged);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded&&!modal.open&&screen==='lab')action('expand')});
 let resumed='guest';
 try{const key=sessionStorage.getItem(profiles+'active');if(key&&get(key))resumed=key}catch{}
@@ -673,13 +769,14 @@ function route(){
  const key=window.location?.hash.slice(1);
  if(key==='vjezbe'){filter='all';workList()}
  else if(key==='nastavnik')showTeacher();
- else if(workshops.some(l=>l.id===key))openLab(key);
+ else if(key==='provjere')exams();
+ else if(E.find(key)||workshops.some(l=>l.id===key))openLab(key);
  else home();
 }
 window.addEventListener?.('hashchange',()=>{
  if(modal.open){
   closePopup();
-  if(modal.open){setHash(isWork()?id:'');return}
+  if(modal.open){setHash(isWork()||isExam()?id:'');return}
  }
  route();
 });
